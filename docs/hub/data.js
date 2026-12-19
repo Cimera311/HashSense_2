@@ -25,6 +25,15 @@ export const number = x => {
   return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s)&&valid(+s) ? +s : NaN;
 };
 export const success = r => /^(success|successful|completed|paid|confirmed|approved|finished|executed|succeeded)$/i.test(r.Status);
+// "exported" is a Miner Wars income status, not a payment confirmation.
+export const warsIncluded = r => !r.Status || /^exported$/i.test(r.Status) || success(r);
+export function warsHistory(rows=[]){
+  return rows.filter(warsIncluded).map(r=>({
+    end:r['Wars Woche Ende'],
+    sat:number(r['Total Reward (BTC)'])*1e8,
+    protected:/^(ja|yes|true|1)$/i.test(r['Reward Protection'])
+  })).sort((a,b)=>b.end.localeCompare(a.end));
+}
 export const iso = d => /^\d{4}-\d\d-\d\d$/.test(d) && valid(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
 export const day = ms => new Date(ms).toISOString().slice(0,10);
 export const isAI = r => r && (r.TF!=null || /^TF(LOPS?)?$/i.test(r.Unit) ||

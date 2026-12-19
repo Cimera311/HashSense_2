@@ -1,4 +1,4 @@
-import {label,schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso} from './data.js';
+import {label,schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=b810c90a';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -239,19 +239,39 @@ function draw(){
     if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(Math.max(0,Math.min(points.length-1,pos+(e.key==='ArrowRight'?1:-1))))}
   };
 }
+let allWeeks=false;
+function warsPanel(){
+  const rows=warsHistory(data.wars);
+  const paid=rows.filter(r=>valid(r.sat));
+  const skipped=data.wars.length-rows.length;
+  const visible=allWeeks?rows:rows.slice(0,8);
+  return `<article style="grid-column:1/-1">
+    <div class="between"><h2>Miner Wars</h2>${btn('source-wars','Rohdaten '+icon('right',16),'link')}</div>
+    ${rows.length?`<div class="summary">
+      ${metric('Wochen im Export',rows.length)}
+      ${metric('Total Reward',paid.length?fmt(sum(paid,r=>r.sat)/1e8,8)+' BTC':'–')}
+      ${metric('Wochen mit 0 sat',paid.filter(r=>r.sat===0).length)}
+    </div>
+    <small>Ende der Woche · Total Reward laut Export, ohne persönliche GMT-Rewards und Spells</small>
+    ${visible.map(r=>pair(esc(short(r.end))+(r.protected?'<small class="amber">Reward Protection</small>':''),valid(r.sat)?qty(r.sat,4)+' sat':'–')).join('')}
+    ${rows.length>8?btn('weeks',allWeeks?'Weniger anzeigen':'Alle '+rows.length+' Wochen anzeigen','link'):''}
+    ${paid.length<rows.length?'<p>Zeilen ohne lesbaren BTC-Betrag sind aus der Summe ausgenommen.</p>':''}`:
+    '<p>CSV erkannt. Keine auswertbaren Wochen vorhanden.</p>'}
+    ${skipped?'<p class="amber">'+rowCount(skipped)+' wegen des Status ausgelassen.</p>':''}
+    </article>`;
+}
 function earnings(){
-  const wars=(data.wars||[]).filter(r=>!r.Status||success(r)).sort((a,b)=>b['Wars Woche Ende'].localeCompare(a['Wars Woche Ende']));
+  const panel=data.wars?warsPanel():'';
+  if(data.wars&&!I.series.length&&!I.byMiner.size)return panel;
   const ranked=[...I.byMiner].sort((a,b)=>b[1]-a[1]);
-  return `<div class="grid">${graph()}
+  return `<div class="grid">${panel}${graph()}
     <article><h2>Mining im Export</h2>${I.series.length?`
       ${pair('Erfasste Tage',I.series.length)}
       ${pair('Ertrag gesamt',fmt(sum(I.series,p=>p[1])/1e8,8)+' BTC')}
       ${pair('Letzter Tag',fmt(I.series.at(-1)[1],0)+' sat')}
       <p>${label(I.main)} · BTC-Wert laut Export. Offene Tage bleiben Lücken. Externe Wartung in GMT ist nicht abgezogen.</p>
       ${I.skipped?'Unlesbare Zeilen · '+I.skipped:''}`:empty('Income-CSV fehlt.')}</article>
-    <article><div class="between"><h2>Miner Wars</h2>${wars.length?btn('source-wars','Alle Zyklen','link'):''}</div>
-    ${wars.length?`<p>Ende der Woche · Total Reward laut Export. Separat von den Mining-Erträgen. Persönliche GMT-Rewards und Spells sind hier nicht eingerechnet.</p>
-      ${wars.slice(0,8).map(r=>pair(esc(short(r['Wars Woche Ende'])),fmt(number(r['Total Reward (BTC)'])*1e8,0)+' sat')).join('')}`:empty('Miner-Wars-CSV für die Wochenübersicht ergänzen.')}</article>
+    ${data.wars?'':`<article><h2>Miner Wars</h2>${empty('Miner-Wars-CSV für die Wochenübersicht ergänzen.')}</article>`}
     <article><h2>Erträge je Miner</h2>${ranked.length?`<p>Top 8 • gesamte Detaildatei</p>${ranked.slice(0,8).map(([id,v])=>pair('#'+esc(id),fmt(v,0)+' sat')).join('')}${btn('source-detail','Alle Details','link')}`:empty('Income-Detail für die Zuordnung laden.')}</article>
     </div>`;
 }
@@ -365,7 +385,7 @@ function openModal(title,body){
 function sources(){
   const ok=P.matched.length;
   const statuses=['buys','ups','sales','wars'].filter(k=>data[k]).map(k=>{
-    const missed=data[k].filter(r=>!success(r)&&!(k==='wars'&&!r.Status)).length;
+    const missed=data[k].filter(r=>!(k==='wars'?warsIncluded(r):success(r))).length;
     return missed?label(k)+' · '+missed+' Zeilen ohne bestätigten Status ausgelassen.':'';
   }).filter(Boolean);
   openModal('Bewertung & Quellen',`<p>${demo?'Demo mit fiktiven Daten. ':''}${P.valued.length} von ${P.items.length} Minern bewertet. Der Farmwert ist ein geschätzter Referenzwert. Verkaufspreise können abweichen. Wallet und Erträge zählen separat.</p>
@@ -401,11 +421,13 @@ async function loadFiles(files){
     demo=false; data=next.data; notes=next.notes;
     search=query='';filter='all';source=Object.keys(next.counts)[0];limit=40;chart='income';
     if(next.counts.farm!==undefined)selection='';
+    allWeeks=false;
     refresh();
     openModal('Import abgeschlossen',`<p>Diese Daten sind jetzt im aktuellen Tab verfügbar.</p>
       ${Object.entries(next.counts).map(([k,n])=>pair(label(k),rowCount(n))).join('')}
       ${notes.map(n=>`<p class="amber">${esc(n)}</p>`).join('')}
-      ${warnings()}${btn('show',P.items.length?'Meine Farm öffnen':I.series.length?'Erträge öffnen':'Daten öffnen','primary')}`);
+      ${warnings()}${next.counts.wars!==undefined?btn('wars','Miner Wars öffnen','primary'):''}
+      ${P.items.length||next.counts.wars===undefined?btn('show',P.items.length?'Meine Farm öffnen':I.series.length?'Erträge öffnen':'Daten öffnen','primary'):''}`);
   }catch(e){current.textContent='Import abgebrochen. Bisherige Daten bleiben erhalten. '+e.message;current.className='red'}
   finally{busy=false}
 }
@@ -430,6 +452,8 @@ document.addEventListener('click',e=>{
     }
     case 'period':period=+arg;render();break;
     case 'chart':chart=capital?'income':'cost';render();break;
+    case 'wars':go('income');break;
+    case 'weeks':allWeeks=!allWeeks;render();if(!allWeeks)window.scrollTo(0,0);break;
     case 'group':filter=arg;search='';go('miners');break;
     case 'resetFilter':filter='all';search='';render();break;
     case 'source':source=arg;query='';limit=40;go('data');break;
