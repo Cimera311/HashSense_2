@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com">
+<title>Farmbewertung · HashFarm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#211b42,transparent 55%),#090c15;color:#f2f3ff;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(1140px,93%);margin:auto;padding:28px 0 60px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #303346}strong{font-size:21px;letter-spacing:-.7px}b,a{color:#b5a1ff}small,p,summary,th,footer{color:#aab3cd}small{font-size:13px}h1{font-size:clamp(29px,5vw,47px);letter-spacing:-1.6px;margin:26px 0 0}h2{font-size:18px;margin:0}p{margin:5px 0 16px}
+button,input{font:inherit;color:inherit;background:#21263b;border:1px solid #393e56;padding:10px 15px;border-radius:10px;max-width:100%}button,summary{cursor:pointer}button:hover,.over{border-color:#b5a1ff!important}#choose{background:#bdaaff;color:#140e29;font-weight:700}
+section,article,details{border:1px solid #2a3045;background:#121625;border-radius:16px;padding:18px;margin:15px 0}
+#drop{border:1px dashed #716399;background:#191830}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}article{margin:0;min-width:0}article:first-child{background:linear-gradient(125deg,#33275d,#201e3b)}
+output{display:block;font-weight:650;font-size:clamp(19px,2.1vw,28px);letter-spacing:-.8px;margin:8px 0;overflow-wrap:anywhere}
+#mode,.plus{color:#6be0c2}.minus{color:#ff979e}#notice{color:#f4c685;white-space:pre-line;font-size:14px;margin:12px 0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:12px;font-variant-numeric:tabular-nums}td,th{text-align:right;border-top:1px solid #2b3146;padding:13px 10px}td:first-child,th:first-child{text-align:left;padding-left:0}td small{display:block}th{font-size:12px;font-weight:500}tr:hover td{background:#ffffff04}
+#bar{display:flex;gap:3px;height:9px;border-radius:6px;overflow:hidden;margin:16px 0 8px}#legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}summary{font-weight:600}footer{font-size:13px}
+@media(max-width:850px){#cards{grid-template-columns:1fr 1fr}section,article{padding:13px}#drop .row{gap:6px}button{font-size:13px;padding:9px}#cards small{font-size:12px}#cards{gap:8px}body{font-size:14px}}
+</style>
+<main>
+<header><strong><b>▰</b> HashFarm <small> / Portfolio Lab</small></strong><small>Testversion · CSVs bleiben im Browser</small></header>
+<h1>Was ist deine Farm wert?</h1>
+<p>Vergleiche deine Investitionen mit dem Preis pro TH aus der HashFarm-Preismatrix.</p>
+<section class="row" id="drop">
+<div><h2>GetThemAll CSVs hier ablegen</h2><small>Current Miners genügt. Optional dazu Purchases, Upgrades und Sales.</small></div>
+<div class="row"><input hidden type="file" id="files" multiple accept=".csv"><button id="choose">CSVs auswählen</button><button id="demo">Demo laden</button><button id="clear">Leeren</button></div>
+</section>
+<div class="row"><span id="mode" role="status"></span><small id="sources">Preisdaten werden geladen …</small></div>
+<div id="notice" role="alert"></div>
+<div id="cards"></div>
+<section><h2>Leistung nach Effizienz</h2><div id="bar"></div><div id="legend"></div></section>
+<section>
+<div class="row"><h2>Miner im Bestand</h2><input id="filter" type="search" placeholder="Name, ID oder Collection" aria-label="Miner suchen"></div>
+<div class="scroll"><table><thead><tr><th>Miner</th><th>TH</th><th>W/TH</th><th>USD/TH</th><th>Referenz</th><th>Kauf</th><th>Upgrades</th><th>Differenz</th></tr></thead><tbody id="stock"></tbody></table></div>
+<small>≈ Schätzung bei Zwischenstufen, unter 1 TH oder über 20 W/TH. Ein Strich bedeutet fehlende oder unklare Daten.</small>
+</section>
+<section id="sold"><h2>Verkäufe · separat vom Bestand</h2><div class="scroll"><table><thead><tr><th>Miner</th><th>Datum</th><th>You Get laut CSV</th><th>USD zum Verkaufstag</th></tr></thead><tbody id="sales"></tbody></table></div>
+<small>Der Export errechnet „You Get“ aus Preis und Gebühr. Bitte mit deiner Wallet abgleichen.</small></section>
+<details><summary>Import und Berechnung</summary>
+<p>Im <a href="exports/gomining-getthemall-export-guide.html">GetThemAll-Export</a> genügt <code>await getthemall({ modules: ['miners'] })</code>. Wähle die Dateien eines Exports gemeinsam aus. Jeder erfolgreiche Import ersetzt die vorherige Ansicht. Beim Neuladen startet die Demo.</p>
+<p>Referenzwert = TH jedes Miners × pricePerTH seiner Mengenstaffel. Zwischen ganzen W/TH wird linear interpoliert, unter 1 TH gilt der erste Preis anteilig. Die Matrix modelliert 21–50 W/TH. Auch gesperrte und Bonus-Miner können im Bestand stehen. Die Summe ist kein Verkaufserlös.</p>
+<p>Verglichen werden nur Miner mit Matrixpreis, einem zugeordneten Kauf und eingelesener Upgrade-Datei. Ohne zugehörige Upgrade-Zeile werden darin 0 USD angenommen. Bei Wiederkauf, uneindeutiger Zuordnung oder fehlendem Kurs bleibt der Vergleich offen. Prüfe die Vollständigkeit, besonders bei Sammelkäufen. Mining-Erträge sind ausgeklammert.</p>
+<p>USD und USDT werden 1:1 angesetzt. Bei Upgrades hat ein positiver USDT-Betrag Vorrang vor GMT. GMT wird mit dem USD-Tageskurs zum CSV-Datum umgerechnet. Berücksichtigt werden success, successful, completed, paid, confirmed und approved. Exakte doppelte Historienzeilen zählen einmal.</p>
+</details>
+<footer>Quellen · <a href="priceMatrix.js">priceMatrix.js</a> und <a href="https://github.com/Cimera311/Tagesgenaue-Preise/blob/main/data/price_lists/gomining_prices.csv">GMT-Tageskurse</a>. Die Seite lädt beide Preislisten beim Öffnen. Keine Speicherung deiner Exporte.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(v,n=2)=>Number.isFinite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n}):'–';
+const usd=v=>Number.isFinite(v)?fmt(v)+' $':'–';
+const num=s=>/^\d+(?:[.,]\d+)?$/.test(s)?Number(s.replace(',','.')):NaN;
+const day=s=>s?.split('-').reverse().join('.');
+const sum=(list,key)=>list.reduce((v,r)=>v+r[key],0);
+const valid=Number.isFinite;
+let matrix={},rates=new Map(),date='',data={},mode='',notes=[],generation=0;
+function csv(raw){
+ const rows=[];let row=[],field='',quoted=false;
+ raw=raw.replace(/^\uFEFF/,'')+'\n';
+ for(let i=0;i<raw.length;i++){
+  const c=raw[i];
+  if(c==='"'){
+   if(quoted && raw[i+1]==='"'){field+='"';i++}else quoted=!quoted;
+  }else if(!quoted && (c===';'||c==='\n')){
+   row.push(field.trim());field='';
+   if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[]}
+  }else field+=c;
+ }
+ if(quoted||!rows.length)throw Error('Leere oder beschädigte CSV');
+ const head=rows.shift();
+ if(new Set(head).size!==head.length)throw Error('Doppelte Spalten');
+ return {head,rows:rows.map((r,i)=>{
+  if(r.length!==head.length)throw Error('Spaltenzahl prüfen, Datensatz '+(i+1));
+  return Object.fromEntries(head.map((k,j)=>[k,r[j]]));
+ })};
+}
+const schemas={
+ Bestand:['Hashrate','Energy Efficiency','Level'],
+ Käufe:['Price','Currency','Date','Transaction ID'],
+ Upgrades:['Cost (GMT)','Cost (USDT)','Date','Upgrade Type'],
+ Verkäufe:['You Get','Currency','Date','Price For Buyer']
+};
+function index(rows){
+ const map=new Map();
+ for(const r of rows||[]){
+  const id=r['Miner ID'];
+  if(!id)throw Error('Miner ID fehlt');
+  if(!map.has(id))map.set(id,[]);
+  map.get(id).push(r);
+ }
+ return map;
+}
+async function ingest(files,label){
+ const token=++generation, next={},warnings=[];
+ try{
+  for(const file of files){
+   if(!file.name.toLowerCase().endsWith('.csv'))throw Error('Bitte nur CSV-Dateien auswählen.');
+   const {head,rows}=csv(await file.text());
+   const key=Object.keys(schemas).find(k=>['Miner ID','Miner Name','Status',...schemas[k]].every(h=>head.includes(h)));
+   if(!key){warnings.push(file.name+' übersprungen');continue}
+   if(next[key])throw Error('Mehrere Dateien für '+key+'. Bitte einen Export auswählen.');
+   if(key==='Bestand'){
+    if(!rows.length||index(rows).size!==rows.length)throw Error('Bestand leer oder Miner ID doppelt.');
+    if(rows.some(r=>!(num(r.Hashrate)>0&&num(r['Energy Efficiency'])>0)))throw Error('Ungültige TH oder W/TH im Bestand.');
+    next[key]=rows;continue;
+   }
+   const seen=new Set(),ids=new Set();
+   next[key]=rows.filter(r=>{
+    if(!/^(success|successful|completed|paid|confirmed|approved)$/i.test(r.Status))return false;
+    const line=JSON.stringify(r);
+    if(seen.has(line))return false;
+    seen.add(line);
+    if(key==='Käufe'&&r['Transaction ID']){
+     if(ids.has(r['Transaction ID']))throw Error('Widersprüchliche Kauf-ID');
+     ids.add(r['Transaction ID']);
+    }
+    return true;
+   });
+   index(next[key]);
+   if(rows.length!==next[key].length)warnings.push(key+' · '+(rows.length-next[key].length)+' Zeilen wegen Status oder Duplikat übersprungen.');
+  }
+  if(!next.Bestand)throw Error('Bitte die Current-Miners-CSV mit auswählen.');
+  if(token!==generation)return;
+  data=next;notes=warnings;mode=label;$('filter').value='';render();
+ }catch(e){if(token===generation)$('notice').textContent='Import abgebrochen. Bisherige Ansicht bleibt bestehen. '+e.message}
+}
+function price(w,h){
+ function tier(e){return matrix[e]?.filter(t=>t.minTH<=Math.max(1,h)).at(-1)?.pricePerTH}
+ const lo=Math.floor(w),a=tier(lo),b=tier(Math.ceil(w));
+ return a>0&&b>0?a+(w-lo)*(b-a):NaN;
+}
+function convert(r,key){
+ if(!r)return NaN;
+ const c=r.Currency?.toUpperCase(),v=num(r[key]);
+ if(['USD','USDT'].includes(c))return v;
+ return ['GMT','GOMINING'].includes(c)?v*rates.get(r.Date):NaN;
+}
+function cell(parent,tag,value,cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=value;parent.append(e);return e;
+}
+function render(){
+ const buys=index(data.Käufe),ups=index(data.Upgrades),sold=index(data.Verkäufe);
+ const list=(data.Bestand||[]).map(r=>{
+  const id=r['Miner ID'],h=num(r.Hashrate),w=num(r['Energy Efficiency']),p=price(w,h);
+  const purchases=buys.get(id)||[],u=ups.get(id)||[];
+  const buy=purchases.length===1&&!sold.has(id)?convert(purchases[0],'Price'):NaN;
+  const up=data.Upgrades&&!sold.has(id)?u.reduce((a,t)=>{
+   const cost=num(t['Cost (USDT)']);
+   return a+(cost>0?cost:num(t['Cost (GMT)'])*rates.get(t.Date));
+  },0):NaN;
+  const ref=h*p,cost=buy+up;
+  return {id,name:r['Miner Name'],collection:r.Collection||'',h,w,p,ref,buy,up,cost,diff:ref-cost,est:w>20||w%1!==0||h<1};
+ });
+ const valued=list.filter(x=>valid(x.ref)),matched=list.filter(x=>valid(x.diff)),th=sum(list,'h'),diff=sum(matched,'diff'),basis=sum(matched,'cost');
+ $('mode').textContent=mode+'  ·  '+Object.entries(data).map(([k,v])=>k+' '+v.length).join(' / ');
+ $('sources').textContent=(date?'Matrix '+day(date):'Matrix nicht verfügbar')+' · '+(rates.size?'GMT bis '+day([...rates.keys()].sort().at(-1)):'GMT-Kurse fehlen');
+ const warnings=[...notes];
+ if(date && Date.now()-Date.parse(date)>30*86400000)warnings.push("Preisstand älter als 30 Tage. Der Referenzwert ist kein Livepreis.");
+ if(list.length>valued.length)warnings.push((list.length-valued.length)+' Miner ohne Preis aus der Referenzsumme ausgeschlossen.');
+ if(list.length>matched.length)warnings.push('Kostenvergleich für '+matched.length+' von '+list.length+' Minern möglich. Kauf, Upgrades, Währung und Zuordnung prüfen.');
+ const known=new Set([...list.map(x=>x.id),...sold.keys()]);
+ const missing=[...new Set([...buys.keys(),...ups.keys()])].filter(id=>!known.has(id));
+ if(missing.length)warnings.push(missing.length+' historische IDs ohne Bestand oder Verkauf.');
+ $('notice').textContent=warnings.join('\n');
+ $('cards').replaceChildren();
+ function card(title,value,sub,cls){
+  const el=cell($('cards'),'article','');cell(el,'small',title);cell(el,'output',value,cls);cell(el,'small',sub);
+ }
+ card('Referenzwert',valued.length?usd(sum(valued,'ref')):'–',valued.length+' / '+list.length+' Miner · Matrixpreis');
+ card('Leistung',fmt(th)+' TH',fmt(list.reduce((a,x)=>a+x.h*x.w,0)/th)+' W/TH im Schnitt');
+ card('Kauf + Upgrades',matched.length?usd(basis):'–',matched.length+' vergleichbare Miner');
+ card('Differenz',matched.length?usd(diff):'–',basis?fmt(diff/basis*100,1)+' % · gleiche Auswahl':'ohne Mining-Erträge',diff<0?'minus':'plus');
+ $('bar').replaceChildren();$('legend').replaceChildren();
+ for(const [a,b,color,label] of [[0,12,'#66dfc4','≤12'],[12,15,'#99aaff','>12–15'],[15,20,'#bf99ff','>15–20'],[20,Infinity,'#ffc079','>20']]){
+  const h=sum(list.filter(x=>x.w>a&&x.w<=b),'h');if(!h)continue;
+  const bar=cell($('bar'),'span','');bar.style.flex=h;bar.style.background=color;
+  cell($('legend'),'span',label+' W/TH · '+fmt(h)+' TH').style.color=color;
+ }
+ $('stock').replaceChildren();
+ for(const x of list){
+  if(![x.id,x.name,x.collection].join(' ').toLowerCase().includes($('filter').value.trim().toLowerCase()))continue;
+  const row=cell($('stock'),'tr','');cell(cell(row,'td',x.name),'small','#'+x.id+' · '+x.collection);
+  for(const v of [fmt(x.h),fmt(x.w),(x.est&&valid(x.p)?'≈ ':'')+fmt(x.p),usd(x.ref),usd(x.buy),usd(x.up)])cell(row,'td',v);
+  cell(row,'td',usd(x.diff),x.diff<0?'minus':x.diff>=0?'plus':'');
+ }
+ $('sales').replaceChildren();$('sold').hidden=!data.Verkäufe?.length;
+ for(const r of data.Verkäufe||[]){
+  const row=cell($('sales'),'tr','');
+  for(const v of [r['Miner Name']+' #'+r['Miner ID'],day(r.Date),r['You Get']+' '+r.Currency,usd(convert(r,'You Get'))])cell(row,'td',v);
+ }
+}
+function demo(){
+ const examples=[
+ 'Miner ID;Miner Name;Collection;Hashrate;Energy Efficiency;Level;Status\n101;Aurora;Demo;16;12;1;active\n102;Horizon;Demo;16;20;1;active\n103;Nova;Demo;32;15,5;1;active\n104;Atlas;Demo;72;28;1;active',
+ 'Miner ID;Miner Name;Price;Currency;Date;Transaction ID;Status\n101;Aurora;280;USD;2025-03-13;1;success\n102;Horizon;185;USD;2025-04-04;2;success\n103;Nova;300;USD;2025-05-01;3;success\n104;Atlas;440;USD;2025-06-02;4;success',
+ 'Miner ID;Miner Name;Cost (GMT);Cost (USDT);Date;Upgrade Type;Status\n101;Aurora;60;22,5;2025-08-03;Efficiency;success\n103;Nova;40;14;2025-09-01;Power;success',
+ 'Miner ID;Miner Name;You Get;Currency;Date;Price For Buyer;Status\n105;Orbit;95;USD;2025-07-14;100;success'
+ ];
+ return ingest(examples.map(s=>new File([s],'demo.csv')),'Demo · fiktive Daten');
+}
+$('demo').onclick=demo;
+$('clear').onclick=()=>{generation++;mode='Kein Import';data={};notes=[];$('filter').value='';render()};
+$('filter').oninput=render;
+$('choose').onclick=()=>$('files').click();
+$('files').onchange=e=>{const files=[...e.target.files];e.target.value='';if(files.length)ingest(files,'Dein Import')};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');ingest([...e.dataTransfer.files],'Dein Import')};
+async function read(url){
+ const r=await fetch(url,{credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error('Preisquelle nicht erreichbar');
+ return r.text();
+}
+read('priceMatrix.js').then(s=>{
+ const body=s.match(/const\s+priceMatrixdatei\s*=\s*(\{[\s\S]*?\})\s*;/);
+ matrix=JSON.parse(body[1]);date=s.match(/Preisexport:\s*(\d{4}-\d\d-\d\d)/)?.[1]||'undatiert';
+}).catch(()=>{}).finally(render);
+read('https://raw.githubusercontent.com/Cimera311/Tagesgenaue-Preise/main/data/price_lists/gomining_prices.csv').then(s=>{
+ const [header,...lines]=s.trim().split('\n'),cols=header.split(';');
+ for(const line of lines){
+  const cells=line.split(';'),v=num(cells[cols.indexOf('price_usd')]),d=cells[cols.indexOf('date_iso')];
+  if(v>0&&d&&cells[cols.indexOf('symbol')]==='GMT')rates.set(d,v);
+ }
+}).catch(()=>{}).finally(render);
+demo();
+</script>
+</html>
