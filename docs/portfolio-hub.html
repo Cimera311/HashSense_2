@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c0d13">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>Portfolio · HashFarm</title>
+  <link rel="stylesheet" href="hub/style.css">
+  <link rel="preload" href="hub/farm.webp" as="image">
+  <script type="module" src="hub/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="#home" aria-label="HashFarm Startseite">
+      <svg width="37" height="37" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="#b69aff" d="M1 10 18 1l17 9-17 9z"/>
+        <path fill="#8d62f8" d="M1 14 18 23l17-9v6l-17 9L1 20z"/>
+        <path fill="#6641dc" d="M1 24 18 33l17-9v3L18 36 1 27z"/>
+        <path fill="#ebe4ff" d="m18 1 17 9-6 3-17-9z"/>
+      </svg>HashFarm</a>
+    <nav></nav>
+    <div id="actions" class="row"></div>
+  </div></header>
+  <main class="wrap" id="screen"><p>Portfolio wird vorbereitet …</p></main>
+  <footer class="wrap" id="footer"></footer>
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+  <input id="files" type="file" accept=".csv,text/csv" multiple hidden>
+</body>
+</html>
