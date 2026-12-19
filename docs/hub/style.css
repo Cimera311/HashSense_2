@@ -237,3 +237,23 @@ dialog>.primary{width:100%}
 .share b{white-space:nowrap}
 .track{height:7px;margin-top:8px;background:#282937;border-radius:4px;overflow:hidden}
 .track div{height:100%;border-radius:4px}
+dialog h2,.summary strong,.stats strong,.strip strong{overflow-wrap:anywhere}
+dialog h2{min-width:0}
+@media(max-width:480px){
+  .title .primary{white-space:nowrap}
+  .title h1{flex-shrink:0}
+  .tools input,.tools select{width:100%;font-size:16px}
+  .inputs input{width:100%}
+  .inputs label{min-width:0}
+  #actions .plain{min-width:40px;min-height:42px}
+  .legend{min-height:38px}
+  .curr select{height:40px}
+  .strip>div{min-width:0}
+  .title .primary{min-height:44px}
+}
+@media(max-width:359px){
+  .title{flex-wrap:wrap}
+  .title h1{font-size:18px}
+  .title .primary{font-size:11px}
+  .title .badge{font-size:10px;padding:3px 4px}
+}

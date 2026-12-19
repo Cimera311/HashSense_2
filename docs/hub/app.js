@@ -39,6 +39,8 @@ const info=()=>btn('info',icon('info',15),'plain','Bewertung und Datenquellen');
 const importBtn=()=>btn('import',icon('upload')+'CSV importieren','primary');
 const options=(obj,selected)=>Object.entries(obj).map(([v,s])=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(s)}</option>`).join('');
 const empty=(msg,action='import',title='CSV auswählen')=>`<div class="empty"><p>${msg}</p>${btn(action,title,'soft')}</div>`;
+let matrixPending=true;
+const rowCount=n=>qty(n,0)+(n===1?' Zeile':' Zeilen');
 let demo=true,data=example(),tf=20,P,I,unit='USD',factor=1,period=30,hidden=false;
 let filter='all',sort='ref',search='',source='farm',query='',limit=40,notes=[],loading=true;
 const latest={};
@@ -73,13 +75,14 @@ function render(){
 }
 function home(){
   const partial=P.valued.length<P.items.length;
+  const waiting=matrixPending&&P.btc.length>0;
   const delta=P.matched.length?`<div class="delta"><b class="private ${color(P.diff)}">${sign(P.diff)}${money(P.diff)} ${P.cost>0?'('+sign(P.diff)+fmt(P.diff/P.cost*100,1)+' %)':''}</b><span>ggü. Kosten${P.matched.length<P.items.length?' · '+P.matched.length+' Miner':''}</span></div>`:
     `<div class="delta">${btn('import','Käufe & Upgrades ergänzen '+icon('right',14),'link')}</div>`;
   return `<div class="grid dashboard">
   <article class="hero">
-    <div class="row">${partial?'Farmwert · Teilwert':'Farmwert · Schätzung'} ${info()}</div>
-    <div class="amount private ${unit==='BTC'?'long':''}">${money(P.total)}</div>
-    ${P.items.length?delta:btn('import','Current Miners laden','soft')}
+    <div class="row">${waiting?'Preismatrix wird geladen …':partial?'Farmwert · Teilwert':'Farmwert · Schätzung'} ${info()}</div>
+    <div class="amount private ${unit==='BTC'?'long':''}">${waiting?'…':money(P.total)}</div>
+    ${waiting?'':P.items.length?delta:btn('import','Current Miners laden','soft')}
     <div class="stats">
       ${metric(icon('speed')+'Hashrate',qty(P.th)+' TH')}
       ${metric(icon('miners')+'Miner',P.items.length)}
@@ -90,7 +93,7 @@ function home(){
   ${graph()}
   <article class="top"><div class="between"><h2>Top-Miner</h2><a href="#miners" class="link">Alle Miner ${icon('right',16)}</a></div>
     <small>Nach Referenzwert</small>
-    ${P.valued.length?[...P.valued].sort((a,b)=>b.ref-a.ref).slice(0,4).map(minerRow).join(''):empty('Für die Rangliste fehlen bewertete Miner.','info','Bewertung prüfen')}
+    ${waiting?'<p>Referenzwerte werden berechnet …</p>':P.valued.length?[...P.valued].sort((a,b)=>b.ref-a.ref).slice(0,4).map(minerRow).join(''):empty('Für die Rangliste fehlen bewertete Miner.','info','Bewertung prüfen')}
   </article></div>
   ${warnings()}
   <div class="strip"><div><h2>Kostenvergleich</h2><small>${P.matched.length} von ${P.items.length} Minern zugeordnet</small></div>
@@ -101,14 +104,14 @@ function home(){
 function warnings(){
   const problems=[];
   const miss=P.items.length-P.valued.length;
-  if(miss)problems.push(miss+' Miner ohne Referenzwert');
+  if(miss&&!matrixPending)problems.push(miss+' Miner ohne Referenzwert');
   if(P.ai.length&&!(tf>0))problems.push('USD/TF ergänzen');
   if(P.btc.length+P.ai.length<P.items.length)problems.push('Leistung oder Effizienz fehlt');
   if(notes.length)problems.push('Importhinweise vorhanden');
   return problems.length?btn('info',esc(problems.join(' · '))+' '+icon('next'),'notice'):'';
 }
 function efficiency(){
-  if(!P.th)return `<article><h2>Energieeffizienz</h2>${empty('Current Miners mit TH und W/TH laden.')}</article>`;
+  if(!P.th)return `<article class="eff"><h2>Energieeffizienz</h2>${empty('Current Miners mit TH und W/TH laden.')}</article>`;
   let start=0,arcs='',legend='';
   groups.forEach((g,i)=>{
     const th=sum(P.btc.filter(m=>group(m.w)===i),m=>m.h);
@@ -141,7 +144,9 @@ let chart='income',points=[],capital=false;
 function graph(){
   const costs=new Map();
   for(const m of P.matched){
-    for(const [d,v] of [[m.purchase.Date,m.buy],...m.ups.map(r=>[r.Date,upgrade(r)])]){
+    const entries=[[m.purchase.Date,m.buy],...m.ups.map(r=>[r.Date,upgrade(r)])];
+    if(!entries.every(([d])=>iso(d)))continue;
+    for(const [d,v] of entries){
       if(iso(d)&&valid(v))costs.set(d,(costs.get(d)||0)+v*factor);
     }
   }
@@ -169,7 +174,7 @@ function graph(){
       <p>Anteilig am bewerteten Bestand. ${btn('import','Verlaufsdaten laden','link')}</p></article>`;
   }
   if(!last)return `<article class="chart">${header}${empty('Lade die Income-Summary oder die Detail-CSV für den Verlauf deiner BTC-Erträge.')} </article>`;
-  
+
   return `<article class="chart">${header}<div class="chartTools">
     <strong class="private">${capital?money(total/factor):fmt(total,0)+' <em>sat</em>'}</strong>
     ${capital?'':`<div class="segments">${[7,30,90,0].map(n=>btn('period-'+n,n?n+'T':'Alle',n===period?'selected':'')).join('')}</div>`}
@@ -293,7 +298,8 @@ function lab(){
   if(!P.th)return `<article>${empty('Für die Simulation braucht es einen Bestand mit TH und W/TH.')}</article>`;
   return `<div class="grid">
     <article><div class="between"><h2>Solo-Mining</h2>${btn('defaults','Zurücksetzen','link')}</div>
-      <p>Alle Vorgaben sind Beispielwerte. Setze deine Annahmen in USD ein. Die Rechnung umfasst nur BTC-Miner mit bekannter Leistung und Effizienz.</p>
+      <p>Die Startwerte sind Beispiele. Die Rechnung in USD umfasst nur BTC-Miner mit bekannter Leistung und Effizienz.</p>
+      ${latest.BTC.v?btn('useBtc','BTC-Kurs vom '+short(latest.BTC.d)+' übernehmen · '+usd(latest.BTC.v),'link'):''}
       <div class="inputs">${Object.keys(fields).slice(0,5).map(field).join('')}</div>
       <h3>Verkauf durchspielen</h3>
       <select id="saleMiner" aria-label="Miner auswählen">${options({'':'Ohne Verkauf',...Object.fromEntries(P.btc.map(m=>['id'+m.id,m.name+' #'+m.id+' · '+qty(m.h)+' TH']))},selection)}</select>
@@ -347,7 +353,7 @@ function listRecords(){
   const sales=source==='sales'?rows.filter(success).map(r=>convert(r,'You Get')).filter(valid):[];
   $('records').innerHTML=`<div class="summary private">${[...totals].map(([k,v])=>metric(esc(config[0])+' · '+esc(k),qty(v,8))).join('')}
     ${sales.length?metric('Netto · '+sales.length+' Verkäufe mit Kurs',usd(sum(sales))):''}</div>
-    <small>${rows.length} Zeilen ${config?'· '+excluded+' ohne passenden Status, Betrag oder Währung aus Summen ausgelassen':''} · Seitlich scrollen</small>
+    <small>${rowCount(rows.length)} ${config?'· '+excluded+' ohne passenden Status, Betrag oder Währung aus Summen ausgelassen':''} · Seitlich scrollen</small>
     <div class="scroll private"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>
     ${rows.slice(0,limit).map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${rows.length>limit?btn('more','Weitere Zeilen','soft'):''}`;
@@ -380,7 +386,7 @@ function uploader(){
     <p id="status" role="status">${demo?'Dein erster Import ersetzt die Demo.':'Neue Dateien ersetzen jeweils denselben Exporttyp. Für ein anderes Konto zuerst alle Importe löschen.'} Beim Neuladen werden die Daten verworfen.</p>
     ${btn('info','AI-Preis & Datenquellen','link')}
     <h3>${demo?'Unterstützte Dateien':'Importübersicht'}</h3>
-    ${Object.keys(schemas).map(k=>`<div class="pair"><span>${label(k)}</span>${!demo&&data[k]?btn('remove-'+k,data[k].length+' Zeilen '+icon('x',15),'link','Entfernen · '+label(k)):'<small>–</small>'}</div>`).join('')}
+    ${Object.keys(schemas).map(k=>`<div class="pair"><span>${label(k)}</span>${!demo&&data[k]?btn('remove-'+k,rowCount(data[k].length)+' '+icon('x',15),'link','Entfernen · '+label(k)):'<small>–</small>'}</div>`).join('')}
     ${demo?'':btn('clear','Alle Importe löschen','soft')+' '+btn('demo','Demo laden','soft')}`);
 }
 let busy=false;
@@ -397,7 +403,7 @@ async function loadFiles(files){
     if(next.counts.farm!==undefined)selection='';
     refresh();
     openModal('Import abgeschlossen',`<p>Diese Daten sind jetzt im aktuellen Tab verfügbar.</p>
-      ${Object.entries(next.counts).map(([k,n])=>pair(label(k),n+' Zeilen')).join('')}
+      ${Object.entries(next.counts).map(([k,n])=>pair(label(k),rowCount(n))).join('')}
       ${notes.map(n=>`<p class="amber">${esc(n)}</p>`).join('')}
       ${warnings()}${btn('show',P.items.length?'Meine Farm öffnen':I.series.length?'Erträge öffnen':'Daten öffnen','primary')}`);
   }catch(e){current.textContent='Import abgebrochen. Bisherige Daten bleiben erhalten. '+e.message;current.className='red'}
@@ -429,6 +435,7 @@ document.addEventListener('click',e=>{
     case 'source':source=arg;query='';limit=40;go('data');break;
     case 'miner':detail(P.items[+arg]);break;
     case 'simulate':selection='id'+P.items[+arg].id;sim.sale=0;go('lab');break;
+    case 'useBtc':sim.btc=+latest.BTC.v.toFixed(2);render();break;
     case 'defaults':sim={...defaults};selection='';render();break;
     case 'report':report();break;
     case 'more':limit+=40;listRecords();break;
@@ -461,5 +468,5 @@ document.addEventListener('change',e=>{
 window.onhashchange=()=>{$('modal').close();render();window.scrollTo(0,0)};
 window.onresize=()=>{if($('plot'))draw()};
 refresh();
-loadMatrix().catch(()=>{}).finally(refresh);
+loadMatrix().catch(()=>{}).finally(()=>{matrixPending=false; refresh()});
 Promise.allSettled([loadRates('BTC'),loadRates('GMT')]).then(()=>{loading=false;refresh()});
