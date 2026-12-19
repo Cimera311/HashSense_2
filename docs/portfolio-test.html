@@ -17,17 +17,41 @@ output{display:block;font-weight:650;font-size:clamp(19px,2.1vw,28px);letter-spa
 .scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:12px;font-variant-numeric:tabular-nums}td,th{text-align:right;border-top:1px solid #2b3146;padding:13px 10px}td:first-child,th:first-child{text-align:left;padding-left:0}td small{display:block}th{font-size:12px;font-weight:500}tr:hover td{background:#ffffff04}
 #bar{display:flex;gap:3px;height:9px;border-radius:6px;overflow:hidden;margin:16px 0 8px}#legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}summary{font-weight:600}footer{font-size:13px}
 @media(max-width:850px){#cards{grid-template-columns:1fr 1fr}section,article{padding:13px}#drop .row{gap:6px}button{font-size:13px;padding:9px}#cards small{font-size:12px}#cards{gap:8px}body{font-size:14px}}
+#overview{background:radial-gradient(ellipse at 92% 0%,#39306699,transparent 65%),linear-gradient(115deg,#161b30,#17152b);border-color:#413969;padding:clamp(16px,3vw,32px)}
+#overview h1{font-size:clamp(21px,3vw,28px);margin:0;letter-spacing:-.7px}
+#overview small{color:#c3cae0}#overview #sample{color:#7fe6cc;font-weight:600}
+#currency{font-weight:600;background:#17172c;padding:8px 11px}
+#total{font-size:clamp(27px,5vw,56px);line-height:1.15;letter-spacing:-.035em;margin:10px 0;font-variant-numeric:tabular-nums}
+#split{background:#32344f;height:9px;border-radius:20px;display:flex;overflow:hidden;margin:22px 0 15px}
+#btcPart{background:#ffb257}#aiPart{background:#ad93ff}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.groups output{font-size:clamp(17px,2.4vw,25px);margin:3px 0}
+.groups span{font-weight:600;color:#ffbd71}.groups div+div span{color:#c7afff}
+#coverage{font-weight:600}#overview .partial{color:#ffd18d}
+#performance{margin:22px 0 10px}
+@media(max-width:540px){.groups{gap:10px}#overview .row{gap:6px}#overview small{font-size:12px}#currency{font-size:13px}#overview h1{font-size:19px}}
 </style>
 <main>
 <header><strong><b>▰</b> HashFarm <small> / Portfolio Lab</small></strong><small>Testversion · CSVs bleiben im Browser</small></header>
-<h1>Was ist deine Farm wert?</h1>
-<p>Vergleiche deine Investitionen mit der TH-Preismatrix und deinem Referenzpreis für AI-Rechenleistung.</p>
+<section id="overview" aria-labelledby="headline">
+<div class="row"><small id="sample"></small>
+<label><small>Anzeige </small><select id="currency" aria-label="Währung für den Farmwert"><option>USD</option><option>EUR</option><option>BTC</option><option value="GMT">GOMINING</option></select></label></div>
+<h1 id="headline">Gesamtwert der Farm</h1>
+<output id="total" aria-live="polite"></output>
+<div class="row"><small id="coverage"></small><small id="rateInfo"></small></div>
+<div id="split" aria-hidden="true"><div id="btcPart"></div><div id="aiPart"></div></div>
+<div class="groups">
+<div><span>Bitcoin-Miner</span><output id="btcValue"></output><small id="btcInfo"></small></div>
+<div><span>AI-Miner</span><output id="aiValue"></output><small id="aiInfo"></small></div>
+</div>
+</section>
 <section class="row" id="drop">
 <div><h2>GetThemAll CSVs hier ablegen</h2><small>Current Miners genügt. Optional dazu Purchases, Upgrades und Sales.</small></div>
 <div class="row"><input hidden type="file" id="files" multiple accept=".csv"><button id="choose">CSVs auswählen</button><button id="demo">Demo laden</button><button id="clear">Leeren</button></div>
 </section>
 <div class="row"><span id="mode" role="status"></span><small id="sources">Preisdaten werden geladen …</small></div>
 <div id="notice" role="alert"></div>
+<div class="row" id="performance"><h2>Investitionsvergleich · USD</h2><small id="scope"></small></div>
 <div id="cards"></div>
 <section>
 <div class="row"><div><h2>AI-Miner · <b id="tfTotal"></b></h2><small id="aiSummary"></small></div>
@@ -44,7 +68,7 @@ output{display:block;font-weight:650;font-size:clamp(19px,2.1vw,28px);letter-spa
 <label>Kaufdatum<br><input id="when" type="date"></label><button>Übernehmen</button></form>
 <small id="formError" role="alert"></small></details>
 </section>
-<section><h2>Bitcoin · Leistung nach Effizienz</h2><div id="bar"></div><div id="legend"></div></section>
+<section><div class="row"><h2>Bitcoin · Leistung nach Effizienz</h2><small id="weighted"></small></div><div id="bar"></div><div id="legend"></div></section>
 <section>
 <div class="row"><h2>Bitcoin-Miner im Bestand</h2><input id="filter" type="search" placeholder="Name, ID oder Collection" aria-label="Miner suchen"></div>
 <div class="scroll"><table><thead><tr><th>Miner</th><th>TH</th><th>W/TH</th><th>USD/TH</th><th>Referenz</th><th>Kauf</th><th>Upgrades</th><th>Differenz</th></tr></thead><tbody id="stock"></tbody></table></div>
@@ -54,6 +78,7 @@ output{display:block;font-weight:650;font-size:clamp(19px,2.1vw,28px);letter-spa
 <small>Der Export errechnet „You Get“ aus Preis und Gebühr. Bitte mit deiner Wallet abgleichen.</small></section>
 <details><summary>Import und Berechnung</summary>
 <p>Im <a href="exports/gomining-getthemall-export-guide.html">GetThemAll-Export</a> genügt <code>await getthemall({ modules: ['miners'] })</code>. Wähle die Dateien eines Exports gemeinsam aus. Jeder erfolgreiche Import ersetzt die vorherige Ansicht. Beim Neuladen startet die Demo.</p>
+<p>Der Gesamtwert umfasst alle bewertbaren Miner im Bestand, auch ohne Kaufbeleg. Bei fehlenden Preisen beziehen sich die Anteile auf den Teilwert. Für die Anzeige in BTC und GOMINING gilt der jeweils letzte verfügbare USD-Tageskurs. Der EUR-Faktor ergibt sich aus dem Verhältnis von BTC/EUR zu BTC/USD desselben Tages. Der Investitionsvergleich bleibt in USD und enthält keine Mining-Erträge.</p>
 <p>Referenzwert = TH jedes Miners × pricePerTH seiner Mengenstaffel. Zwischen ganzen W/TH wird linear interpoliert, unter 1 TH gilt der erste Preis anteilig. Die Matrix modelliert 21–50 W/TH. Auch gesperrte und Bonus-Miner können im Bestand stehen. Die Summe ist kein Verkaufserlös.</p>
 <p>Verglichen werden nur Miner mit Matrixpreis, einem zugeordneten Kauf und eingelesener Upgrade-Datei. Ohne zugehörige Upgrade-Zeile werden darin 0 USD angenommen. Bei Wiederkauf, uneindeutiger Zuordnung oder fehlendem Kurs bleibt der Vergleich offen. Prüfe die Vollständigkeit, besonders bei Sammelkäufen. Mining-Erträge sind ausgeklammert.</p>
 <p>USD und USDT werden 1:1 angesetzt. Bei Upgrades hat ein positiver USDT-Betrag Vorrang vor GMT. BTC und GMT werden mit dem jeweiligen USD-Tageskurs zum CSV-Datum umgerechnet. Die Umrechnung nutzt die Währung der CSV. Bei BTC bleiben bis zu acht Nachkommastellen sichtbar. Fehlt der Tageskurs, bleibt der USD-Wert offen. AI-Miner werden in TF ohne TH-Upgrades verglichen. Manuelle Angaben gelten bis zum nächsten Import oder Neuladen. Berücksichtigt werden success, successful, completed, paid, confirmed und approved. Exakte doppelte Historienzeilen zählen einmal.</p>
@@ -186,6 +211,32 @@ function convert(r,key){
 function cell(parent,tag,value,cls=''){
  const e=document.createElement(tag);e.className=cls;e.textContent=value;parent.append(e);return e;
 }
+const euroFactors=new Map();
+$('currency').onchange=render;
+function overview(list,valued,btc,ai,th){
+ const code=$('currency').value||'USD';
+ const prices={BTC:btcRates,GMT:rates,EUR:euroFactors}[code];
+ const latest=prices&&[...prices.keys()].sort().at(-1);
+ const factor=code==='USD'?1:!latest?NaN:code==='EUR'?prices.get(latest):1/prices.get(latest);
+ const unit={USD:'$',EUR:'€',BTC:'BTC',GMT:'GOMINING'}[code];
+ const money=v=>valid(v*factor)?fmt(v*factor,code==='BTC'?8:2)+' '+unit:'–';
+ const total=sum(valued,'ref'),partial=valued.length<list.length;
+ $('sample').textContent=mode.startsWith('Demo')?'DEMO · Fiktiver Bestand und TF-Preis':list.length?'DEINE FARM · Referenzwert':'Kein Bestand geladen';
+ $('headline').textContent=partial?'Teilwert der Farm':'Gesamtwert der Farm';
+ $('total').textContent=valued.length?money(total):'–';
+ $('coverage').className=partial?'partial':'';
+ $('coverage').textContent=valued.length+' von '+list.length+' Minern bewertet'+(partial?' · '+(list.length-valued.length)+' offen':'');
+ $('rateInfo').textContent=code==='USD'?'Referenz nach Preismatrix und TF-Preis':latest?'Umrechnung vom '+day(latest):'Kein Kurs verfügbar · bitte USD wählen';
+ function group(key,rows,power){
+  const priced=rows.filter(x=>valid(x.ref)),value=sum(priced,'ref'),share=total>0?value/total*100:0;
+  $(key+'Part').style.width=share+'%';
+  $(key+'Value').textContent=priced.length?money(value):rows.length?'Preis offen':'–';
+  $(key+'Info').textContent=power+(total&&priced.length?' · '+fmt(share)+' %':'')+(priced.length<rows.length?' · '+priced.length+'/'+rows.length+' bewertet':'');
+ }
+ group('btc',btc,fmt(th)+' TH');
+ group('ai',ai,fmt(sum(ai.filter(x=>x.h>0),'h'))+' TF');
+ $('weighted').textContent=fmt(th)+' TH · '+fmt(btc.reduce((a,x)=>a+x.h*x.w,0)/th)+' W/TH im Schnitt';
+}
 function render(){
  const buys=index(data.Käufe),ups=index(data.Upgrades),sold=index(data.Verkäufe);
  const all=new Map((data.Bestand||[]).map(r=>[r['Miner ID'],r]));
@@ -231,10 +282,13 @@ function render(){
  function card(title,value,sub,cls){
   const el=cell($('cards'),'article','');cell(el,'small',title);cell(el,'output',value,cls);cell(el,'small',sub);
  }
- card('Referenzwert',valued.length?usd(sum(valued,'ref')):'–',valued.length+' / '+list.length+' Miner · BTC + AI');
- card('Bitcoin-Leistung',fmt(th)+' TH',fmt(btc.reduce((a,x)=>a+x.h*x.w,0)/th)+' W/TH im Schnitt');
- card('Kauf + Upgrades',matched.length?usd(basis):'–',matched.length+' vergleichbare Miner');
- card('Differenz',matched.length?usd(diff):'–',basis?fmt(diff/basis*100,1)+' % · gleiche Auswahl':'ohne Mining-Erträge',diff<0?'minus':'plus');
+ overview(list,valued,btc,ai,th);
+ $('scope').textContent=matched.length+' von '+list.length+' Minern mit Preis und Kosten · ohne Mining-Erträge';
+ const sign=diff<0?'minus':diff>0?'plus':'';
+ card('Investiert',matched.length?usd(basis):'–','Kauf + Upgrades');
+ card('Vergleichswert',matched.length?usd(sum(matched,'ref')):'–','Dieselben Miner');
+ card('Wertdifferenz',matched.length?usd(diff):'–','Vor Verkauf',sign);
+ card('Veränderung',basis>0?fmt(diff/basis*100)+' %':'–','Bezogen auf die Kosten',sign);
  $('bar').replaceChildren();$('legend').replaceChildren();
  for(const [a,b,color,label] of [[0,12,'#66dfc4','≤12'],[12,15,'#99aaff','>12–15'],[15,20,'#bf99ff','>15–20'],[20,Infinity,'#ffc079','>20']]){
   const h=sum(btc.filter(x=>x.w>a&&x.w<=b),'h');if(!h)continue;
@@ -301,7 +355,11 @@ read('https://raw.githubusercontent.com/Cimera311/Tagesgenaue-Preise/main/data/p
  const [header,...lines]=s.trim().split('\n'),cols=header.split(';');
  for(const line of lines){
   const cells=line.split(';'),v=num(cells[cols.indexOf('price_usd')]),d=cells[cols.indexOf('date_iso')];
-  if(v>0&&d&&cells[cols.indexOf('symbol')]===symbol)target.set(d,v);
+  if(v>0&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&cells[cols.indexOf('symbol')]===symbol){
+   target.set(d,v);
+   const eur=num(cells[cols.indexOf('price_eur')]);
+   if(symbol==='BTC'&&eur>0)euroFactors.set(d,eur/v);
+  }
  }
 }).catch(()=>{}).finally(render);
 demo();
