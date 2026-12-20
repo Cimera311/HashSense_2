@@ -44,6 +44,7 @@ input[type=range]{direction:ltr}
 <p><span data-i>Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.</span></p><!-- LOCALIZED_CONTENT --></main>
 <dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><button aria-current="page" onclick="q('drawer').close();document.querySelector('.heading').scrollIntoView({block:'start'})"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i>Mining Calculator</span></button><footer><a href="https://hashfarm.me/imprint.html"><span data-i>Impressum</span></a><a href="https://hashfarm.me/privacy-policy.html"><span data-i>Privacy Policy</span></a><a href="https://hashfarm.me/terms-of-service.html"><span data-i>Terms of Service</span></a></footer></dialog>
 <script src="scripts/hashfarm-i18n.js"></script>
+<script src="scripts/hashfarm-calculations.js"></script>
 <script>
 const i18n=window.HashFarmI18n
 const languages=Object.keys(i18n.meta)
@@ -94,15 +95,17 @@ minus.onclick=()=>update(Math.max(i===4?Math.min(12,a[j]):i===3?Math.min(1,a[j])
 plus.onclick=()=>update(Math.min(hi,a[j]+step))
 update(a[j])
 }
-function effectiveSat(){return v[2]/(1+v[6]/100)}
+const calculations=window.HashFarmCalculations
+function effectiveSat(){return calculations.calculateEffectiveSatPerTH(v[2],v[6])}
 function pct(){return (v[6]>0?'+':'')+num(v[6])+'%'}
 function difficulty(){show(2);q('prices').scrollIntoView({block:'start'})}
 let currency='USD',payment='BTC'
 function formatValue(x,mode=currency){
-if(mode==='USD')return money(x)
-if(mode==='BTC')return fixed(x/v[0],8)+' BTC'
-if(mode==='SATS')return num(x/v[0]*1e8,0)+' sats'
-return fixed(x/v[1],4)+' GMT'
+const amounts=calculations.convertUsd(x,v[0],v[1])
+if(mode==='USD')return money(amounts.usd)
+if(mode==='BTC')return fixed(amounts.btc,8)+' BTC'
+if(mode==='SATS')return num(amounts.sats,0)+' sats'
+return fixed(amounts.gmt,4)+' GMT'
 }
 function selectMode(id,value){
 for(let button of q(id).children){
@@ -117,7 +120,10 @@ function render(){
 q('period').textContent=t('Net profit')+' · '+periodName()
 Array.from(q('tabs').children).forEach((el,i)=>{let name=t(['Day','Week','Month','Year'][i]);el.textContent=Array.from(name).slice(0,lang==='hi'?3:2).join('');el.setAttribute('aria-label',name)})
 
-let [btc,gmt,sat,th,w,discount,diff]=v,gross=th*effectiveSat()*btc/1e8*days,c=th*(1-discount/100)*days,e=c*w*.024*.05,s=c*.0089,n=gross-e-s
+let [btc,gmt,sat,th,w,discount,diff]=v
+const result=calculations.calculateMining({hashrateTH:th,efficiencyWPerTH:w,satPerTH:effectiveSat(),btcUsd:btc,gmtUsd:gmt,maintenanceDiscountPct:discount,days})
+const gross=result.gross.usd,e=result.electricity.usd,s=result.service.usd,n=result.net.usd,maintenance=result.maintenance.usd
+const wallet=calculations.calculateMiningWallet(result,payment)
 Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
 q('prices').lastElementChild.innerHTML='<small>SAT/TH</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
 q('status').textContent=diff?t('Simulation')+' · '+t('Base')+' '+num(sat)+' SAT/TH · '+t('Difficulty')+' '+pct():v.slice(0,3).some((x,i)=>x!==defaults[i])?t('Simulated market'):t('Demo prices')
@@ -129,9 +135,9 @@ Array.from(q('presets').children).forEach(b=>b.classList.toggle('on',+b.value===
 selectMode('currency',currency);selectMode('payment',payment)
 q('net').textContent=formatValue(n);q('net').dataset.mode=currency;q('net').style.color=n<0?'#ffb1ab':'#b0f3db'
 q('unit').textContent=(currency==='USD'?formatValue(n,'SATS'):money(n))+'  ·  '+(currency==='GMT'?formatValue(n,'BTC'):formatValue(n,'GMT'))
-q('ledger').innerHTML=rows([['Electricity',-e],['Service',-s],['Maintenance',-e-s],['Gross rewards',gross],['Net profit',n]].map(([label,x])=>[label,formatValue(x)]))
+q('ledger').innerHTML=rows([['Electricity',-e],['Service',-s],['Maintenance',-maintenance],['Gross rewards',gross],['Net profit',n]].map(([label,x])=>[label,formatValue(x)]))
 let token=payment==='GOMINING'
-q('wallet').innerHTML='<small>'+t('Wallet estimate')+' · '+periodName()+'</small>'+rows(token?[['BTC received',formatValue(gross,'BTC')],['Maintenance',formatValue(-e-s,'GMT')]]:[['BTC received',formatValue(Math.max(0,n),'BTC')],['Maintenance cost',formatValue(-e-s,'BTC')]])+'<small>'+(token?t('Maintenance paid separately in GOMINING (GMT). Net profit already includes this cost.'):n<0?t('Costs exceed rewards by')+' '+formatValue(-n,'BTC')+'.':t('Maintenance already deducted from BTC received.'))+' '+t('Discount')+' '+num(discount)+'%.</small>' 
+q('wallet').innerHTML='<small>'+t('Wallet estimate')+' · '+periodName()+'</small>'+rows(token?[['BTC received',fixed(wallet.btcReceived,8)+' BTC'],['Maintenance',fixed(-wallet.gmtMaintenance,4)+' GMT']]:[['BTC received',fixed(wallet.btcReceived,8)+' BTC'],['Maintenance cost',fixed(-wallet.btcMaintenance,8)+' BTC']])+'<small>'+(token?t('Maintenance paid separately in GOMINING (GMT). Net profit already includes this cost.'):n<0?t('Costs exceed rewards by')+' '+fixed(wallet.btcShortfall,8)+' BTC'+'.':t('Maintenance already deducted from BTC received.'))+' '+t('Discount')+' '+num(discount)+'%.</small>' 
 }
 function show(i){openIndex=i;q('market').replaceChildren();if(i>=0){control('market',i);
 if(i===2){

@@ -5,6 +5,8 @@ on:
     paths:
       - 'docs/hashsense3.html'
       - 'docs/scripts/hashfarm-i18n.js'
+      - 'docs/scripts/hashfarm-calculations.js'
+      - 'scripts/test-hashfarm-calculations.mjs'
       - 'scripts/localized-calculators.json'
       - 'scripts/generate-localized-pages.mjs'
       - '.github/workflows/generate-localized-pages.yml'
@@ -25,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test shared calculations
+        run: node scripts/test-hashfarm-calculations.mjs
       - name: Generate HTML pages and sitemap
         run: node scripts/generate-localized-pages.mjs
       - name: Commit generated pages if changed
