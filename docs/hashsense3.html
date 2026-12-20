@@ -1,27 +1,297 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>HashSense 3 · Mining Calculator</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f6f6fc;background:#10121b;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#191c29;border-bottom:1px solid #323548}section,main{max-width:660px;margin:auto;padding:0 18px}.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}button,input{font:inherit;color:inherit;min-width:0}button,summary{cursor:pointer;background:none;border:0;padding:0;min-height:42px}button:active{opacity:.6}button:hover,summary:hover{color:#c3acff}strong{font-size:21px;letter-spacing:-.7px}b,em{color:#bfa4ff;font-style:normal}small,label{font-size:14px;color:#b9bdcf}nav{height:60px}nav button{width:36px;font-size:23px}nav strong{margin-right:auto}nav small{font-size:12px;letter-spacing:1.6px}svg{vertical-align:middle}.markets{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 15px;border-bottom:1px solid #333748}.markets button{text-align:left;font-size:19px;font-weight:600}.markets button+button{padding-left:14px;border-left:1px solid #383b4c}.markets small{display:block;font-weight:500;margin-bottom:5px}.markets button:first-child small{color:#ffb862}.markets button:nth-child(2) small{color:#bc9afa}.markets button:last-child small{color:#83dec8}.markets button[aria-expanded=true]{color:#c0a3ff}summary{display:flex;align-items:center;gap:10px;list-style:none;padding:13px 0}summary::-webkit-details-marker{display:none}summary:after{content:"";width:7px;height:7px;border:solid #a4a8ba;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 4px auto}summary small{margin-left:auto}summary small+span{display:none}details[open]>summary:after{transform:rotate(225deg)}h1{font-size:clamp(18px,5vw,25px);letter-spacing:-.6px;margin:0}.action{font-size:14px;background:#302942;border-radius:9px;color:#d0bbff;padding:0 11px;font-weight:600}.heading{margin:15px 0}.result{position:sticky;top:4px;z-index:2;background:linear-gradient(112deg,#302750,#21213a);border:1px solid #504474;border-radius:15px;padding:15px 17px;box-shadow:0 5px 16px #10121b66}.big{font-size:clamp(27px,8vw,40px);font-weight:600;letter-spacing:-1px;margin:4px 0;overflow-wrap:anywhere}.tabs{display:flex;gap:2px}.tabs button{font-size:14px;min-width:32px;border-radius:8px;min-height:34px}.on{background:#c2a6ff;color:#201830!important}.result small{color:#d5cfe8}.ctrl{padding:13px 0 9px;border-bottom:1px solid #303344}.step{display:flex;align-items:center;background:#242735;border-radius:9px}.step button{width:36px;font-size:20px;color:#c4acff}.step small{font-size:12px}input[type=number]{background:transparent;border:none;width:87px;text-align:center;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{appearance:none;width:100%;margin:4px 0 0;height:32px;background:linear-gradient(to right,#af8bff var(--p),#383b50 var(--p)) center/100% 5px no-repeat}input::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border-radius:50%;background:#ece6ff;box-shadow:0 1px 5px #1117}input::-moz-range-thumb{background:#ece6ff;border-radius:50%;width:21px;height:21px}.links{padding:8px 0}.links button{font-size:14px;color:#c6aeff}dialog{background:#1b1d2b;color:white;border:0;margin:0;width:min(310px,88vw);height:100dvh;max-height:none;padding:20px}dialog::backdrop{background:#050611ae}dialog>button{display:block;text-align:left;width:100%;padding:10px;border-bottom:1px solid #36384a}p{line-height:1.55;color:#b9bdcf;font-size:14px}main{padding-bottom:50px}#breakdown .row{padding:7px 0}#breakdown{padding:12px 0}h2{font-size:18px}#status{color:#f9c587}#save{margin:10px 0;width:100%}#message{font-size:14px;color:#9be2ce}#message:not(:empty){padding:8px 0} @media(max-width:365px){section,main{padding-inline:11px}.step input[type=number]{width:69px}.step button{width:31px}.markets button{font-size:17px}.action{padding:0 7px}.result{padding:12px}.tabs button{min-width:26px}}
-#sim{display:block;color:#b1ebdd;font-size:13px;margin:6px 0 0}#sim:empty{display:none}#prices button:last-child{padding-left:9px}#prices button:last-child small:after{content:" ⌄"}#trend{background:#232838;margin-top:8px;padding:12px;border-radius:10px;font-size:14px;line-height:1.55}#trend strong{color:#92e7d2;font-size:18px}#presets button{border:1px solid #474659;border-radius:8px;flex:1;font-size:14px}#presets{margin:6px 0}#presets .on{background:#c2a6ff}#prices button{align-self:start}#jump{width:100%;text-align:left;color:#c6aeff;font-size:14px;margin-top:6px}#prices{grid-template-columns:1fr 1.08fr 1.15fr} .switch{display:flex;gap:3px;padding:3px;background:#1f2231;border-radius:11px}.switch button{flex:1;font-size:14px;font-weight:600;min-height:38px;border-radius:8px;padding:0 10px}.payline{margin:16px 0 10px;flex-wrap:wrap}.payline .switch button{flex:auto}#ledger .row,#wallet .row{align-items:baseline;gap:6px}#ledger span,#wallet span{overflow-wrap:anywhere;min-width:0;text-align:right}#ledger label,#wallet label{flex-shrink:0}#ledger{margin-top:12px}#ledger .row:last-child{padding-top:14px;margin-top:6px;border-top:1px solid #393d51;font-weight:600}#wallet{border-left:3px solid #bda2ff;padding:6px 12px;background:#1c1e2d;border-radius:0 10px 10px 0}#wallet small{display:block;padding:6px 0}#wallet .row:first-of-type span{color:#b0f3db}#wallet .row:nth-of-type(2) span{color:#ffc19c}#net[data-mode=BTC]{font-size:clamp(23px,6.6vw,34px)}#breakdown{scroll-margin-top:155px}#breakdown h2{margin:4px 0 12px}.result{padding:10px 16px}#unit{overflow-wrap:anywhere}#drawer[open]{display:flex;flex-direction:column;gap:20px;padding-bottom:max(16px,env(safe-area-inset-bottom))}#drawer>button{display:flex;align-items:center;gap:12px;background:#302942;color:#d4beff;border:none;border-radius:10px;font-weight:600;min-height:48px}#drawer footer{margin-top:auto;border-top:1px solid #393d51;padding-top:10px}#drawer a{color:#c3c6d6;font-size:14px;display:flex;align-items:center;min-height:44px;text-decoration:none}#drawer a:hover{text-decoration:underline;color:white}</style>
-<header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><small>HASHSENSE 3</small></nav>
+#sim{display:block;color:#b1ebdd;font-size:13px;margin:6px 0 0}#sim:empty{display:none}#prices button:last-child{padding-left:9px}#prices button:last-child small:after{content:" ⌄"}#trend{background:#232838;margin-top:8px;padding:12px;border-radius:10px;font-size:14px;line-height:1.55}#trend strong{color:#92e7d2;font-size:18px}#presets button{border:1px solid #474659;border-radius:8px;flex:1;font-size:14px}#presets{margin:6px 0}#presets .on{background:#c2a6ff}#prices button{align-self:start}#jump{width:100%;text-align:left;color:#c6aeff;font-size:14px;margin-top:6px}#prices{grid-template-columns:1fr 1.08fr 1.15fr} .switch{display:flex;gap:3px;padding:3px;background:#1f2231;border-radius:11px}.switch button{flex:1;font-size:14px;font-weight:600;min-height:38px;border-radius:8px;padding:0 10px}.payline{margin:16px 0 10px;flex-wrap:wrap}.payline .switch button{flex:auto}#ledger .row,#wallet .row{align-items:baseline;gap:6px}#ledger span,#wallet span{overflow-wrap:anywhere;min-width:0;text-align:right}#ledger label,#wallet label{flex-shrink:0}#ledger{margin-top:12px}#ledger .row:last-child{padding-top:14px;margin-top:6px;border-top:1px solid #393d51;font-weight:600}#wallet{border-left:3px solid #bda2ff;padding:6px 12px;background:#1c1e2d;border-radius:0 10px 10px 0}#wallet small{display:block;padding:6px 0}#wallet .row:first-of-type span{color:#b0f3db}#wallet .row:nth-of-type(2) span{color:#ffc19c}#net[data-mode=BTC]{font-size:clamp(23px,6.6vw,34px)}#breakdown{scroll-margin-top:155px}#breakdown h2{margin:4px 0 12px}.result{padding:10px 16px}#unit{overflow-wrap:anywhere}#drawer[open]{display:flex;flex-direction:column;gap:20px;padding-bottom:max(16px,env(safe-area-inset-bottom))}#drawer>button{display:flex;align-items:center;gap:12px;background:#302942;color:#d4beff;border:none;border-radius:10px;font-weight:600;min-height:48px}#drawer footer{margin-top:auto;border-top:1px solid #393d51;padding-top:10px}#drawer a{color:#c3c6d6;font-size:14px;display:flex;align-items:center;min-height:44px;text-decoration:none}#drawer a:hover{text-decoration:underline;color:white}#lang{margin-left:6px;border:1px solid #474659;background:#242735;color:white;font:inherit;border-radius:8px;height:40px;padding:0 6px}#ledger .row:nth-child(3){border-top:1px solid #555769;padding-top:12px;margin:6px 0;font-weight:600}#ledger .row:nth-child(3) label,#ledger .row:last-child label{color:inherit}#ledger .row:nth-child(3) span{color:#ffc19c}#ledger label,#wallet label{flex-shrink:1;overflow-wrap:anywhere}.heading,.links,.ctrl .row{flex-wrap:wrap}.step{margin-left:auto}.heading button{margin-left:auto}#profile{text-align:right}#ledger span,#wallet span{max-width:65%}@media(max-width:390px){nav small{display:none}.heading h1{font-size:17px}.heading button{font-size:14px}.ctrl label{max-width:32%;overflow-wrap:anywhere}} </style>
+<header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><small>HASHSENSE 3</small><select id="lang" aria-label="Language"><option value="en">EN</option><option value="de">DE</option><option value="es">ES</option><option value="it">IT</option></select></nav>
 <div class=markets id=prices></div><div id=market></div><small id=status></small>
-<details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg>My Farm<small id=profile></small></summary><div id=edit></div><button class=action id=save>Save my Farm</button></details></section></header>
-<main><div class="row heading"><h1>Mining Calculator</h1><button class=action id=take>Take my Farm</button></div><div id=message role=status></div>
+<details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i>My Farm</span><small id=profile></small></summary><div id=edit></div><button class=action id=save><span data-i>Save my Farm</span></button></details></section></header>
+<main><div class="row heading"><h1><span data-i>Mining Calculator</span></h1><button class=action id=take><span data-i>Take my Farm</span></button></div><div id=message role=status></div>
 <div class=result><div class=row><small id=period>Daily net reward</small><div class=tabs id=tabs></div></div><div class=big id=net></div><small id=unit></small></div>
-<div id=controls></div><button id=jump onclick="difficulty()">Difficulty simulation</button><div id=breakdown><h2>Reward breakdown</h2>
+<div id=controls></div><button id=jump onclick="difficulty()">Difficulty simulation</button><div id=breakdown><h2><span data-i>Reward breakdown</span></h2>
 <div class=switch id=currency role=group aria-label="Display currency"><button>USD</button><button>BTC</button><button>SATS</button><button>GMT</button></div>
 <div id=ledger></div>
-<div class="row payline"><label>Pay maintenance in</label><div class=switch role=group aria-label="Maintenance payment" id=payment><button>BTC</button><button>GOMINING</button></div></div>
-<div id=wallet></div></div><div class="row links"><button onclick="resetCalc()">Reset calculator</button><button onclick="resetMarket()">Reset market</button></div>
-<p>Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.</p></main>
-<dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><button aria-current="page" onclick="q('drawer').close();document.querySelector('.heading').scrollIntoView({block:'start'})"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg>Mining Calculator</button><footer><a href="https://hashfarm.me/imprint.html">Impressum</a><a href="https://hashfarm.me/privacy-policy.html">Privacy Policy</a><a href="https://hashfarm.me/terms-of-service.html">Terms of Service</a></footer></dialog>
+<div class="row payline"><label><span data-i>Pay maintenance in</span></label><div class=switch role=group aria-label="Maintenance payment" id=payment><button>BTC</button><button>GOMINING</button></div></div>
+<div id=wallet></div></div><div class="row links"><button onclick="resetCalc()"><span data-i>Reset calculator</span></button><button onclick="resetMarket()"><span data-i>Reset market</span></button></div>
+<p><span data-i>Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.</span></p></main>
+<dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><button aria-current="page" onclick="q('drawer').close();document.querySelector('.heading').scrollIntoView({block:'start'})"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i>Mining Calculator</span></button><footer><a href="https://hashfarm.me/imprint.html"><span data-i>Impressum</span></a><a href="https://hashfarm.me/privacy-policy.html"><span data-i>Privacy Policy</span></a><a href="https://hashfarm.me/terms-of-service.html"><span data-i>Terms of Service</span></a></footer></dialog>
 <script>
-const q=id=>document.getElementById(id),defaults=[46821,.3222,50,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,20,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString('en-US',{maximumFractionDigits:d}),money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const translations={
+ "Mining Calculator": [
+  "Mining-Rechner",
+  "Calculadora de minería",
+  "Calcolatore di mining"
+ ],
+ "My Farm": [
+  "Meine Farm",
+  "Mi granja",
+  "La mia farm"
+ ],
+ "Save my Farm": [
+  "Farm speichern",
+  "Guardar granja",
+  "Salva farm"
+ ],
+ "Take my Farm": [
+  "Farm laden",
+  "Usar mi granja",
+  "Usa farm"
+ ],
+ "Reward breakdown": [
+  "Ertragsübersicht",
+  "Desglose de ingresos",
+  "Dettaglio ricompense"
+ ],
+ "Pay maintenance in": [
+  "Wartung bezahlen in",
+  "Pagar mantenimiento en",
+  "Paga manutenzione in"
+ ],
+ "Reset calculator": [
+  "Rechner zurücksetzen",
+  "Restablecer cálculo",
+  "Azzera calcolo"
+ ],
+ "Reset market": [
+  "Kurse zurücksetzen",
+  "Restablecer precios",
+  "Ripristina prezzi"
+ ],
+ "Impressum": [
+  "Impressum",
+  "Aviso legal",
+  "Note legali"
+ ],
+ "Privacy Policy": [
+  "Datenschutz",
+  "Privacidad",
+  "Privacy"
+ ],
+ "Terms of Service": [
+  "Nutzungsbedingungen",
+  "Condiciones de uso",
+  "Termini di servizio"
+ ],
+ "Open menu": [
+  "Menü öffnen",
+  "Abrir menú",
+  "Apri menu"
+ ],
+ "Close": [
+  "Schließen",
+  "Cerrar",
+  "Chiudi"
+ ],
+ "Display currency": [
+  "Anzeigewährung",
+  "Moneda",
+  "Valuta"
+ ],
+ "Maintenance payment": [
+  "Wartungszahlung",
+  "Pago de mantenimiento",
+  "Pagamento manutenzione"
+ ],
+ "Language": [
+  "Sprache",
+  "Idioma",
+  "Lingua"
+ ],
+ "Hashrate": [
+  "Hashrate",
+  "Potencia",
+  "Potenza"
+ ],
+ "Efficiency": [
+  "Effizienz",
+  "Eficiencia",
+  "Efficienza"
+ ],
+ "Discount": [
+  "Rabatt",
+  "Descuento",
+  "Sconto"
+ ],
+ "Difficulty change": [
+  "Difficulty-Änderung",
+  "Cambio de dificultad",
+  "Variazione difficoltà"
+ ],
+ "Electricity": [
+  "Strom",
+  "Electricidad",
+  "Elettricità"
+ ],
+ "Service": [
+  "Service",
+  "Servicio",
+  "Servizio"
+ ],
+ "Maintenance": [
+  "Wartung",
+  "Mantenimiento",
+  "Manutenzione"
+ ],
+ "Gross rewards": [
+  "Bruttoertrag",
+  "Ingresos brutos",
+  "Ricompense lorde"
+ ],
+ "Net profit": [
+  "Nettogewinn",
+  "Beneficio neto",
+  "Profitto netto"
+ ],
+ "Difficulty": [
+  "Difficulty",
+  "Dificultad",
+  "Difficoltà"
+ ],
+ "Simulation": [
+  "Simulation",
+  "Simulación",
+  "Simulazione"
+ ],
+ "Base": [
+  "Basis",
+  "Base",
+  "Base"
+ ],
+ "Simulated market": [
+  "Simulierte Kurse",
+  "Precios simulados",
+  "Prezzi simulati"
+ ],
+ "Demo prices": [
+  "Beispielkurse",
+  "Precios de ejemplo",
+  "Prezzi di esempio"
+ ],
+ "Edit": [
+  "Ändern",
+  "Editar",
+  "Modifica"
+ ],
+ "reward": [
+  "Ertrag",
+  "recompensa",
+  "ricompensa"
+ ],
+ "BTC received": [
+  "BTC erhalten",
+  "BTC recibidos",
+  "BTC ricevuti"
+ ],
+ "Maintenance cost": [
+  "Wartungskosten",
+  "Mantenimiento",
+  "Manutenzione"
+ ],
+ "Maintenance paid separately in GOMINING (GMT). Net profit already includes this cost.": [
+  "Wartung separat in GOMINING (GMT). Im Nettogewinn bereits berücksichtigt.",
+  "Mantenimiento aparte en GOMINING (GMT). Ya se incluye en el beneficio neto.",
+  "Manutenzione a parte in GOMINING (GMT). Già inclusa nel profitto netto."
+ ],
+ "Costs exceed rewards by": [
+  "Kosten übersteigen Ertrag um",
+  "Los costes superan los ingresos en",
+  "I costi superano le ricompense di"
+ ],
+ "Maintenance already deducted from BTC received.": [
+  "Wartung bereits von den erhaltenen BTC abgezogen.",
+  "Mantenimiento ya descontado de los BTC recibidos.",
+  "Manutenzione già detratta dai BTC ricevuti."
+ ],
+ "Wallet estimate": [
+  "Geschätzte Wallet-Buchungen",
+  "Estimación de cartera",
+  "Stima del wallet"
+ ],
+ "Day": [
+  "Tag",
+  "Día",
+  "Giorno"
+ ],
+ "Week": [
+  "Woche",
+  "Semana",
+  "Settimana"
+ ],
+ "Month": [
+  "Monat",
+  "Mes",
+  "Mese"
+ ],
+ "Year": [
+  "Jahr",
+  "Año",
+  "Anno"
+ ],
+ "Done": [
+  "Fertig",
+  "Listo",
+  "Fatto"
+ ],
+ "Farm saved on this device.": [
+  "Farm auf diesem Gerät gespeichert.",
+  "Granja guardada en este dispositivo.",
+  "Farm salvata su questo dispositivo."
+ ],
+ "Saved for this session only.": [
+  "Nur für diese Sitzung gespeichert.",
+  "Guardada solo para esta sesión.",
+  "Salvata solo per questa sessione."
+ ],
+ "Farm copied. Changes here stay in the calculator.": [
+  "Farm übernommen. Änderungen bleiben im Rechner.",
+  "Granja copiada. Los cambios solo afectan al cálculo.",
+  "Farm copiata. Le modifiche restano nel calcolatore."
+ ],
+ "Decrease": [
+  "Verringern",
+  "Reducir",
+  "Riduci"
+ ],
+ "Increase": [
+  "Erhöhen",
+  "Aumentar",
+  "Aumenta"
+ ],
+ "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": [
+  "Schätzung bei gleicher Blockbelohnung. Bei 0 % gilt der Basiswert.",
+  "Estimación con recompensa por bloque constante. Usa 0 % para volver al valor base.",
+  "Stima a ricompensa per blocco costante. Imposta 0% per il valore di base."
+ ],
+ "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": [
+  "Prototyp mit Beispielkursen. Strom 0,05 USD/kWh, Service 0,0089 USD je TH und Tag. Der Rabatt gilt für beides. Ein Monat zählt 30 Tage.",
+  "Prototipo con precios de ejemplo. Electricidad a 0,05 USD/kWh y servicio a 0,0089 USD por TH al día. El descuento se aplica a ambos. Meses de 30 días.",
+  "Prototipo con prezzi di esempio. Elettricità a 0,05 USD/kWh e servizio a 0,0089 USD per TH al giorno. Sconto su entrambi. Mesi di 30 giorni."
+ ]
+}
+const languages=['en','de','es','it']
+let lang='en'
+try{if(languages.includes(localStorage.hfLanguage))lang=localStorage.hfLanguage}catch{}
+let locale
+function t(key){return translations[key]?.[languages.indexOf(lang)-1]??key}
+function fixed(value,digits){return value.toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:false})}
+const labels=[...document.querySelectorAll('[data-i]')].map(el=>[el,el.textContent])
+const aria=[...document.querySelectorAll('[aria-label]')].map(el=>[el,el.getAttribute('aria-label')])
+function localize(){
+locale=({en:'en-US',de:'de-DE',es:'es-ES',it:'it-IT'})[lang]
+document.documentElement.lang=lang
+document.title='HashSense 3 · '+t('Mining Calculator')
+document.getElementById('lang').value=lang
+labels.forEach(([el,key])=>el.textContent=t(key))
+aria.forEach(([el,key])=>el.setAttribute('aria-label',t(key)))
+}
+localize()
+
+const q=id=>document.getElementById(id),defaults=[46821,.3222,50,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,20,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
 let saved=[500,18,20],openIndex=-1,days=1
 try{saved=JSON.parse(localStorage.hfDemo3||'null')||saved}catch{}
 const draft=saved.slice()
 function control(parent,i,a=v,j=i){
 let [min,max,step,u]=spec[i],box=document.createElement('div')
-box.className='ctrl';box.innerHTML='<div class=row><label for="'+parent+i+'">'+names[i]+'</label><div class=step><button aria-label="Decrease '+names[i]+'">−</button><input id="'+parent+i+'" type=number step=any inputmode=decimal><small>'+u+'</small><button aria-label="Increase '+names[i]+'">+</button></div></div><input type=range aria-label="'+names[i]+' slider" step=any>'
+box.className='ctrl';box.innerHTML='<div class=row><label for="'+parent+i+'">'+t(names[i])+'</label><div class=step><button aria-label="'+t('Decrease')+' '+t(names[i])+'">−</button><input id="'+parent+i+'" type=number step=any inputmode=decimal><small>'+u+'</small><button aria-label="'+t('Increase')+' '+t(names[i])+'">+</button></div></div><input type=range aria-label="'+t(names[i])+'" step=any>'
 q(parent).append(box)
 let [field,slider]=box.querySelectorAll('input'),[minus,plus]=box.querySelectorAll('button')
 function update(n,typing=false){
@@ -43,9 +313,9 @@ function difficulty(){show(2);q('prices').scrollIntoView({block:'start'})}
 let currency='USD',payment='BTC'
 function formatValue(x,mode=currency){
 if(mode==='USD')return money(x)
-if(mode==='BTC')return (x/v[0]).toFixed(8)+' BTC'
+if(mode==='BTC')return fixed(x/v[0],8)+' BTC'
 if(mode==='SATS')return num(x/v[0]*1e8,0)+' sats'
-return (x/v[1]).toFixed(4)+' GMT'
+return fixed(x/v[1],4)+' GMT'
 }
 function selectMode(id,value){
 for(let button of q(id).children){
@@ -54,40 +324,52 @@ button.classList.toggle('on',active);button.setAttribute('aria-pressed',active)
 button.onclick=()=>{if(id==='currency')currency=button.textContent;else payment=button.textContent;render()}
 }
 }
-function rows(items){return items.map(([label,value])=>'<div class=row><label>'+label+'</label><span>'+value+'</span></div>').join('')}
+function rows(items){return items.map(([label,value])=>'<div class=row><label>'+t(label)+'</label><span>'+value+'</span></div>').join('')}
+function periodName(){return t(({1:'Day',7:'Week',30:'Month',365:'Year'})[days])}
 function render(){
+q('period').textContent=t('Net profit')+' · '+periodName()
+Array.from(q('tabs').children).forEach((el,i)=>{let name=t(['Day','Week','Month','Year'][i]);el.textContent=name[0];el.setAttribute('aria-label',name)})
+
 let [btc,gmt,sat,th,w,discount,diff]=v,gross=th*effectiveSat()*btc/1e8*days,c=th*(1-discount/100)*days,e=c*w*.024*.05,s=c*.0089,n=gross-e-s
 Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
-q('prices').lastElementChild.innerHTML='<small>SAT/TH</small>'+num(effectiveSat())+'<span id="sim">'+(diff?'Diff. '+pct():'Difficulty 0%')+'</span>'
-q('status').textContent=diff?'Simulation · Base '+num(sat)+' SAT/TH · Difficulty '+pct():v.slice(0,3).some((x,i)=>x!==defaults[i])?'Simulated market':'Demo prices'
-q('jump').textContent='Difficulty '+pct()+'  ·  '+num(effectiveSat())+' SAT/TH   ·   Edit'
+q('prices').lastElementChild.innerHTML='<small>SAT/TH</small>'+num(effectiveSat())+'<span id="sim">'+(diff?'Diff. '+pct():t('Difficulty')+' 0%')+'</span>'
+q('status').textContent=diff?t('Simulation')+' · '+t('Base')+' '+num(sat)+' SAT/TH · '+t('Difficulty')+' '+pct():v.slice(0,3).some((x,i)=>x!==defaults[i])?t('Simulated market'):t('Demo prices')
+q('jump').textContent=t('Difficulty')+' '+pct()+'  ·  '+num(effectiveSat())+' SAT/TH   ·   '+t('Edit')
 if(q('trend')){
-q('trend').innerHTML='Base '+num(sat)+' SAT/TH &nbsp; ÷ &nbsp; '+num(1+diff/100,5)+'<br><strong>'+num(effectiveSat())+' SAT/TH</strong> &nbsp; '+(diff<0?'+':'')+num((1/(1+diff/100)-1)*100)+'% reward'
+q('trend').innerHTML=t('Base')+' '+num(sat)+' SAT/TH &nbsp; ÷ &nbsp; '+num(1+diff/100,5)+'<br><strong>'+num(effectiveSat())+' SAT/TH</strong> &nbsp; '+(diff<0?'+':'')+num((1/(1+diff/100)-1)*100)+'% '+t('reward')
 Array.from(q('presets').children).forEach(b=>b.classList.toggle('on',+b.value===diff))
 }
 selectMode('currency',currency);selectMode('payment',payment)
 q('net').textContent=formatValue(n);q('net').dataset.mode=currency;q('net').style.color=n<0?'#ffb1ab':'#b0f3db'
 q('unit').textContent=(currency==='USD'?formatValue(n,'SATS'):money(n))+'  ·  '+(currency==='GMT'?formatValue(n,'BTC'):formatValue(n,'GMT'))
-q('ledger').innerHTML=rows([['Gross reward',gross],['Electricity',-e],['Service',-s],['Net reward',n]].map(([label,x])=>[label,formatValue(x)]))
+q('ledger').innerHTML=rows([['Electricity',-e],['Service',-s],['Maintenance',-e-s],['Gross rewards',gross],['Net profit',n]].map(([label,x])=>[label,formatValue(x)]))
 let token=payment==='GOMINING'
-q('wallet').innerHTML='<small>'+({1:'Daily',7:'Weekly',30:'Monthly',365:'Yearly'}[days])+' wallet estimate</small>'+rows(token?[['BTC received',formatValue(gross,'BTC')],['Maintenance',formatValue(-e-s,'GMT')]]:[['BTC received',formatValue(Math.max(0,n),'BTC')],['Maintenance cost',formatValue(-e-s,'BTC')]])+'<small>'+(token?'Maintenance paid separately in GOMINING (GMT). Net reward already includes this cost.':n<0?'Costs exceed rewards by '+formatValue(-n,'BTC')+'.':'Maintenance already deducted from BTC received.')+' Discount held at '+num(discount)+'%.</small>' 
+q('wallet').innerHTML='<small>'+t('Wallet estimate')+' · '+periodName()+'</small>'+rows(token?[['BTC received',formatValue(gross,'BTC')],['Maintenance',formatValue(-e-s,'GMT')]]:[['BTC received',formatValue(Math.max(0,n),'BTC')],['Maintenance cost',formatValue(-e-s,'BTC')]])+'<small>'+(token?t('Maintenance paid separately in GOMINING (GMT). Net profit already includes this cost.'):n<0?t('Costs exceed rewards by')+' '+formatValue(-n,'BTC')+'.':t('Maintenance already deducted from BTC received.'))+' '+t('Discount')+' '+num(discount)+'%.</small>' 
 }
 function show(i){openIndex=i;q('market').replaceChildren();if(i>=0){control('market',i);
 if(i===2){
-q('market').querySelector('label').textContent='Base SAT/TH'
-q('market').insertAdjacentHTML('beforeend','<div id=extra></div><div class=row id=presets></div><div id=trend></div><p>Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.</p>')
+q('market').querySelector('label').textContent=t('Base')+' SAT/TH'
+q('market').insertAdjacentHTML('beforeend','<div id=extra></div><div class=row id=presets></div><div id=trend></div><p>'+t('Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.')+'</p>')
 control('extra',6)
 for(const n of [-10,-5,0,5,10]){
 let btn=document.createElement('button');btn.value=n;btn.textContent=(n>0?'+':'')+n+'%';btn.onclick=()=>{v[6]=n;show(2)};q('presets').append(btn)}
 }
-q('market').insertAdjacentHTML('beforeend','<div class="row links"><button onclick="resetMarket()">Reset market</button><button onclick="show(-1)">Done</button></div>')}render()}
+q('market').insertAdjacentHTML('beforeend','<div class="row links"><button onclick="resetMarket()">'+t('Reset market')+'</button><button onclick="show(-1)">'+t('Done')+'</button></div>')}render()}
 function resetMarket(){v[6]=0;v.splice(0,3,...defaults.slice(0,3));show(openIndex)}
 function calc(){q('controls').replaceChildren();[3,4,5].forEach(i=>control('controls',i))}
 function resetCalc(){payment="BTC";v.splice(3,3,...defaults.slice(3,6));q('message').textContent='';calc()}
 function profile(){q('profile').textContent=num(saved[0])+' TH · '+num(saved[1])+' W/TH'}
-q('save').onclick=()=>{saved=draft.slice();profile();q('farm').open=false;try{localStorage.hfDemo3=JSON.stringify(saved);q('message').textContent='Farm saved on this device.'}catch{q('message').textContent='Saved for this session only.'}}
-q('take').onclick=()=>{v.splice(3,3,...saved);calc();q('farm').open=false;q('message').textContent='Farm copied. Changes here stay in the calculator.'}
+q('save').onclick=()=>{saved=draft.slice();profile();q('farm').open=false;try{localStorage.hfDemo3=JSON.stringify(saved);q('message').textContent=t('Farm saved on this device.')}catch{q('message').textContent=t('Saved for this session only.')}}
+q('take').onclick=()=>{v.splice(3,3,...saved);calc();q('farm').open=false;q('message').textContent=t('Farm copied. Changes here stay in the calculator.')}
 ;[0,1,2].forEach(i=>{let b=document.createElement('button');q('prices').append(b);b.onclick=()=>show(openIndex===i?-1:i);control('edit',i+3,draft,i)})
-;[1,7,30,365].forEach((d,i)=>{let b=document.createElement('button');b.textContent='DWMY'[i];b.onclick=()=>{days=d;q('period').textContent=['Daily','Weekly','Monthly','Yearly'][i]+' net reward';Array.from(q('tabs').children).forEach(x=>x.classList.toggle('on',x===b));render()};q('tabs').append(b);if(!i)b.click()})
+;[1,7,30,365].forEach((d,i)=>{let b=document.createElement('button');b.onclick=()=>{days=d;Array.from(q('tabs').children).forEach(x=>x.classList.toggle('on',x===b));render()};q('tabs').append(b);if(!i)b.click()})
+q('lang').onchange=()=>{
+lang=q('lang').value
+try{localStorage.hfLanguage=lang}catch{}
+localize();q('message').textContent=''
+q('edit').replaceChildren()
+;[3,4,5].forEach((i,j)=>control('edit',i,draft,j))
+profile();calc();show(openIndex)
+}
 profile();calc()
 </script></html>
