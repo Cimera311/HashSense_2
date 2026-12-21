@@ -1094,6 +1094,249 @@ const packs={
     "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "نموذج تجريبي بأسعار توضيحية. الكهرباء 0.05 USD/kWh والخدمة 0.0089 USD لكل TH يومياً. ينطبق الخصم على كليهما. الشهر 30 يوماً."
   }
 };
+const discountLabels={
+  "en": {
+    "Maintenance Discount Calculator": "Maintenance Discount Calculator",
+    "Base discount": "Base discount",
+    "Daily Service": "Daily Service",
+    "GMT on Wallet": "GMT on Wallet",
+    "Locked GMT": "Locked GMT",
+    "Token discount": "Token discount",
+    "Required": "Required",
+    "Missing": "Missing",
+    "Savings vs. base": "Savings vs. base",
+    "Insufficient wallet balance for daily maintenance.": "Insufficient wallet balance for daily maintenance."
+  },
+  "de": {
+    "Maintenance Discount Calculator": "Wartungsrabatt-Rechner",
+    "Base discount": "Basisrabatt",
+    "Daily Service": "Täglicher Service",
+    "GMT on Wallet": "GMT im Wallet",
+    "Locked GMT": "Gesperrte GMT",
+    "Token discount": "Token-Rabatt",
+    "Required": "Benötigt",
+    "Missing": "Noch nötig",
+    "Savings vs. base": "Ersparnis gegenüber dem Basisrabatt",
+    "Insufficient wallet balance for daily maintenance.": "Das Wallet reicht für die tägliche Wartung nicht aus."
+  },
+  "es": {
+    "Maintenance Discount Calculator": "Calculadora de descuentos de mantenimiento",
+    "Base discount": "Descuento base",
+    "Daily Service": "Servicio diario",
+    "GMT on Wallet": "GMT en cartera",
+    "Locked GMT": "GMT bloqueados",
+    "Token discount": "Descuento por tokens",
+    "Required": "Necesarios",
+    "Missing": "Faltan",
+    "Savings vs. base": "Ahorro frente al descuento base",
+    "Insufficient wallet balance for daily maintenance.": "Saldo insuficiente para el mantenimiento diario."
+  },
+  "it": {
+    "Maintenance Discount Calculator": "Calcolatore sconto manutenzione",
+    "Base discount": "Sconto base",
+    "Daily Service": "Servizio giornaliero",
+    "GMT on Wallet": "GMT nel wallet",
+    "Locked GMT": "GMT bloccati",
+    "Token discount": "Sconto token",
+    "Required": "Necessari",
+    "Missing": "Mancanti",
+    "Savings vs. base": "Risparmio rispetto allo sconto base",
+    "Insufficient wallet balance for daily maintenance.": "Saldo insufficiente per la manutenzione giornaliera."
+  },
+  "fr": {
+    "Maintenance Discount Calculator": "Calculateur de remise sur les frais",
+    "Base discount": "Remise de base",
+    "Daily Service": "Service quotidien",
+    "GMT on Wallet": "GMT disponibles",
+    "Locked GMT": "GMT verrouillés",
+    "Token discount": "Remise en jetons",
+    "Required": "Requis",
+    "Missing": "Manquants",
+    "Savings vs. base": "Économie par rapport à la remise de base",
+    "Insufficient wallet balance for daily maintenance.": "Solde insuffisant pour la maintenance quotidienne."
+  },
+  "pt-BR": {
+    "Maintenance Discount Calculator": "Calculadora de desconto de manutenção",
+    "Base discount": "Desconto base",
+    "Daily Service": "Serviço diário",
+    "GMT on Wallet": "GMT na carteira",
+    "Locked GMT": "GMT bloqueados",
+    "Token discount": "Desconto por tokens",
+    "Required": "Necessários",
+    "Missing": "Faltam",
+    "Savings vs. base": "Economia em relação ao desconto base",
+    "Insufficient wallet balance for daily maintenance.": "Saldo insuficiente para a manutenção diária."
+  },
+  "ru": {
+    "Maintenance Discount Calculator": "Калькулятор скидки на обслуживание",
+    "Base discount": "Базовая скидка",
+    "Daily Service": "Ежедневный сервис",
+    "GMT on Wallet": "GMT в кошельке",
+    "Locked GMT": "Заблокировано GMT",
+    "Token discount": "Скидка за токены",
+    "Required": "Нужно",
+    "Missing": "Не хватает",
+    "Savings vs. base": "Экономия сверх базовой скидки",
+    "Insufficient wallet balance for daily maintenance.": "В кошельке не хватает средств на день обслуживания."
+  },
+  "tr": {
+    "Maintenance Discount Calculator": "Bakım indirimi hesaplayıcı",
+    "Base discount": "Temel indirim",
+    "Daily Service": "Günlük servis",
+    "GMT on Wallet": "Cüzdandaki GMT",
+    "Locked GMT": "Kilitli GMT",
+    "Token discount": "Token indirimi",
+    "Required": "Gerekli",
+    "Missing": "Eksik",
+    "Savings vs. base": "Temel indirime göre tasarruf",
+    "Insufficient wallet balance for daily maintenance.": "Cüzdan bakiyesi günlük bakım için yetersiz."
+  },
+  "pl": {
+    "Maintenance Discount Calculator": "Kalkulator zniżek na utrzymanie",
+    "Base discount": "Rabat bazowy",
+    "Daily Service": "Codzienny serwis",
+    "GMT on Wallet": "GMT w portfelu",
+    "Locked GMT": "Zablokowane GMT",
+    "Token discount": "Rabat za tokeny",
+    "Required": "Wymagane",
+    "Missing": "Brakuje",
+    "Savings vs. base": "Oszczędność względem rabatu bazowego",
+    "Insufficient wallet balance for daily maintenance.": "Za mało środków na dzienne utrzymanie."
+  },
+  "nl": {
+    "Maintenance Discount Calculator": "Onderhoudskorting berekenen",
+    "Base discount": "Basiskorting",
+    "Daily Service": "Dagelijkse service",
+    "GMT on Wallet": "GMT in wallet",
+    "Locked GMT": "Vergrendelde GMT",
+    "Token discount": "Tokenkorting",
+    "Required": "Vereist",
+    "Missing": "Nog nodig",
+    "Savings vs. base": "Besparing bovenop de basiskorting",
+    "Insufficient wallet balance for daily maintenance.": "Onvoldoende saldo voor dagelijks onderhoud."
+  },
+  "uk": {
+    "Maintenance Discount Calculator": "Калькулятор знижки на обслуговування",
+    "Base discount": "Базова знижка",
+    "Daily Service": "Щоденний сервіс",
+    "GMT on Wallet": "GMT у гаманці",
+    "Locked GMT": "Заблоковані GMT",
+    "Token discount": "Знижка за токени",
+    "Required": "Потрібно",
+    "Missing": "Бракує",
+    "Savings vs. base": "Економія понад базову знижку",
+    "Insufficient wallet balance for daily maintenance.": "Недостатньо коштів у гаманці для щоденного обслуговування."
+  },
+  "ro": {
+    "Maintenance Discount Calculator": "Calculator reduceri de întreținere",
+    "Base discount": "Reducere de bază",
+    "Daily Service": "Serviciu zilnic",
+    "GMT on Wallet": "GMT în portofel",
+    "Locked GMT": "GMT blocați",
+    "Token discount": "Reducere tokenuri",
+    "Required": "Necesar",
+    "Missing": "Lipsă",
+    "Savings vs. base": "Economii față de reducerea de bază",
+    "Insufficient wallet balance for daily maintenance.": "Sold insuficient pentru întreținerea zilnică."
+  },
+  "cs": {
+    "Maintenance Discount Calculator": "Kalkulačka slevy na údržbu",
+    "Base discount": "Základní sleva",
+    "Daily Service": "Denní servis",
+    "GMT on Wallet": "GMT v peněžence",
+    "Locked GMT": "Uzamčené GMT",
+    "Token discount": "Sleva za tokeny",
+    "Required": "Potřeba",
+    "Missing": "Chybí",
+    "Savings vs. base": "Úspora oproti základní slevě",
+    "Insufficient wallet balance for daily maintenance.": "Nedostatečný zůstatek na denní údržbu."
+  },
+  "id": {
+    "Maintenance Discount Calculator": "Kalkulator diskon pemeliharaan",
+    "Base discount": "Diskon dasar",
+    "Daily Service": "Layanan harian",
+    "GMT on Wallet": "GMT di dompet",
+    "Locked GMT": "GMT terkunci",
+    "Token discount": "Diskon token",
+    "Required": "Diperlukan",
+    "Missing": "Kurang",
+    "Savings vs. base": "Penghematan dari diskon dasar",
+    "Insufficient wallet balance for daily maintenance.": "Saldo dompet tidak cukup untuk pemeliharaan harian."
+  },
+  "vi": {
+    "Maintenance Discount Calculator": "Máy tính giảm phí bảo trì",
+    "Base discount": "Giảm cơ bản",
+    "Daily Service": "Dịch vụ hằng ngày",
+    "GMT on Wallet": "GMT trong ví",
+    "Locked GMT": "GMT đã khóa",
+    "Token discount": "Giảm theo token",
+    "Required": "Cần có",
+    "Missing": "Còn thiếu",
+    "Savings vs. base": "Tiết kiệm thêm so với mức cơ bản",
+    "Insufficient wallet balance for daily maintenance.": "Số dư ví không đủ trả phí bảo trì mỗi ngày."
+  },
+  "ja": {
+    "Maintenance Discount Calculator": "メンテナンス割引計算機",
+    "Base discount": "基本割引",
+    "Daily Service": "デイリーサービス",
+    "GMT on Wallet": "ウォレットのGMT",
+    "Locked GMT": "ロック中のGMT",
+    "Token discount": "トークン割引",
+    "Required": "必要額",
+    "Missing": "不足額",
+    "Savings vs. base": "基本割引からの追加節約額",
+    "Insufficient wallet balance for daily maintenance.": "ウォレット残高が1日分のメンテナンス費用に足りません。"
+  },
+  "ko": {
+    "Maintenance Discount Calculator": "유지비 할인 계산기",
+    "Base discount": "기본 할인",
+    "Daily Service": "일일 서비스",
+    "GMT on Wallet": "지갑 GMT",
+    "Locked GMT": "잠긴 GMT",
+    "Token discount": "토큰 할인",
+    "Required": "필요량",
+    "Missing": "부족분",
+    "Savings vs. base": "기본 할인 대비 절감액",
+    "Insufficient wallet balance for daily maintenance.": "일일 유지비를 지불할 지갑 잔액이 부족합니다."
+  },
+  "zh": {
+    "Maintenance Discount Calculator": "维护费折扣计算器",
+    "Base discount": "基础折扣",
+    "Daily Service": "每日服务",
+    "GMT on Wallet": "钱包中的 GMT",
+    "Locked GMT": "锁定的 GMT",
+    "Token discount": "代币折扣",
+    "Required": "所需数量",
+    "Missing": "还需",
+    "Savings vs. base": "相比基础折扣额外节省",
+    "Insufficient wallet balance for daily maintenance.": "钱包余额不足以支付每日维护费。"
+  },
+  "hi": {
+    "Maintenance Discount Calculator": "रखरखाव छूट कैलकुलेटर",
+    "Base discount": "मूल छूट",
+    "Daily Service": "दैनिक सेवा",
+    "GMT on Wallet": "वॉलेट में GMT",
+    "Locked GMT": "लॉक किए गए GMT",
+    "Token discount": "टोकन छूट",
+    "Required": "ज़रूरी",
+    "Missing": "कमी",
+    "Savings vs. base": "मूल छूट से अतिरिक्त बचत",
+    "Insufficient wallet balance for daily maintenance.": "दैनिक रखरखाव के लिए वॉलेट में पर्याप्त राशि नहीं है।"
+  },
+  "ar": {
+    "Maintenance Discount Calculator": "حاسبة خصم الصيانة",
+    "Base discount": "الخصم الأساسي",
+    "Daily Service": "الخدمة اليومية",
+    "GMT on Wallet": "GMT في المحفظة",
+    "Locked GMT": "GMT المقفلة",
+    "Token discount": "خصم الرموز",
+    "Required": "المطلوب",
+    "Missing": "المتبقي",
+    "Savings vs. base": "التوفير الإضافي مقارنة بالخصم الأساسي",
+    "Insufficient wallet balance for daily maintenance.": "رصيد المحفظة لا يكفي للصيانة اليومية."
+  }
+};
+for(const [lang,labels] of Object.entries(discountLabels)) Object.assign(packs[lang]??={},labels);
 function detect(preferences){
  for(const tag of preferences||[]){
   const exact=Object.keys(meta).find(k=>k.toLowerCase()===String(tag).toLowerCase());

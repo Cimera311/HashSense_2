@@ -27,6 +27,35 @@
         "hi": "GoMining की अनुमानित कमाई, बिजली और सेवा शुल्क तथा शुद्ध लाभ की गणना करें। संपादन योग्य उदाहरणों से BTC और GMT की कीमत, कठिनाई, दक्षता और छूट का सिमुलेशन करें।",
         "ar": "احسب عائدات GoMining المقدرة وتكاليف الكهرباء والخدمة وصافي الربح. حاكِ أسعار BTC وGMT والصعوبة والكفاءة والخصومات باستخدام قيم توضيحية قابلة للتعديل."
       }
+    },
+    {
+      "template": "hashsense3.html",
+      "view": "discount",
+      "title": "Maintenance Discount Calculator",
+      "slug": "gomining-maintenance-discount-calculator",
+      "indexable": false,
+      "descriptions": {
+        "en": "Estimate the GOMINING tokens needed for each maintenance discount and compare daily and monthly savings for your farm.",
+        "de": "Berechne den geschätzten GMT-Bedarf für jede Rabattstufe und die tägliche und monatliche Ersparnis deiner GoMining-Farm.",
+        "es": "Estima los GMT necesarios para cada descuento de mantenimiento de GoMining y el ahorro diario y mensual.",
+        "it": "Stima i GMT necessari per ogni sconto di manutenzione GoMining e il risparmio giornaliero e mensile.",
+        "fr": "Estimez les GMT requis pour chaque remise de maintenance GoMining et les économies par jour et par mois.",
+        "pt-BR": "Estime os GMT necessários para cada desconto de manutenção GoMining e a economia diária e mensal.",
+        "ru": "Оцените количество GMT для каждой скидки на обслуживание GoMining и экономию за день и месяц.",
+        "tr": "GoMining bakım indirimleri için gereken GMT miktarını ve günlük ve aylık tasarrufu hesaplayın.",
+        "pl": "Oszacuj liczbę GMT potrzebną do każdej zniżki GoMining oraz dzienne i miesięczne oszczędności.",
+        "nl": "Bereken hoeveel GMT je per GoMining-kortingsniveau nodig hebt en hoeveel je dagelijks en maandelijks bespaart.",
+        "uk": "Оцініть потребу в GMT для кожної знижки GoMining та економію за день і місяць.",
+        "ro": "Estimează necesarul de GMT pentru fiecare reducere GoMining și economiile zilnice și lunare.",
+        "cs": "Odhadněte potřebné množství GMT pro slevy na údržbu GoMining a denní i měsíční úspory.",
+        "id": "Perkirakan GMT untuk tiap diskon pemeliharaan GoMining serta penghematan harian dan bulanan.",
+        "vi": "Ước tính GMT cần cho từng mức giảm phí bảo trì GoMining và số tiền tiết kiệm mỗi ngày và tháng.",
+        "ja": "GoMiningの各割引に必要なGMTと1日・1か月の節約額を試算します。",
+        "ko": "GoMining 유지비 할인 단계별 필요 GMT와 일일 및 월간 절감액을 추정하세요.",
+        "zh": "估算 GoMining 各档维护费折扣所需的 GMT 和每日、每月节省的费用。",
+        "hi": "GoMining की हर रखरखाव छूट के लिए आवश्यक GMT और दैनिक व मासिक बचत का अनुमान लगाएँ।",
+        "ar": "قدّر كمية GMT المطلوبة لكل خصم صيانة في GoMining والتوفير اليومي والشهري."
+      }
     }
   ]
 }

@@ -45,3 +45,24 @@ assert.throws(()=>calculateEffectiveSatPerTH(50,-100),RangeError);
 assert.throws(()=>convertUsd(10,0,.32),RangeError);
 assert.throws(()=>calculateMining({hashrateTH:-1}),RangeError);
 console.log(`${scenarios} scenarios passed (all periods, currencies and both payment modes)`);
+
+const discount = options => globalThis.HashFarmCalculations.calculateMaintenanceDiscount({
+  hashrateTH:1000, efficiencyWPerTH:15, btcUsd:50000, gmtUsd:0.269,...options
+});
+near(discount({}).daily.usd,26.9);
+for(let i=1;i<=20;i++){
+  const walletGMT=i*1800;
+  assert.equal(discount({walletGMT}).tokenPct,i);
+  assert.equal(discount({walletGMT:walletGMT-.01}).tokenPct,i-1);
+  near(discount({walletGMT}).tiers[i-1].missing.gmt,0);
+}
+assert.equal(discount({lockedGMT:40000}).tokenPct,0);
+assert.equal(discount({walletGMT:80,lockedGMT:40000}).tokenPct,20);
+near(discount({lockedGMT:40000}).tiers[19].missing.gmt,80);
+const sample=discount({vipLevel:20,serviceDays:10,soloPct:2,walletGMT:50000});
+near(sample.totalPct,31);
+near(sample.daily.usd,26.9*.69);
+near(sample.tiers[19].monthly.usd,26.9*.2*30);
+for(let i=0;i<=10;i++) near(discount({serviceDays:i}).basePct,i*.3);
+assert.throws(()=>discount({serviceDays:11}),RangeError);
+assert.throws(()=>discount({walletGMT:-1}),RangeError);

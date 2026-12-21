@@ -1,0 +1,27 @@
+<div class="result row" aria-live="polite">
+ <div><small data-i>Discount</small><div id=total></div></div>
+ <div class=split><div id=parts></div><small id=perDay></small></div>
+</div>
+<div id=controls></div>
+<div class="row cap"><h2><span data-i>Base discount</span></h2><b id=base></b></div>
+<div class=adjust>
+ <div class=row><label for=vip>VIP</label><b id=rank></b></div>
+ <input id=vip type=range min=0 max=20 step=1 value=0>
+ <div class=row><label for=service><span data-i>Daily Service</span></label><b id=streak></b></div>
+ <input id=service type=range min=0 max=10 step=1 value=0>
+ <div class=row><label for=solo>Solo Mining</label><b id=soloValue></b></div>
+ <input id=solo type=range min=0 max=5 step=0.01 value=0>
+</div>
+<div class="row cap"><h2>GOMINING</h2><b id=balance></b></div>
+<div class=balances>
+ <label><span data-i>GMT on Wallet</span><input id=liquid type=number min=0 step=any inputmode=decimal value=0></label>
+ <label><span data-i>Locked GMT</span><input id=locked type=number min=0 step=any inputmode=decimal value=0></label>
+</div>
+<p id=warning role=status></p>
+<div class="row cap"><h2><span data-i>Token discount</span></h2><b id=token></b></div>
+<div id=tiers></div>
+<div class=row><label for=target><span data-i>Token discount</span></label><b id=goal></b></div>
+<input type=range id=target min=1 max=20 value=1 step=1>
+<div id=card></div>
+<div class="row links"><button onclick="resetCalc()"><span data-i>Reset calculator</span></button><button onclick="resetMarket()"><span data-i>Reset market</span></button></div>
+<p><span data-i>Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.</span></p>

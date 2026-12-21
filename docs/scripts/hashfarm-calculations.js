@@ -55,5 +55,41 @@
     }
     throw new RangeError('Unsupported maintenance payment currency');
   }
-  root.HashFarmCalculations = Object.freeze({ calculateEffectiveSatPerTH, convertUsd, calculateMining, calculateMiningWallet });
+  // GoMining VIP table, from Bronze I (0%) to Elite (6%).
+  const vipNames = Object.freeze(['Bronze I','Bronze II','Silver I','Silver II','Silver III',
+    'Gold I','Gold II','Platinum I','Platinum II','Platinum III','Diamond I','Diamond II',
+    'Diamond III','Diamond IV','Diamond V','Legend I','Legend II','Legend III','Legend IV','Legend V','Elite']);
+  function calculateMaintenanceDiscount({hashrateTH, efficiencyWPerTH, btcUsd, gmtUsd,
+    vipLevel=0, serviceDays=0, soloPct=0, walletGMT=0, lockedGMT=0}) {
+    finite('vipLevel',vipLevel,0,vipNames.length-1);
+    finite('serviceDays',serviceDays,0,10);
+    if (!Number.isInteger(vipLevel)||!Number.isInteger(serviceDays)) throw new RangeError('Invalid step');
+    finite('soloPct',soloPct,0,5);
+    finite('walletGMT',walletGMT);
+    finite('lockedGMT',lockedGMT);
+    if (!(hashrateTH>0)) throw new RangeError('Positive hashrate required');
+    const vipPct=vipLevel*3/10, servicePct=serviceDays*3/10;
+    const basePct=(vipLevel*3+serviceDays*3+soloPct*10)/10;
+    const raw=calculateMining({hashrateTH,efficiencyWPerTH,satPerTH:0,btcUsd,gmtUsd}).maintenance;
+    const amount=usd=>convertUsd(usd,btcUsd,gmtUsd);
+    // Static estimate: use maintenance after base discounts for coverage.
+    const base=amount(raw.usd*(1-basePct/100));
+    const balance=walletGMT+lockedGMT;
+    const coverage=balance/base.gmt;
+    const level=Math.min(20,Math.floor((coverage+1e-10)/18));
+    const dailyAt=pct=>amount(raw.usd*(1-(basePct+pct)/100));
+    const walletShort=walletGMT+1e-10<dailyAt(level).gmt;
+    const tokenPct=walletShort?0:level;
+    const tiers=Array.from({length:20},(_,i)=>{
+      const pct=i+1, days=pct*18;
+      const required=amount(days*base.usd);
+      const shortfall=Math.max(0,required.gmt-balance,dailyAt(pct).gmt-walletGMT);
+      const missing=amount((shortfall<1e-10?0:shortfall)*gmtUsd);
+      const savings=amount(raw.usd*pct/100);
+      return {pct,days,required,missing,savings,monthly:amount(savings.usd*30)};
+    });
+    return {vipName:vipNames[vipLevel],vipPct,servicePct,basePct,balance,coverage,
+      walletShort,tokenPct,totalPct:basePct+tokenPct,daily:dailyAt(tokenPct),tiers};
+  }
+  root.HashFarmCalculations = Object.freeze({ calculateMaintenanceDiscount, calculateEffectiveSatPerTH, convertUsd, calculateMining, calculateMiningWallet });
 })(globalThis);

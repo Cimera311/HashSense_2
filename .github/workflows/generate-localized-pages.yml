@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'docs/hashsense3.html'
+      - 'scripts/discount-view.*'
       - 'docs/scripts/hashfarm-i18n.js'
       - 'docs/scripts/hashfarm-calculations.js'
       - 'scripts/test-hashfarm-calculations.mjs'

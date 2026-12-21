@@ -1,0 +1,27 @@
+.heading h1{flex:1;overflow-wrap:anywhere}
+.heading button{max-width:45%;white-space:normal}
+#total{font-weight:650;font-size:30px;color:#a6f2d5}
+.split{text-align:end;font-size:14px;overflow-wrap:anywhere}
+.split small{display:block;margin-top:5px}
+.cap{margin:19px 0 11px}
+.cap h2{font-size:17px;margin:0}
+.cap b,#goal{color:#cbb6ff}
+.adjust,#card{background:#1b1e2c;border:1px solid #303448;border-radius:14px;padding:14px}
+.adjust b{font-size:15px;text-align:end}
+.adjust input:not(:last-child){margin-bottom:10px}
+.balances,#tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.balances label{display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}
+.balances input[type=number]{background:#242735;border-radius:9px;width:100%;margin-top:7px;min-height:44px;font-size:17px;color:white;text-align:start;padding:9px}
+#warning{color:#ffcb98;margin:8px 0}
+#warning:empty{display:none}
+#tiers{grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px}
+#tiers button{background:#252939;border-radius:9px;font-size:15px}
+#tiers button[aria-pressed=true]{background:#c9b4ff;color:#181527;font-weight:650}
+#card{margin-top:5px;overflow-wrap:anywhere}
+#card .row{padding-block:7px;flex-wrap:wrap}
+#card b{font-size:16px;text-align:end}
+#card .row>div{text-align:end;margin-inline-start:auto}
+#card small{display:block;margin-top:3px;font-size:13px}
+#card h3{margin:9px 0 0;padding-top:12px;border-top:1px solid #393d51;font-size:14px;color:#b9bdcf;font-weight:500}
+#card h3~.row b{color:#9eeace}
+#card .row:nth-child(2) b{font-size:20px;color:#d1bbff}

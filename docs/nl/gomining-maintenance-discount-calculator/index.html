@@ -1,0 +1,313 @@
+<!doctype html><html lang="nl" dir="ltr" data-locale="nl">
+<head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GoMining · Onderhoudskorting berekenen | HashFarm</title>
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://hashfarm.me/nl/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="en" href="https://hashfarm.me/en/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="de" href="https://hashfarm.me/de/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="es" href="https://hashfarm.me/es/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="it" href="https://hashfarm.me/it/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="fr" href="https://hashfarm.me/fr/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="pt-BR" href="https://hashfarm.me/pt-br/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="ru" href="https://hashfarm.me/ru/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="tr" href="https://hashfarm.me/tr/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="pl" href="https://hashfarm.me/pl/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="nl" href="https://hashfarm.me/nl/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="uk" href="https://hashfarm.me/uk/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="ro" href="https://hashfarm.me/ro/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="cs" href="https://hashfarm.me/cs/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="id" href="https://hashfarm.me/id/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="vi" href="https://hashfarm.me/vi/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="ja" href="https://hashfarm.me/ja/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="ko" href="https://hashfarm.me/ko/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="zh" href="https://hashfarm.me/zh/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="hi" href="https://hashfarm.me/hi/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="ar" href="https://hashfarm.me/ar/gomining-maintenance-discount-calculator/">
+<link rel="alternate" hreflang="x-default" href="https://hashfarm.me/en/gomining-maintenance-discount-calculator/">
+<meta name="description" content="Bereken hoeveel GMT je per GoMining-kortingsniveau nodig hebt en hoeveel je dagelijks en maandelijks bespaart.">
+<meta property="og:title" content="GoMining · Onderhoudskorting berekenen | HashFarm">
+<meta property="og:description" content="Bereken hoeveel GMT je per GoMining-kortingsniveau nodig hebt en hoeveel je dagelijks en maandelijks bespaart.">
+<meta property="og:url" content="https://hashfarm.me/nl/gomining-maintenance-discount-calculator/">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f6fc;background:#10121b;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#191c29;border-bottom:1px solid #323548}section,main{max-width:660px;margin:auto;padding:0 18px}.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}button,input{font:inherit;color:inherit;min-width:0}button,summary{cursor:pointer;background:none;border:0;padding:0;min-height:42px}button:active{opacity:.6}button:hover,summary:hover{color:#c3acff}strong{font-size:21px;letter-spacing:-.7px}b,em{color:#bfa4ff;font-style:normal}small,label{font-size:14px;color:#b9bdcf}nav{height:60px}nav button{width:36px;font-size:23px}nav strong{margin-right:auto}nav small{font-size:12px;letter-spacing:1.6px}svg{vertical-align:middle}.markets{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 15px;border-bottom:1px solid #333748}.markets button{text-align:left;font-size:19px;font-weight:600}.markets button+button{padding-left:14px;border-left:1px solid #383b4c}.markets small{display:block;font-weight:500;margin-bottom:5px}.markets button:first-child small{color:#ffb862}.markets button:nth-child(2) small{color:#bc9afa}.markets button:last-child small{color:#83dec8}.markets button[aria-expanded=true]{color:#c0a3ff}summary{display:flex;align-items:center;gap:10px;list-style:none;padding:13px 0}summary::-webkit-details-marker{display:none}summary:after{content:"";width:7px;height:7px;border:solid #a4a8ba;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 4px auto}summary small{margin-left:auto}summary small+span{display:none}details[open]>summary:after{transform:rotate(225deg)}h1{font-size:clamp(18px,5vw,25px);letter-spacing:-.6px;margin:0}.action{font-size:14px;background:#302942;border-radius:9px;color:#d0bbff;padding:0 11px;font-weight:600}.heading{margin:15px 0}.result{position:sticky;top:4px;z-index:2;background:linear-gradient(112deg,#302750,#21213a);border:1px solid #504474;border-radius:15px;padding:15px 17px;box-shadow:0 5px 16px #10121b66}.big{font-size:clamp(27px,8vw,40px);font-weight:600;letter-spacing:-1px;margin:4px 0;overflow-wrap:anywhere}.tabs{display:flex;gap:2px}.tabs button{font-size:14px;min-width:32px;border-radius:8px;min-height:34px}.on{background:#c2a6ff;color:#201830!important}.result small{color:#d5cfe8}.ctrl{padding:13px 0 9px;border-bottom:1px solid #303344}.step{display:flex;align-items:center;background:#242735;border-radius:9px}.step button{width:36px;font-size:20px;color:#c4acff}.step small{font-size:12px}input[type=number]{background:transparent;border:none;width:87px;text-align:center;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{appearance:none;width:100%;margin:4px 0 0;height:32px;background:linear-gradient(to right,#af8bff var(--p),#383b50 var(--p)) center/100% 5px no-repeat}input::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border-radius:50%;background:#ece6ff;box-shadow:0 1px 5px #1117}input::-moz-range-thumb{background:#ece6ff;border-radius:50%;width:21px;height:21px}.links{padding:8px 0}.links button{font-size:14px;color:#c6aeff}dialog{background:#1b1d2b;color:white;border:0;margin:0;width:min(310px,88vw);height:100dvh;max-height:none;padding:20px}dialog::backdrop{background:#050611ae}dialog>button{display:block;text-align:left;width:100%;padding:10px;border-bottom:1px solid #36384a}p{line-height:1.55;color:#b9bdcf;font-size:14px}main{padding-bottom:50px}#breakdown .row{padding:7px 0}#breakdown{padding:12px 0}h2{font-size:18px}#status{color:#f9c587}#save{margin:10px 0;width:100%}#message{font-size:14px;color:#9be2ce}#message:not(:empty){padding:8px 0} @media(max-width:365px){section,main{padding-inline:11px}.step input[type=number]{width:69px}.step button{width:31px}.markets button{font-size:17px}.action{padding:0 7px}.result{padding:12px}.tabs button{min-width:26px}}
+#sim{display:block;color:#b1ebdd;font-size:13px;margin:6px 0 0}#sim:empty{display:none}#prices button:last-child{padding-left:9px}#prices button:last-child small:after{content:" ⌄"}#trend{background:#232838;margin-top:8px;padding:12px;border-radius:10px;font-size:14px;line-height:1.55}#trend strong{color:#92e7d2;font-size:18px}#presets button{border:1px solid #474659;border-radius:8px;flex:1;font-size:14px}#presets{margin:6px 0}#presets .on{background:#c2a6ff}#prices button{align-self:start}#jump{width:100%;text-align:left;color:#c6aeff;font-size:14px;margin-top:6px}#prices{grid-template-columns:1fr 1.08fr 1.15fr} .switch{display:flex;gap:3px;padding:3px;background:#1f2231;border-radius:11px}.switch button{flex:1;font-size:14px;font-weight:600;min-height:38px;border-radius:8px;padding:0 10px}.payline{margin:16px 0 10px;flex-wrap:wrap}.payline .switch button{flex:auto}#ledger .row,#wallet .row{align-items:baseline;gap:6px}#ledger span,#wallet span{overflow-wrap:anywhere;min-width:0;text-align:right}#ledger label,#wallet label{flex-shrink:0}#ledger{margin-top:12px}#ledger .row:last-child{padding-top:14px;margin-top:6px;border-top:1px solid #393d51;font-weight:600}#wallet{border-left:3px solid #bda2ff;padding:6px 12px;background:#1c1e2d;border-radius:0 10px 10px 0}#wallet small{display:block;padding:6px 0}#wallet .row:first-of-type span{color:#b0f3db}#wallet .row:nth-of-type(2) span{color:#ffc19c}#net[data-mode=BTC]{font-size:clamp(23px,6.6vw,34px)}#breakdown{scroll-margin-top:155px}#breakdown h2{margin:4px 0 12px}.result{padding:10px 16px}#unit{overflow-wrap:anywhere}#drawer[open]{display:flex;flex-direction:column;gap:20px;padding-bottom:max(16px,env(safe-area-inset-bottom))}#drawer>button{display:flex;align-items:center;gap:12px;background:#302942;color:#d4beff;border:none;border-radius:10px;font-weight:600;min-height:48px}#drawer footer{margin-top:auto;border-top:1px solid #393d51;padding-top:10px}#drawer a{color:#c3c6d6;font-size:14px;display:flex;align-items:center;min-height:44px;text-decoration:none}#drawer a:hover{text-decoration:underline;color:white}#lang{margin-left:6px;border:1px solid #474659;background:#242735;color:white;font:inherit;border-radius:8px;height:40px;padding:0 6px}#ledger .row:nth-child(3){border-top:1px solid #555769;padding-top:12px;margin:6px 0;font-weight:600}#ledger .row:nth-child(3) label,#ledger .row:last-child label{color:inherit}#ledger .row:nth-child(3) span{color:#ffc19c}#ledger label,#wallet label{flex-shrink:1;overflow-wrap:anywhere}.heading,.links,.ctrl .row{flex-wrap:wrap}.step{margin-left:auto}.heading button{margin-left:auto}#profile{text-align:right}#ledger span,#wallet span{max-width:65%}@media(max-width:390px){nav small{display:none}.heading h1{font-size:17px}.heading button{font-size:14px}.ctrl label{max-width:32%;overflow-wrap:anywhere}} /* Responsive localizations and right-to-left layout */
+#lang{max-width:100px;min-width:0;width:88px;margin-inline-start:6px;margin-left:0;flex-shrink:0}
+nav strong{margin-inline-end:auto;margin-right:0}nav small{display:none}
+.markets button{text-align:start;overflow-wrap:anywhere}
+.markets button+button{border-left:0;border-inline-start:1px solid #383b4c;padding-left:0;padding-inline-start:8px}
+#sim{line-height:1.2;font-size:12px}
+#profile{margin-left:0;margin-inline-start:auto;text-align:end;min-width:0;overflow-wrap:anywhere}
+summary>svg{flex-shrink:0}
+summary:after{margin-inline-start:auto;flex-shrink:0}
+.step{direction:ltr;margin-left:0;margin-inline-start:auto}
+.ctrl label{min-width:0;overflow-wrap:anywhere;max-width:40%}
+input[type=range]{direction:ltr}
+#ledger span,#wallet span{direction:ltr;unicode-bidi:isolate;text-align:end}
+#net,#unit{direction:ltr;unicode-bidi:isolate;text-align:start}
+#drawer{inset-inline-start:0;inset-inline-end:auto}
+#drawer>button{text-align:start}#drawer footer a{text-align:start}
+#wallet{border-left:0;border-inline-start:3px solid #bda2ff;border-radius:10px}
+.heading button{margin-left:0;margin-inline-start:auto}
+#jump{text-align:start;overflow-wrap:anywhere}
+.result .row{flex-wrap:wrap}
+.tabs button{padding-inline:3px;min-width:27px}
+.tabs{flex-shrink:0}
+.payline label,.links button{overflow-wrap:anywhere}
+[dir=rtl] #prices button:last-child{padding-left:0;padding-inline-start:8px}
+[dir=rtl] #ledger span,[dir=rtl] #wallet span,[dir=rtl] #net,[dir=rtl] #unit{text-align:right}
+#locale-links a{color:#c6aeff;display:inline-block;padding:8px;min-height:44px;font-size:14px}#locale-links{margin-top:20px}#about-calculator{margin-top:20px}#drawer>a{font-size:16px;gap:12px;padding:10px;font-weight:600}#drawer>a svg{flex-shrink:0}#drawer>a[aria-current]{background:#302942;color:#d4beff;border-radius:10px}.heading h1{flex:1;overflow-wrap:anywhere}
+.heading button{max-width:45%;white-space:normal}
+#total{font-weight:650;font-size:30px;color:#a6f2d5}
+.split{text-align:end;font-size:14px;overflow-wrap:anywhere}
+.split small{display:block;margin-top:5px}
+.cap{margin:19px 0 11px}
+.cap h2{font-size:17px;margin:0}
+.cap b,#goal{color:#cbb6ff}
+.adjust,#card{background:#1b1e2c;border:1px solid #303448;border-radius:14px;padding:14px}
+.adjust b{font-size:15px;text-align:end}
+.adjust input:not(:last-child){margin-bottom:10px}
+.balances,#tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.balances label{display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}
+.balances input[type=number]{background:#242735;border-radius:9px;width:100%;margin-top:7px;min-height:44px;font-size:17px;color:white;text-align:start;padding:9px}
+#warning{color:#ffcb98;margin:8px 0}
+#warning:empty{display:none}
+#tiers{grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px}
+#tiers button{background:#252939;border-radius:9px;font-size:15px}
+#tiers button[aria-pressed=true]{background:#c9b4ff;color:#181527;font-weight:650}
+#card{margin-top:5px;overflow-wrap:anywhere}
+#card .row{padding-block:7px;flex-wrap:wrap}
+#card b{font-size:16px;text-align:end}
+#card .row>div{text-align:end;margin-inline-start:auto}
+#card small{display:block;margin-top:3px;font-size:13px}
+#card h3{margin:9px 0 0;padding-top:12px;border-top:1px solid #393d51;font-size:14px;color:#b9bdcf;font-weight:500}
+#card h3~.row b{color:#9eeace}
+#card .row:nth-child(2) b{font-size:20px;color:#d1bbff}
+</style>
+</head><body>
+<header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><small>HASHSENSE 3</small><select id="lang" aria-label="Language" data-language-switch><option value="en">English</option></select></nav>
+<div class=markets id=prices></div><div id=market></div><small id=status></small>
+<details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">Mijn farm</span><small id=profile></small></summary><div id=edit></div><button class=action id=save><span data-i="Save my Farm">Farm opslaan</span></button></details></section></header>
+<main><div class="row heading"><h1><span data-i="Maintenance Discount Calculator">Onderhoudskorting berekenen</span></h1><button class=action id=take><span data-i="Take my Farm">Mijn farm gebruiken</span></button></div><div id=message role=status></div>
+<div class="result row" aria-live="polite">
+ <div><small data-i>Discount</small><div id=total></div></div>
+ <div class=split><div id=parts></div><small id=perDay></small></div>
+</div>
+<div id=controls></div>
+<div class="row cap"><h2><span data-i="Base discount">Basiskorting</span></h2><b id=base></b></div>
+<div class=adjust>
+ <div class=row><label for=vip>VIP</label><b id=rank></b></div>
+ <input id=vip type=range min=0 max=20 step=1 value=0>
+ <div class=row><label for=service><span data-i="Daily Service">Dagelijkse service</span></label><b id=streak></b></div>
+ <input id=service type=range min=0 max=10 step=1 value=0>
+ <div class=row><label for=solo>Solo Mining</label><b id=soloValue></b></div>
+ <input id=solo type=range min=0 max=5 step=0.01 value=0>
+</div>
+<div class="row cap"><h2>GOMINING</h2><b id=balance></b></div>
+<div class=balances>
+ <label><span data-i="GMT on Wallet">GMT in wallet</span><input id=liquid type=number min=0 step=any inputmode=decimal value=0></label>
+ <label><span data-i="Locked GMT">Vergrendelde GMT</span><input id=locked type=number min=0 step=any inputmode=decimal value=0></label>
+</div>
+<p id=warning role=status></p>
+<div class="row cap"><h2><span data-i="Token discount">Tokenkorting</span></h2><b id=token></b></div>
+<div id=tiers></div>
+<div class=row><label for=target><span data-i="Token discount">Tokenkorting</span></label><b id=goal></b></div>
+<input type=range id=target min=1 max=20 value=1 step=1>
+<div id=card></div>
+<div class="row links"><button onclick="resetCalc()"><span data-i="Reset calculator">Rekenmachine resetten</span></button><button onclick="resetMarket()"><span data-i="Reset market">Koersen resetten</span></button></div>
+<p><span data-i="Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.">Prototype met voorbeeldkoersen. Stroom 0,05 USD/kWh, service 0,0089 USD per TH per dag. Korting geldt voor beide. Een maand telt 30 dagen.</span></p>
+
+
+<section id="about-calculator"><h2>GoMining · <span data-i="Maintenance Discount Calculator">Onderhoudskorting berekenen</span></h2><p id="localized-description">Bereken hoeveel GMT je per GoMining-kortingsniveau nodig hebt en hoeveel je dagelijks en maandelijks bespaart.</p></section><details id="locale-links"><summary><span data-i="Language">Taal</span></summary><a data-locale="en" lang="en" hreflang="en" href="https://hashfarm.me/en/gomining-maintenance-discount-calculator/">English</a>
+<a data-locale="de" lang="de" hreflang="de" href="https://hashfarm.me/de/gomining-maintenance-discount-calculator/">Deutsch</a>
+<a data-locale="es" lang="es" hreflang="es" href="https://hashfarm.me/es/gomining-maintenance-discount-calculator/">Español</a>
+<a data-locale="it" lang="it" hreflang="it" href="https://hashfarm.me/it/gomining-maintenance-discount-calculator/">Italiano</a>
+<a data-locale="fr" lang="fr" hreflang="fr" href="https://hashfarm.me/fr/gomining-maintenance-discount-calculator/">Français</a>
+<a data-locale="pt-BR" lang="pt-BR" hreflang="pt-BR" href="https://hashfarm.me/pt-br/gomining-maintenance-discount-calculator/">Português (Brasil)</a>
+<a data-locale="ru" lang="ru" hreflang="ru" href="https://hashfarm.me/ru/gomining-maintenance-discount-calculator/">Русский</a>
+<a data-locale="tr" lang="tr" hreflang="tr" href="https://hashfarm.me/tr/gomining-maintenance-discount-calculator/">Türkçe</a>
+<a data-locale="pl" lang="pl" hreflang="pl" href="https://hashfarm.me/pl/gomining-maintenance-discount-calculator/">Polski</a>
+<a data-locale="nl" lang="nl" hreflang="nl" href="https://hashfarm.me/nl/gomining-maintenance-discount-calculator/">Nederlands</a>
+<a data-locale="uk" lang="uk" hreflang="uk" href="https://hashfarm.me/uk/gomining-maintenance-discount-calculator/">Українська</a>
+<a data-locale="ro" lang="ro" hreflang="ro" href="https://hashfarm.me/ro/gomining-maintenance-discount-calculator/">Română</a>
+<a data-locale="cs" lang="cs" hreflang="cs" href="https://hashfarm.me/cs/gomining-maintenance-discount-calculator/">Čeština</a>
+<a data-locale="id" lang="id" hreflang="id" href="https://hashfarm.me/id/gomining-maintenance-discount-calculator/">Bahasa Indonesia</a>
+<a data-locale="vi" lang="vi" hreflang="vi" href="https://hashfarm.me/vi/gomining-maintenance-discount-calculator/">Tiếng Việt</a>
+<a data-locale="ja" lang="ja" hreflang="ja" href="https://hashfarm.me/ja/gomining-maintenance-discount-calculator/">日本語</a>
+<a data-locale="ko" lang="ko" hreflang="ko" href="https://hashfarm.me/ko/gomining-maintenance-discount-calculator/">한국어</a>
+<a data-locale="zh" lang="zh" hreflang="zh" href="https://hashfarm.me/zh/gomining-maintenance-discount-calculator/">简体中文</a>
+<a data-locale="hi" lang="hi" hreflang="hi" href="https://hashfarm.me/hi/gomining-maintenance-discount-calculator/">हिन्दी</a>
+<a data-locale="ar" lang="ar" hreflang="ar" href="https://hashfarm.me/ar/gomining-maintenance-discount-calculator/">العربية</a></details><script>window.hashfarmDescriptions={"en":"Estimate the GOMINING tokens needed for each maintenance discount and compare daily and monthly savings for your farm.","de":"Berechne den geschätzten GMT-Bedarf für jede Rabattstufe und die tägliche und monatliche Ersparnis deiner GoMining-Farm.","es":"Estima los GMT necesarios para cada descuento de mantenimiento de GoMining y el ahorro diario y mensual.","it":"Stima i GMT necessari per ogni sconto di manutenzione GoMining e il risparmio giornaliero e mensile.","fr":"Estimez les GMT requis pour chaque remise de maintenance GoMining et les économies par jour et par mois.","pt-BR":"Estime os GMT necessários para cada desconto de manutenção GoMining e a economia diária e mensal.","ru":"Оцените количество GMT для каждой скидки на обслуживание GoMining и экономию за день и месяц.","tr":"GoMining bakım indirimleri için gereken GMT miktarını ve günlük ve aylık tasarrufu hesaplayın.","pl":"Oszacuj liczbę GMT potrzebną do każdej zniżki GoMining oraz dzienne i miesięczne oszczędności.","nl":"Bereken hoeveel GMT je per GoMining-kortingsniveau nodig hebt en hoeveel je dagelijks en maandelijks bespaart.","uk":"Оцініть потребу в GMT для кожної знижки GoMining та економію за день і місяць.","ro":"Estimează necesarul de GMT pentru fiecare reducere GoMining și economiile zilnice și lunare.","cs":"Odhadněte potřebné množství GMT pro slevy na údržbu GoMining a denní i měsíční úspory.","id":"Perkirakan GMT untuk tiap diskon pemeliharaan GoMining serta penghematan harian dan bulanan.","vi":"Ước tính GMT cần cho từng mức giảm phí bảo trì GoMining và số tiền tiết kiệm mỗi ngày và tháng.","ja":"GoMiningの各割引に必要なGMTと1日・1か月の節約額を試算します。","ko":"GoMining 유지비 할인 단계별 필요 GMT와 일일 및 월간 절감액을 추정하세요.","zh":"估算 GoMining 各档维护费折扣所需的 GMT 和每日、每月节省的费用。","hi":"GoMining की हर रखरखाव छूट के लिए आवश्यक GMT और दैनिक व मासिक बचत का अनुमान लगाएँ।","ar":"قدّر كمية GMT المطلوبة لكل خصم صيانة في GoMining والتوفير اليومي والشهري."}</script></main>
+<dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><a href="/nl/gomining-calculator/" id="miningLink"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i="Mining Calculator">Miningcalculator</span></a><a href="/nl/gomining-maintenance-discount-calculator/" id="discountLink" aria-current="page"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i="Maintenance Discount Calculator">Onderhoudskorting berekenen</span></a><footer><a href="https://hashfarm.me/imprint.html"><span data-i="Impressum">Juridische informatie</span></a><a href="https://hashfarm.me/privacy-policy.html"><span data-i="Privacy Policy">Privacybeleid</span></a><a href="https://hashfarm.me/terms-of-service.html"><span data-i="Terms of Service">Gebruiksvoorwaarden</span></a></footer></dialog>
+<script src="/scripts/hashfarm-i18n.js"></script>
+<script src="/scripts/hashfarm-calculations.js"></script>
+<script>
+const i18n=window.HashFarmI18n
+const languages=Object.keys(i18n.meta)
+const fixedLanguage=document.documentElement.dataset.locale
+let lang=fixedLanguage||i18n.detect(navigator.languages||[navigator.language])
+try{if(!fixedLanguage&&languages.includes(localStorage.hfLanguage))lang=localStorage.hfLanguage}catch{}
+let locale
+function t(key){return i18n.translate(lang,key)}
+const langSelect=document.getElementById('lang')
+langSelect.replaceChildren(...languages.map(code=>{
+ const option=document.createElement('option')
+ option.value=code;option.textContent=i18n.meta[code].name;option.lang=code;option.dir='auto'
+ return option
+}))
+function fixed(value,digits){return value.toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:false})}
+const labels=[...document.querySelectorAll('[data-i]')].map(el=>[el,el.dataset.i||el.textContent])
+const aria=[...document.querySelectorAll('[aria-label]')].map(el=>[el,el.dataset.iAria||el.getAttribute('aria-label')])
+function localize(){
+locale=i18n.meta[lang].locale
+document.documentElement.dir=i18n.meta[lang].dir
+document.documentElement.lang=lang
+const prefix='/'+lang.toLowerCase()+'/'
+document.getElementById('discountLink').href=prefix+'gomining-maintenance-discount-calculator/'
+document.getElementById('miningLink').href=prefix+'gomining-calculator/'
+document.title='GoMining · '+t('Maintenance Discount Calculator')+' | HashFarm'
+document.getElementById('lang').value=lang
+labels.forEach(([el,key])=>el.textContent=t(key))
+aria.forEach(([el,key])=>el.setAttribute('aria-label',t(key)))
+}
+localize()
+document.querySelector('#drawer [aria-current]').onclick=e=>{
+ e.preventDefault();document.getElementById('drawer').close();document.querySelector('.heading').scrollIntoView()
+}
+
+const q=id=>document.getElementById(id),defaults=[46821,.3222,50,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,31,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
+let saved=[500,18,20],openIndex=-1,days=1
+try{saved=JSON.parse(localStorage.hfDemo3||'null')||saved}catch{}
+const draft=saved.slice()
+function control(parent,i,a=v,j=i){
+let [min,max,step,u]=spec[i],box=document.createElement('div')
+box.className='ctrl';box.innerHTML='<div class=row><label for="'+parent+i+'">'+t(names[i])+'</label><div class=step><button aria-label="'+t('Decrease')+' '+t(names[i])+'">−</button><input id="'+parent+i+'" type=number step=any inputmode=decimal><small>'+u+'</small><button aria-label="'+t('Increase')+' '+t(names[i])+'">+</button></div></div><input type=range aria-label="'+t(names[i])+'" step=any>'
+q(parent).append(box)
+let [field,slider]=box.querySelectorAll('input'),[minus,plus]=box.querySelectorAll('button')
+function update(n,typing=false){
+a[j]=+n.toFixed(5);if(!typing)field.value=a[j]
+slider.min=Math.min(min,a[j]);slider.max=Math.max(max,a[j]);slider.value=a[j];slider.style.setProperty('--p',100*(a[j]-slider.min)/(slider.max-slider.min)+'%')
+if(a===v)render()
+}
+let lo=i===6?-30:i===5?0:.00001,hi=i>=5?max:1e9
+if(i===6)field.step='1';field.oninput=()=>{let n=field.valueAsNumber;if(n>=lo&&n<=hi&&(i!==6||Number.isInteger(n)))update(n,true)}
+field.onchange=field.onblur=()=>update(a[j])
+slider.oninput=()=>update(Math.round(+slider.value/(i===0?100:i===1?.0001:step))*(i===0?100:i===1?.0001:step))
+minus.onclick=()=>update(Math.max(i===4?Math.min(12,a[j]):i===3?Math.min(1,a[j]):lo,a[j]-step))
+plus.onclick=()=>update(Math.min(hi,a[j]+step))
+update(a[j])
+}
+const calculations=window.HashFarmCalculations
+function effectiveSat(){return calculations.calculateEffectiveSatPerTH(v[2],v[6])}
+function pct(){return (v[6]>0?'+':'')+num(v[6])+'%'}
+const fields=['vip','service','solo','liquid','locked','target']
+function paintDiscount(){
+ const value=id=>Number(q(id).value)
+ const r=calculations.calculateMaintenanceDiscount({
+   hashrateTH:v[3],efficiencyWPerTH:v[4],btcUsd:v[0],gmtUsd:v[1],
+   vipLevel:value('vip'),serviceDays:value('service'),soloPct:value('solo'),
+   walletGMT:value('liquid'),lockedGMT:value('locked')
+ })
+ const percent=n=>num(n)+'%'
+ for(const id of ['vip','service','solo','target']){
+   const slider=q(id)
+   slider.style.setProperty('--p',100*(value(id)-slider.min)/(slider.max-slider.min)+'%')
+ }
+ q('rank').textContent=r.vipName+' · '+percent(r.vipPct)
+ q('streak').textContent=value('service')+'/10 · '+percent(r.servicePct)
+ q('soloValue').textContent=percent(value('solo'))
+ for(const [id,output] of [['vip','rank'],['service','streak'],['solo','soloValue']])
+   q(id).setAttribute('aria-valuetext',q(output).textContent)
+ q('total').textContent=percent(r.totalPct)
+ q('base').textContent=percent(r.basePct)
+ q('balance').textContent=num(r.balance,8)+' GMT'
+ q('token').textContent=percent(r.tokenPct)
+ q('parts').textContent=t('Base')+' '+percent(r.basePct)+' + GMT '+percent(r.tokenPct)
+ q('perDay').textContent=money(r.daily.usd)+' · '+num(r.daily.gmt)+' GMT / '+t('Day')
+ q('warning').textContent=r.walletShort&&r.balance>0?t('Insufficient wallet balance for daily maintenance.'):''
+ const tier=r.tiers[value('target')-1]
+ q('goal').textContent=percent(tier.pct)+' · '+new Intl.NumberFormat(locale,{style:'unit',unit:'day',unitDisplay:'long'}).format(tier.days)
+ q('target').setAttribute('aria-valuetext',percent(tier.pct))
+ for(const b of q('tiers').children)b.setAttribute('aria-pressed',Number(b.value)===tier.pct)
+ const line=(key,a,up=false)=>{
+   const tokens=up?Math.ceil(a.gmt*100)/100:a.gmt
+   return '<div class=row><label>'+t(key)+'</label><div><b dir=ltr>'+num(tokens,up?2:4)+' GMT</b><small>'+money(a.usd)+'</small></div></div>'
+ }
+ q('card').innerHTML=line('Required',tier.required,true)+line('Missing',tier.missing,true)+
+   '<h3>'+t('Savings vs. base')+'</h3>'+line('Day',tier.savings)+line('Month',tier.monthly)
+}
+for(const n of [1,5,10,15,20]){
+ const b=document.createElement('button')
+ b.textContent=n+'%';b.value=n
+ b.onclick=()=>{q('target').value=n;paintDiscount()}
+ q('tiers').append(b)
+}
+for(const id of fields){
+ const el=q(id)
+ el.oninput=()=>{
+   if(el.valueAsNumber<0)el.value=0
+   paintDiscount()
+ }
+ el.onblur=()=>{if(!el.value){el.value=0;paintDiscount()}}
+}
+function resetCalc(){
+ for(const id of fields)q(id).value=q(id).defaultValue
+ v.splice(3,2,...defaults.slice(3,5))
+ q('message').textContent=''
+ calc()
+}
+
+
+function paintHeader(){
+const sat=v[2],diff=v[6]
+Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
+q('prices').lastElementChild.innerHTML='<small>SAT/TH</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
+q('status').textContent=diff?t('Simulation')+' · '+t('Base')+' '+num(sat)+' SAT/TH · '+t('Difficulty')+' '+pct():v.slice(0,3).some((x,i)=>x!==defaults[i])?t('Simulated market'):t('Demo prices')
+if(q('trend')){
+q('trend').innerHTML=t('Base')+' '+num(sat)+' SAT/TH &nbsp; ÷ &nbsp; '+num(1+diff/100,5)+'<br><strong>'+num(effectiveSat())+' SAT/TH</strong> &nbsp; '+(diff<0?'+':'')+num((1/(1+diff/100)-1)*100)+'% '+t('reward')
+Array.from(q('presets').children).forEach(b=>b.classList.toggle('on',+b.value===diff))
+}
+}
+function render(){paintHeader();paintDiscount()}
+
+function show(i){openIndex=i;q('market').replaceChildren();if(i>=0){control('market',i);
+if(i===2){
+q('market').querySelector('label').textContent=t('Base')+' SAT/TH'
+q('market').insertAdjacentHTML('beforeend','<div id=extra></div><div class=row id=presets></div><div id=trend></div><p>'+t('Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.')+'</p>')
+control('extra',6)
+for(const n of [-10,-5,0,5,10]){
+let btn=document.createElement('button');btn.value=n;btn.textContent=(n>0?'+':'')+n+'%';btn.onclick=()=>{v[6]=n;show(2)};q('presets').append(btn)}
+}
+q('market').insertAdjacentHTML('beforeend','<div class="row links"><button onclick="resetMarket()">'+t('Reset market')+'</button><button onclick="show(-1)">'+t('Done')+'</button></div>')}render()}
+function resetMarket(){v[6]=0;v.splice(0,3,...defaults.slice(0,3));show(openIndex)}
+function calc(){q('controls').replaceChildren();[3,4].forEach(i=>control('controls',i))}
+
+function profile(){q('profile').textContent=num(saved[0])+' TH · '+num(saved[1])+' W/TH'}
+q('save').onclick=()=>{saved=draft.slice();profile();q('farm').open=false;try{localStorage.hfDemo3=JSON.stringify(saved);q('message').textContent=t('Farm saved on this device.')}catch{q('message').textContent=t('Saved for this session only.')}}
+q('take').onclick=()=>{v.splice(3,2,...saved.slice(0,2));calc();q('farm').open=false;q('message').textContent=t('Farm copied. Changes here stay in the calculator.')}
+;[0,1,2].forEach(i=>{let b=document.createElement('button');q('prices').append(b);b.onclick=()=>show(openIndex===i?-1:i);control('edit',i+3,draft,i)})
+
+
+q('lang').onchange=()=>{
+lang=q('lang').value
+try{localStorage.hfLanguage=lang}catch{}
+if(fixedLanguage){
+ const option=document.querySelector('#locale-links a[data-locale="'+lang+'"]')
+ if(option){
+  try{history.replaceState(null,'',new URL(option.href).pathname)}catch{}
+  document.querySelector('link[rel=canonical]')?.setAttribute('href',option.href)
+  document.querySelector('meta[property="og:url"]')?.setAttribute('content',option.href)
+ }
+ document.querySelector('meta[property="og:title"]')?.setAttribute('content','GoMining · '+t('Maintenance Discount Calculator')+' | HashFarm')
+ document.querySelector('meta[property="og:description"]')?.setAttribute('content',window.hashfarmDescriptions?.[lang]||'')
+ const desc=document.getElementById('localized-description')
+ if(desc){desc.textContent=window.hashfarmDescriptions?.[lang]||desc.textContent}
+ document.querySelector('meta[name=description]')?.setAttribute('content',window.hashfarmDescriptions?.[lang]||'')
+}
+localize();q('message').textContent=''
+q('edit').replaceChildren()
+;[3,4,5].forEach((i,j)=>control('edit',i,draft,j))
+profile();calc();show(openIndex)
+}
+profile();calc()
+</script></body></html>
+

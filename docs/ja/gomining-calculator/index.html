@@ -55,19 +55,21 @@ input[type=range]{direction:ltr}
 .payline label,.links button{overflow-wrap:anywhere}
 [dir=rtl] #prices button:last-child{padding-left:0;padding-inline-start:8px}
 [dir=rtl] #ledger span,[dir=rtl] #wallet span,[dir=rtl] #net,[dir=rtl] #unit{text-align:right}
-#locale-links a{color:#c6aeff;display:inline-block;padding:8px;min-height:44px;font-size:14px}#locale-links{margin-top:20px}#about-calculator{margin-top:20px}</style>
+#locale-links a{color:#c6aeff;display:inline-block;padding:8px;min-height:44px;font-size:14px}#locale-links{margin-top:20px}#about-calculator{margin-top:20px}#drawer>a{font-size:16px;gap:12px;padding:10px;font-weight:600}#drawer>a svg{flex-shrink:0}#drawer>a[aria-current]{background:#302942;color:#d4beff;border-radius:10px}</style>
 </head><body>
 <header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><small>HASHSENSE 3</small><select id="lang" aria-label="Language" data-language-switch><option value="en">English</option></select></nav>
 <div class=markets id=prices></div><div id=market></div><small id=status></small>
 <details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">マイファーム</span><small id=profile></small></summary><div id=edit></div><button class=action id=save><span data-i="Save my Farm">ファームを保存</span></button></details></section></header>
 <main><div class="row heading"><h1><span data-i="Mining Calculator">マイニング計算機</span></h1><button class=action id=take><span data-i="Take my Farm">ファームを使用</span></button></div><div id=message role=status></div>
+<!-- BEGIN body -->
 <div class=result><div class=row><small id=period>Daily net reward</small><div class=tabs id=tabs></div></div><div class=big id=net></div><small id=unit></small></div>
 <div id=controls></div><button id=jump onclick="difficulty()">Difficulty simulation</button><div id=breakdown><h2><span data-i="Reward breakdown">報酬の内訳</span></h2>
 <div class=switch id=currency role=group aria-label="Display currency"><button>USD</button><button>BTC</button><button>SATS</button><button>GMT</button></div>
 <div id=ledger></div>
 <div class="row payline"><label><span data-i="Pay maintenance in">メンテナンス支払通貨</span></label><div class=switch role=group aria-label="Maintenance payment" id=payment><button>BTC</button><button>GOMINING</button></div></div>
 <div id=wallet></div></div><div class="row links"><button onclick="resetCalc()"><span data-i="Reset calculator">計算をリセット</span></button><button onclick="resetMarket()"><span data-i="Reset market">価格をリセット</span></button></div>
-<p><span data-i="Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.">参考価格を使う試作版です。電気代は0.05 USD/kWh、サービス料は1 THあたり1日0.0089 USD。割引は両方に適用されます。1か月は30日です。</span></p><section id="about-calculator"><h2>GoMining · <span data-i="Mining Calculator">マイニング計算機</span></h2><p id="localized-description">GoMiningの推定報酬、電気代、サービス料、純利益を計算。変更可能な参考値でBTC・GMT価格、難易度、電力効率、割引をシミュレーション。</p></section><details id="locale-links"><summary><span data-i="Language">言語</span></summary><a data-locale="en" lang="en" hreflang="en" href="https://hashfarm.me/en/gomining-calculator/">English</a>
+<p><span data-i="Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.">参考価格を使う試作版です。電気代は0.05 USD/kWh、サービス料は1 THあたり1日0.0089 USD。割引は両方に適用されます。1か月は30日です。</span></p><!-- END body -->
+<section id="about-calculator"><h2>GoMining · <span data-i="Mining Calculator">マイニング計算機</span></h2><p id="localized-description">GoMiningの推定報酬、電気代、サービス料、純利益を計算。変更可能な参考値でBTC・GMT価格、難易度、電力効率、割引をシミュレーション。</p></section><details id="locale-links"><summary><span data-i="Language">言語</span></summary><a data-locale="en" lang="en" hreflang="en" href="https://hashfarm.me/en/gomining-calculator/">English</a>
 <a data-locale="de" lang="de" hreflang="de" href="https://hashfarm.me/de/gomining-calculator/">Deutsch</a>
 <a data-locale="es" lang="es" hreflang="es" href="https://hashfarm.me/es/gomining-calculator/">Español</a>
 <a data-locale="it" lang="it" hreflang="it" href="https://hashfarm.me/it/gomining-calculator/">Italiano</a>
@@ -87,7 +89,7 @@ input[type=range]{direction:ltr}
 <a data-locale="zh" lang="zh" hreflang="zh" href="https://hashfarm.me/zh/gomining-calculator/">简体中文</a>
 <a data-locale="hi" lang="hi" hreflang="hi" href="https://hashfarm.me/hi/gomining-calculator/">हिन्दी</a>
 <a data-locale="ar" lang="ar" hreflang="ar" href="https://hashfarm.me/ar/gomining-calculator/">العربية</a></details><script>window.hashfarmDescriptions={"en":"Calculate estimated GoMining mining rewards, electricity, service fees and net profit. Simulate BTC and GMT prices, difficulty, efficiency and discounts with editable example values.","de":"Berechne geschätzte GoMining-Mining-Erträge, Stromkosten, Servicegebühren und Nettogewinn. Simuliere BTC- und GMT-Kurse, Difficulty, Effizienz und Rabatte mit editierbaren Beispielwerten.","es":"Calcula los ingresos estimados de GoMining, electricidad, servicio y beneficio neto. Simula precios BTC y GMT, dificultad, eficiencia y descuentos con valores de ejemplo editables.","it":"Calcola ricompense stimate GoMining, elettricità, costi di servizio e profitto netto. Simula prezzi BTC e GMT, difficoltà, efficienza e sconti con valori di esempio modificabili.","fr":"Calculez les gains estimés GoMining, les frais d'électricité et de service et le bénéfice net. Simulez les cours BTC et GMT, la difficulté, l'efficacité et les remises avec des valeurs d'exemple modifiables.","pt-BR":"Calcule recompensas estimadas GoMining, eletricidade, serviço e lucro líquido. Simule preços de BTC e GMT, dificuldade, eficiência e descontos com valores de exemplo editáveis.","ru":"Рассчитайте предполагаемые награды GoMining, расходы на электричество и сервис и чистую прибыль. Моделируйте курсы BTC и GMT, сложность, эффективность и скидки на изменяемых примерах.","tr":"GoMining tahmini kazançlarını, elektrik ve hizmet maliyetlerini ve net kârı hesaplayın. BTC ve GMT fiyatlarını, zorluğu, verimliliği ve indirimleri örnek değerlerle simüle edin.","pl":"Oblicz szacowane nagrody GoMining, koszty prądu i serwisu oraz zysk netto. Symuluj kursy BTC i GMT, trudność, efektywność i rabaty na edytowalnych przykładach.","nl":"Bereken geschatte GoMining-opbrengsten, stroomkosten, servicekosten en nettowinst. Simuleer BTC- en GMT-koersen, moeilijkheid, efficiëntie en korting met aanpasbare voorbeeldwaarden.","uk":"Розрахуйте очікувані винагороди GoMining, витрати на електроенергію й сервіс та чистий прибуток. Моделюйте курси BTC і GMT, складність, ефективність та знижки на прикладах.","ro":"Calculează veniturile estimate GoMining, costurile de electricitate și serviciu și profitul net. Simulează cursurile BTC și GMT, dificultatea, eficiența și reducerile cu valori editabile.","cs":"Vypočítejte odhadované odměny GoMining, náklady na elektřinu a servis a čistý zisk. Simulujte kurzy BTC a GMT, obtížnost, účinnost a slevy s upravitelnými vzorovými hodnotami.","id":"Hitung estimasi imbalan GoMining, biaya listrik, layanan, dan laba bersih. Simulasikan harga BTC dan GMT, tingkat kesulitan, efisiensi, dan diskon dengan nilai contoh yang dapat diubah.","vi":"Tính phần thưởng GoMining ước tính, chi phí điện, dịch vụ và lợi nhuận ròng. Mô phỏng giá BTC và GMT, độ khó, hiệu suất và chiết khấu bằng giá trị minh họa có thể chỉnh sửa.","ja":"GoMiningの推定報酬、電気代、サービス料、純利益を計算。変更可能な参考値でBTC・GMT価格、難易度、電力効率、割引をシミュレーション。","ko":"GoMining 예상 보상, 전기료, 서비스 비용과 순이익을 계산합니다. 수정 가능한 예시 값으로 BTC 및 GMT 가격, 난이도, 효율과 할인을 시뮬레이션합니다.","zh":"估算 GoMining 挖矿收益、电费、服务费和净利润。使用可编辑的示例数值模拟 BTC 和 GMT 价格、难度、能效及折扣。","hi":"GoMining की अनुमानित कमाई, बिजली और सेवा शुल्क तथा शुद्ध लाभ की गणना करें। संपादन योग्य उदाहरणों से BTC और GMT की कीमत, कठिनाई, दक्षता और छूट का सिमुलेशन करें।","ar":"احسب عائدات GoMining المقدرة وتكاليف الكهرباء والخدمة وصافي الربح. حاكِ أسعار BTC وGMT والصعوبة والكفاءة والخصومات باستخدام قيم توضيحية قابلة للتعديل."}</script></main>
-<dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><button aria-current="page" onclick="q('drawer').close();document.querySelector('.heading').scrollIntoView({block:'start'})"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i="Mining Calculator">マイニング計算機</span></button><footer><a href="https://hashfarm.me/imprint.html"><span data-i="Impressum">法的情報</span></a><a href="https://hashfarm.me/privacy-policy.html"><span data-i="Privacy Policy">プライバシーポリシー</span></a><a href="https://hashfarm.me/terms-of-service.html"><span data-i="Terms of Service">利用規約</span></a></footer></dialog>
+<dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><a href="/ja/gomining-calculator/" id="miningLink" aria-current="page"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i="Mining Calculator">マイニング計算機</span></a><a href="/ja/gomining-maintenance-discount-calculator/" id="discountLink"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i="Maintenance Discount Calculator">メンテナンス割引計算機</span></a><footer><a href="https://hashfarm.me/imprint.html"><span data-i="Impressum">法的情報</span></a><a href="https://hashfarm.me/privacy-policy.html"><span data-i="Privacy Policy">プライバシーポリシー</span></a><a href="https://hashfarm.me/terms-of-service.html"><span data-i="Terms of Service">利用規約</span></a></footer></dialog>
 <script src="/scripts/hashfarm-i18n.js"></script>
 <script src="/scripts/hashfarm-calculations.js"></script>
 <script>
@@ -111,12 +113,18 @@ function localize(){
 locale=i18n.meta[lang].locale
 document.documentElement.dir=i18n.meta[lang].dir
 document.documentElement.lang=lang
+const prefix='/'+lang.toLowerCase()+'/'
+document.getElementById('discountLink').href=prefix+'gomining-maintenance-discount-calculator/'
+document.getElementById('miningLink').href=prefix+'gomining-calculator/'
 document.title='GoMining · '+t('Mining Calculator')+' | HashFarm'
 document.getElementById('lang').value=lang
 labels.forEach(([el,key])=>el.textContent=t(key))
 aria.forEach(([el,key])=>el.setAttribute('aria-label',t(key)))
 }
 localize()
+document.querySelector('#drawer [aria-current]').onclick=e=>{
+ e.preventDefault();document.getElementById('drawer').close();document.querySelector('.heading').scrollIntoView()
+}
 
 const q=id=>document.getElementById(id),defaults=[46821,.3222,50,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,31,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
 let saved=[500,18,20],openIndex=-1,days=1
@@ -143,6 +151,7 @@ update(a[j])
 const calculations=window.HashFarmCalculations
 function effectiveSat(){return calculations.calculateEffectiveSatPerTH(v[2],v[6])}
 function pct(){return (v[6]>0?'+':'')+num(v[6])+'%'}
+/* BEGIN helpers */
 function difficulty(){show(2);q('prices').scrollIntoView({block:'start'})}
 let currency='USD',payment='BTC'
 function formatValue(x,mode=currency){
@@ -161,7 +170,20 @@ button.onclick=()=>{if(id==='currency')currency=button.textContent;else payment=
 }
 function rows(items){return items.map(([label,value])=>'<div class=row><label>'+t(label)+'</label><span>'+value+'</span></div>').join('')}
 function periodName(){return t(({1:'Day',7:'Week',30:'Month',365:'Year'})[days])}
+/* END helpers */
+function paintHeader(){
+const sat=v[2],diff=v[6]
+Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
+q('prices').lastElementChild.innerHTML='<small>SAT/TH</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
+q('status').textContent=diff?t('Simulation')+' · '+t('Base')+' '+num(sat)+' SAT/TH · '+t('Difficulty')+' '+pct():v.slice(0,3).some((x,i)=>x!==defaults[i])?t('Simulated market'):t('Demo prices')
+if(q('trend')){
+q('trend').innerHTML=t('Base')+' '+num(sat)+' SAT/TH &nbsp; ÷ &nbsp; '+num(1+diff/100,5)+'<br><strong>'+num(effectiveSat())+' SAT/TH</strong> &nbsp; '+(diff<0?'+':'')+num((1/(1+diff/100)-1)*100)+'% '+t('reward')
+Array.from(q('presets').children).forEach(b=>b.classList.toggle('on',+b.value===diff))
+}
+}
+/* BEGIN render */
 function render(){
+paintHeader()
 q('period').textContent=t('Net profit')+' · '+periodName()
 Array.from(q('tabs').children).forEach((el,i)=>{let name=t(['Day','Week','Month','Year'][i]);el.textContent=Array.from(name).slice(0,lang==='hi'?3:2).join('');el.setAttribute('aria-label',name)})
 
@@ -169,14 +191,7 @@ let [btc,gmt,sat,th,w,discount,diff]=v
 const result=calculations.calculateMining({hashrateTH:th,efficiencyWPerTH:w,satPerTH:effectiveSat(),btcUsd:btc,gmtUsd:gmt,maintenanceDiscountPct:discount,days})
 const gross=result.gross.usd,e=result.electricity.usd,s=result.service.usd,n=result.net.usd,maintenance=result.maintenance.usd
 const wallet=calculations.calculateMiningWallet(result,payment)
-Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
-q('prices').lastElementChild.innerHTML='<small>SAT/TH</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
-q('status').textContent=diff?t('Simulation')+' · '+t('Base')+' '+num(sat)+' SAT/TH · '+t('Difficulty')+' '+pct():v.slice(0,3).some((x,i)=>x!==defaults[i])?t('Simulated market'):t('Demo prices')
 q('jump').textContent=t('Difficulty')+' '+pct()+'  ·  '+num(effectiveSat())+' SAT/TH   ·   '+t('Edit')
-if(q('trend')){
-q('trend').innerHTML=t('Base')+' '+num(sat)+' SAT/TH &nbsp; ÷ &nbsp; '+num(1+diff/100,5)+'<br><strong>'+num(effectiveSat())+' SAT/TH</strong> &nbsp; '+(diff<0?'+':'')+num((1/(1+diff/100)-1)*100)+'% '+t('reward')
-Array.from(q('presets').children).forEach(b=>b.classList.toggle('on',+b.value===diff))
-}
 selectMode('currency',currency);selectMode('payment',payment)
 q('net').textContent=formatValue(n);q('net').dataset.mode=currency;q('net').style.color=n<0?'#ffb1ab':'#b0f3db'
 q('unit').textContent=(currency==='USD'?formatValue(n,'SATS'):money(n))+'  ·  '+(currency==='GMT'?formatValue(n,'BTC'):formatValue(n,'GMT'))
@@ -184,6 +199,7 @@ q('ledger').innerHTML=rows([['Electricity',-e],['Service',-s],['Maintenance',-ma
 let token=payment==='GOMINING'
 q('wallet').innerHTML='<small>'+t('Wallet estimate')+' · '+periodName()+'</small>'+rows(token?[['BTC received',fixed(wallet.btcReceived,8)+' BTC'],['Maintenance',fixed(-wallet.gmtMaintenance,4)+' GMT']]:[['BTC received',fixed(wallet.btcReceived,8)+' BTC'],['Maintenance cost',fixed(-wallet.btcMaintenance,8)+' BTC']])+'<small>'+(token?t('Maintenance paid separately in GOMINING (GMT). Net profit already includes this cost.'):n<0?t('Costs exceed rewards by')+' '+fixed(wallet.btcShortfall,8)+' BTC'+'.':t('Maintenance already deducted from BTC received.'))+' '+t('Discount')+' '+num(discount)+'%.</small>' 
 }
+/* END render */
 function show(i){openIndex=i;q('market').replaceChildren();if(i>=0){control('market',i);
 if(i===2){
 q('market').querySelector('label').textContent=t('Base')+' SAT/TH'
@@ -194,13 +210,17 @@ let btn=document.createElement('button');btn.value=n;btn.textContent=(n>0?'+':''
 }
 q('market').insertAdjacentHTML('beforeend','<div class="row links"><button onclick="resetMarket()">'+t('Reset market')+'</button><button onclick="show(-1)">'+t('Done')+'</button></div>')}render()}
 function resetMarket(){v[6]=0;v.splice(0,3,...defaults.slice(0,3));show(openIndex)}
+/* BEGIN setup */
 function calc(){q('controls').replaceChildren();[3,4,5].forEach(i=>control('controls',i))}
 function resetCalc(){payment="BTC";v.splice(3,3,...defaults.slice(3,6));q('message').textContent='';calc()}
+/* END setup */
 function profile(){q('profile').textContent=num(saved[0])+' TH · '+num(saved[1])+' W/TH'}
 q('save').onclick=()=>{saved=draft.slice();profile();q('farm').open=false;try{localStorage.hfDemo3=JSON.stringify(saved);q('message').textContent=t('Farm saved on this device.')}catch{q('message').textContent=t('Saved for this session only.')}}
 q('take').onclick=()=>{v.splice(3,3,...saved);calc();q('farm').open=false;q('message').textContent=t('Farm copied. Changes here stay in the calculator.')}
 ;[0,1,2].forEach(i=>{let b=document.createElement('button');q('prices').append(b);b.onclick=()=>show(openIndex===i?-1:i);control('edit',i+3,draft,i)})
+/* BEGIN tabs */
 ;[1,7,30,365].forEach((d,i)=>{let b=document.createElement('button');b.onclick=()=>{days=d;Array.from(q('tabs').children).forEach(x=>x.classList.toggle('on',x===b));render()};q('tabs').append(b);if(!i)b.click()})
+/* END tabs */
 q('lang').onchange=()=>{
 lang=q('lang').value
 try{localStorage.hfLanguage=lang}catch{}
