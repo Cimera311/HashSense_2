@@ -10,7 +10,7 @@ Do not edit generated pages directly. Additional calculators can register their
 own template, slug and descriptions. Templates use the LOCALIZED_SEO and
 LOCALIZED_CONTENT markers and the shared language UI.
 
-HashSense 3 is currently a prototype with example inputs. To make its generated
+The HashFarm calculator is currently a prototype with example inputs. To make its generated
 pages indexable when ready, set indexable to true in localized-calculators.json.
 The generator changes their robots tags and adds them to the existing sitemap.
 The template remains noindex so the public localized URLs are the search targets.

@@ -2,9 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {content,email,mail} from './legal.mjs'
 const copy=Object.fromEntries(fs.readFileSync(new URL('./copy.txt',import.meta.url),'utf8').trim().split(/\r?\n/).map(line=>{
- const [lang,about,contact,note,lead,how]=line.split('|')
- if(!how)throw Error('Missing copy for '+lang)
- return [lang,{about,contact,note,lead,how}]
+ const [lang,about,contact,note,lead,story]=line.split('|')
+ if(!story)throw Error('Missing copy for '+lang)
+ return [lang,{about,contact,note,lead,story}]
 }))
 const legal={'imprint':'Impressum','privacy-policy':'Privacy Policy','terms-of-service':'Terms of Service'}
 const url=(lang,key)=>key==='about'?'/'+lang.toLowerCase()+'/about/':(lang==='de'?'/de/':'/')+key+'.html'
@@ -55,11 +55,8 @@ ${style}<script defer src="/scripts/info.js"></script>
 ${body}
 </main>${foot(l)}</body></html>\n`)
   }
-  const slug='/'+l.toLowerCase()
-  const more=de?'Für meine eigene Farm rechne ich zuerst die Strom- und Servicekosten aus. Dann ziehe ich die rabattierten Kosten vom Bruttoertrag ab. Ein anderer Bitcoin-Kurs verändert den Gegenwert der Satoshis. Der GMT-Kurs bestimmt, wie viele Token für die Wartung nötig sind.':l==='en'?'For my own farm I calculate electricity and service fees first, then subtract discounted costs from gross rewards. Bitcoin prices change the value of the sats earned. The GMT price changes how many tokens cover maintenance.':''
   layout('about',c.about,`<p class="intro">${c.lead}</p>
-<section><h2>HashSense 3</h2><p>${c.how}</p>${more?'<p>'+more+'</p>':''}
-<div class="choices"><a href="${slug}/gomining-calculator/">${translate(l,'Mining Calculator')}</a><a href="${slug}/gomining-maintenance-discount-calculator/">${translate(l,'Maintenance Discount Calculator')}</a></div></section>
+<p style="margin-bottom:28px">${c.story}</p>
 <section><h2>${c.contact}</h2><p>Sebastian Müller · ${mail}</p></section>
 <details><summary>${translate(l,'Language')}</summary>${languages.map(x=>'<a lang="'+x+'" href="'+url(x,'about')+'">'+meta[x].name+'</a>').join('')}</details>`)
   if(l!=='de'&&l!=='en')continue
