@@ -5,6 +5,7 @@ on:
     paths:
       - 'docs/hashsense3.html'
       - 'scripts/discount-view.*'
+      - 'scripts/info/**'
       - 'docs/scripts/hashfarm-i18n.js'
       - 'docs/scripts/hashfarm-calculations.js'
       - 'scripts/test-hashfarm-calculations.mjs'
@@ -32,6 +33,8 @@ jobs:
         run: node scripts/test-hashfarm-calculations.mjs
       - name: Generate HTML pages and sitemap
         run: node scripts/generate-localized-pages.mjs
+      - name: Check footer links and localized pages
+        run: node scripts/info/check.mjs
       - name: Commit generated pages if changed
         id: commit
         run: |

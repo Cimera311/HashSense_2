@@ -30,4 +30,32 @@
   <url>
     <loc>https://hashfarm.me/support.html</loc>
   </url>
+  <!-- BEGIN HASHFARM LOCALIZED -->
+  <url><loc>https://hashfarm.me/en/about/</loc></url>
+  <url><loc>https://hashfarm.me/imprint.html</loc></url>
+  <url><loc>https://hashfarm.me/privacy-policy.html</loc></url>
+  <url><loc>https://hashfarm.me/terms-of-service.html</loc></url>
+  <url><loc>https://hashfarm.me/de/about/</loc></url>
+  <url><loc>https://hashfarm.me/de/imprint.html</loc></url>
+  <url><loc>https://hashfarm.me/de/privacy-policy.html</loc></url>
+  <url><loc>https://hashfarm.me/de/terms-of-service.html</loc></url>
+  <url><loc>https://hashfarm.me/es/about/</loc></url>
+  <url><loc>https://hashfarm.me/it/about/</loc></url>
+  <url><loc>https://hashfarm.me/fr/about/</loc></url>
+  <url><loc>https://hashfarm.me/pt-br/about/</loc></url>
+  <url><loc>https://hashfarm.me/ru/about/</loc></url>
+  <url><loc>https://hashfarm.me/tr/about/</loc></url>
+  <url><loc>https://hashfarm.me/pl/about/</loc></url>
+  <url><loc>https://hashfarm.me/nl/about/</loc></url>
+  <url><loc>https://hashfarm.me/uk/about/</loc></url>
+  <url><loc>https://hashfarm.me/ro/about/</loc></url>
+  <url><loc>https://hashfarm.me/cs/about/</loc></url>
+  <url><loc>https://hashfarm.me/id/about/</loc></url>
+  <url><loc>https://hashfarm.me/vi/about/</loc></url>
+  <url><loc>https://hashfarm.me/ja/about/</loc></url>
+  <url><loc>https://hashfarm.me/ko/about/</loc></url>
+  <url><loc>https://hashfarm.me/zh/about/</loc></url>
+  <url><loc>https://hashfarm.me/hi/about/</loc></url>
+  <url><loc>https://hashfarm.me/ar/about/</loc></url>
+  <!-- END HASHFARM LOCALIZED -->
 </urlset>

@@ -54,7 +54,7 @@ function renderFooter() {
                 <div>
                     <h3 class="text-lg font-semibold text-white mb-4">Resources</h3>
                     <ul class="space-y-2">
-                        <li><a href="https://gomining.com/?ref=ICjK3" target="_blank" rel="noopener" class="text-gray-400 hover:text-purple-400 transition-colors">GoMining ↗</a></li>
+                        <li><a href="https://gomining.com/?ref=ICjK3" target="_blank" rel="sponsored noopener" class="text-gray-400 hover:text-purple-400 transition-colors">GoMining (referral) ↗</a></li>
                     </ul>
                     
                     <!-- Support Us Section -->
@@ -107,19 +107,6 @@ function renderFooter() {
                 </div>
             </div>
             
-            <!-- Bottom Bar -->
-            <div class="border-t border-gray-700 mt-8 pt-6">
-                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                    <p class="text-gray-400 text-sm">
-                        &copy; ${new Date().getFullYear()} HashSense. Made with ❤️ for the Gomining community.
-                    </p>
-                    <div class="flex items-center gap-4 text-sm">
-                        <a href="${link('privacy-policy.html')}" class="text-gray-400 hover:text-purple-400 transition-colors">Privacy</a>
-                        <a href="${link('terms-of-service.html')}" class="text-gray-400 hover:text-purple-400 transition-colors">Terms</a>
-                        <a href="${link('imprint.html')}" class="text-gray-400 hover:text-purple-400 transition-colors">Imprint</a>
-                    </div>
-                </div>
-            </div>
         </div>
     </footer>
     `;
