@@ -1,4 +1,4 @@
-import {schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=hub20';
+import {schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=seo1';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -23,7 +23,7 @@ const paths={
   arrow:'M5 19 19 5M6 5h13v13',minus:'M5 12h14'
 };
 const icon=(key,s=18)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
-import {messages} from './messages.js?v=hub20';
+import {messages} from './messages.js?v=seo1';
 const {meta,translate,detect}=window.HashFarmI18n;
 const stored=()=>{try{return localStorage.getItem('hfLanguage')}catch{return null}};
 const langSelect=$('lang');
@@ -33,12 +33,27 @@ const label=k=>({farm:L.miners,ai:'AI · '+L.miners,buys:L.buy,ups:L.upgrades,sa
   daily:L.income+' / '+tr('Day'),detail:L.perMiner,wars:'Miner Wars',wallet:L.wallet,tx:L.tx,
   ref:L.ref,users:L.users,payments:L.payments,cards:L.cards,assets:L.assets})[k];
 const showNote=n=>[n.file||label(n.key),L[n.issue],n.count].filter(Boolean).join(' · ');
-const toolsUrl=()=>'/exports/?lang='+(lang==='de'?'de':'en');
+const toolsUrl=()=>lang==='de'?'/exports/':'/exports/en.html';
 function applyLanguage(code){
   lang=code;L=messages[lang];locale=meta[lang].locale;
   document.documentElement.lang=lang;
   document.documentElement.dir=meta[lang].dir;
-  document.title='Portfolio Hub · '+L.overview+' | HashFarm';
+  document.title=L.pageTitle+' | HashFarm';
+  const page='/'+lang.toLowerCase()+'/gomining-portfolio/';
+  if(document.querySelector('link[rel=canonical]')?.href){
+    const address=new URL(page,location.href);
+    const u=new URL(location.href);
+    u.pathname=page;u.searchParams.delete('lang');
+    if(u.href!==location.href)history.replaceState(null,'',u);
+    document.querySelector('link[rel=canonical]').href=address.href;
+    document.querySelector('meta[name=description]').content=L.description;
+    for(const [key,value] of Object.entries({title:document.title,description:L.description,url:address.href})){
+      document.querySelector('meta[property="og:'+key+'"]').content=value;
+    }
+    const schema=document.querySelector('script[type="application/ld+json"]');
+    if(schema) schema.textContent=JSON.stringify({...JSON.parse(schema.textContent),name:L.pageTitle,description:L.description,url:address.href,inLanguage:lang});
+    $('portfolioIntro').innerHTML='<h2>'+esc(L.pageTitle)+'</h2><p>'+esc(L.description)+'</p><a href="'+toolsUrl()+'">'+esc(L.guide)+'</a>';
+  }
   decimal=new Intl.NumberFormat(locale).formatToParts(1.1).find(p=>p.type==='decimal').value;
   daysFormat=new Intl.NumberFormat(locale,{style:'unit',unit:'day',unitDisplay:'narrow'});
   const dates={calendar:'gregory',timeZone:'UTC',month:'2-digit',day:'2-digit'};
@@ -69,12 +84,10 @@ function applyLanguage(code){
   $('hubMenu').querySelector('[aria-current]').onclick=()=>$('hubMenu').close();
 }
 langSelect.innerHTML=Object.entries(meta).map(([code,m])=>`<option value="${code}" lang="${code}" dir="${m.dir}">${m.name}</option>`).join('');
-applyLanguage(detect([new URLSearchParams(location.search).get('lang'),stored(),...(navigator.languages||[navigator.language])].filter(Boolean)));
+applyLanguage(detect([document.documentElement.dataset?.locale,new URLSearchParams(location.search).get('lang'),stored(),...(navigator.languages||[navigator.language])].filter(Boolean)));
 $('menu').onclick=()=>$('hubMenu').showModal();
 langSelect.onchange=()=>{
   applyLanguage(langSelect.value);
-  const u=new URL(location.href);u.searchParams.set('lang',lang);
-  history.replaceState(null,'',u);
   try{localStorage.setItem('hfLanguage',lang)}catch{}
   render();
 };
@@ -452,7 +465,7 @@ function sources(){
     <p>${L.matched} · ${ok}. ${L.basis} 1 USDT ≈ 1 USDC ≈ 1 USD. ${L.rates}</p>
     <p>${L.caveat}</p>
     ${[...notes.map(showNote),...statuses].map(n=>`<p class="amber">${esc(n)}</p>`).join('')}
-    <a class="link" href="priceMatrix.js">${L.matrix} ${icon('arrow',15)}</a>`);
+    <a class="link" href="/priceMatrix.js">${L.matrix} ${icon('arrow',15)}</a>`);
 }
 function uploader(){
   openModal(L.importCSV,`<p>${L.intro}</p>

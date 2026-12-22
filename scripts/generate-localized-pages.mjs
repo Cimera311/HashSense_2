@@ -1,4 +1,5 @@
 // Build deterministic, crawlable pages from registered calculator templates.
+import {metadata,portfolios,exportsSite,sitemap} from './info/search.mjs';
 import {infoSite} from './info/build.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,15 +44,15 @@ for(const c of config.calculators){
  for(const lang of languages){
   if(!c.descriptions[lang])throw Error('Missing description '+lang);
   const title='GoMining · '+translate(lang,titleKey)+' | HashFarm';
-  const alternates=languages.map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+urls[l]+'">').join('\n');
-  const seo='<link rel="canonical" href="'+urls[lang]+'">\n'+alternates+'\n<link rel="alternate" hreflang="x-default" href="'+urls.en+'">\n<meta name="description" content="'+esc(c.descriptions[lang])+'">\n<meta property="og:title" content="'+esc(title)+'">\n<meta property="og:description" content="'+esc(c.descriptions[lang])+'">\n<meta property="og:url" content="'+urls[lang]+'">\n<meta property="og:type" content="website">';
+  const seo=metadata(urls,lang,title.replace(' | HashFarm',''),c.descriptions[lang],'WebApplication',c.indexable);
   const links=languages.map(l=>'<a data-locale="'+l+'" lang="'+l+'" hreflang="'+l+'" href="'+urls[l]+'">'+esc(meta[l].name)+'</a>').join('\n');
   const body='<section id="about-calculator"><h2>GoMining · <span data-i="'+esc(titleKey)+'">'+esc(translate(lang,titleKey))+'</span></h2><p id="localized-description">'+esc(c.descriptions[lang])+'</p></section><details id="locale-links"><summary><span data-i="Language">'+esc(translate(lang,'Language'))+'</span></summary>'+links+'</details><script>window.hashfarmDescriptions='+JSON.stringify(c.descriptions).replaceAll('<','\\u003c')+'</script>';
   let html=info.decorate(template,lang).replace('<html lang="en">','<html lang="'+lang+'" dir="'+meta[lang].dir+'" data-locale="'+lang+'">')
-   .replace(/<title>[^<]*<\/title>/,'<title>'+esc(title)+'</title>')
-   .replace('content="noindex,follow"','content="'+(c.indexable?'index,follow':'noindex,follow')+'"')
+   .replace(/<title>[^<]*<\/title>/,'')
+   .replace('<meta name="robots" content="noindex,follow">','')
    .replace('<!-- LOCALIZED_SEO -->',seo)
-   .replace('href="/portfolio-hub.html"','href="/portfolio-hub.html?lang='+lang+'"')
+   .replace('href="/portfolio-hub.html"','href="/'+lang.toLowerCase()+'/gomining-portfolio/"')
+   .replace('href="/exports/"','href="'+(lang==='de'?'/exports/':'/exports/en.html')+'"')
    .replace('href="/hashsense3.html"','href="/'+lang.toLowerCase()+'/gomining-calculator/"')
    .replace('href="/en/gomining-maintenance-discount-calculator/"','href="/'+lang.toLowerCase()+'/gomining-maintenance-discount-calculator/"')
    .replace('src="scripts/hashfarm-calculations.js"','src="/scripts/hashfarm-calculations.js"')
@@ -62,10 +63,11 @@ for(const c of config.calculators){
  }
  console.log(c.slug+': '+languages.length+' pages, indexable='+c.indexable);
 }
-// Preserve all existing sitemap entries and replace only generator-owned entries.
-const sitemapPath=path.join(docs,'sitemap.xml');
-let sitemap=fs.readFileSync(sitemapPath,'utf8').replace(/\s*<!-- BEGIN HASHFARM LOCALIZED -->[\s\S]*?<!-- END HASHFARM LOCALIZED -->\s*/g,'\n');
-const entries=config.calculators.filter(c=>c.indexable).flatMap(c=>languages.map(l=>'  <url><loc>'+esc(config.origin+'/'+l.toLowerCase()+'/'+c.slug+'/')+'</loc></url>'));
-for(const page of info.pages)if(!sitemap.includes('<loc>'+page+'</loc>'))entries.push('  <url><loc>'+esc(page)+'</loc></url>');
-if(entries.length)sitemap=sitemap.replace('</urlset>','  <!-- BEGIN HASHFARM LOCALIZED -->\n'+entries.join('\n')+'\n  <!-- END HASHFARM LOCALIZED -->\n</urlset>');
-fs.writeFileSync(sitemapPath,sitemap);
+// Keep independent tools and guides. Aliases, prototypes and old variants are not sitemap targets.
+const standalone=['','HashSense.html','GoBoxMatrix.html','reinvest-calculator.html','HelpingSkripts.html',
+ 'checkminer.html','minercheck.html','support.html','gomining-promocode.html','how-to-copy-paste-miners.html'];
+const calculators=config.calculators.filter(c=>c.indexable).flatMap(c=>languages.map(l=>config.origin+'/'+l.toLowerCase()+'/'+c.slug+'/'));
+sitemap(docs,config.origin,[
+ ...standalone.map(name=>config.origin+'/'+name),...calculators,...portfolios(docs,config.origin,meta,info),
+ ...exportsSite(docs,config.origin,info),...info.pages
+]);

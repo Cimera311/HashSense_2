@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as D from '../docs/hub/data.js';
 import fs from 'node:fs';
-globalThis.fetch=async url=>new Response(url==='priceMatrix.js'?fs.readFileSync(new URL('../docs/priceMatrix.js',import.meta.url)):'date_iso;symbol;price_usd;price_eur\n2026-01-01;BTC;90000;84000\n2026-01-01;GMT;0,35;0,31')
+globalThis.fetch=async url=>new Response(url==='/priceMatrix.js'?fs.readFileSync(new URL('../docs/priceMatrix.js',import.meta.url)):'date_iso;symbol;price_usd;price_eur\n2026-01-01;BTC;90000;84000\n2026-01-01;GMT;0,35;0,31')
 await Promise.all([D.loadMatrix(),D.loadRates('BTC'),D.loadRates('GMT')]);
 const csv=(text)=>new File(['\ufeff'+text],'test.csv');
 const farms='Miner ID;Miner Name;Collection;Hashrate;Energy Efficiency;Level;Unit;Status;Owner Since;Last Update;Collection ID\r\n123;"Name; Test";S1;10;20;0;TH;active;;;4\n124;Two;S2;30;12;1;TH;active;;;4';

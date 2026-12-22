@@ -4,10 +4,10 @@
     {
       "template": "hashsense3.html",
       "slug": "gomining-calculator",
-      "indexable": false,
+      "indexable": true,
       "descriptions": {
-        "en": "Calculate estimated GoMining mining rewards, electricity, service fees and net profit. BTC and GMT prices load automatically. Adjust the estimated SAT/TH, difficulty, efficiency and discounts.",
-        "de": "Berechne geschätzte GoMining-Mining-Erträge, Stromkosten, Servicegebühren und Nettogewinn. BTC- und GMT-Kurse werden automatisch geladen. Passe die SAT/TH-Schätzung, Difficulty, Effizienz und Rabatte an.",
+        "en": "Estimate GoMining Bitcoin rewards after electricity costs and service fees. Compare hashrate, efficiency, maintenance discounts and SAT/TH using BTC and GMT prices.",
+        "de": "Schätze deine Bitcoin-Erträge bei GoMining nach Stromkosten und Servicegebühren. Vergleiche Hashrate, Effizienz, Wartungsrabatt und SAT/TH mit aktuellen Kursen.",
         "es": "Calcula los ingresos estimados de GoMining, electricidad, servicio y beneficio neto. Simula precios BTC y GMT, dificultad, eficiencia y descuentos.",
         "it": "Calcola ricompense stimate GoMining, elettricità, costi di servizio e profitto netto. Simula prezzi BTC e GMT, difficoltà, efficienza e sconti.",
         "fr": "Calculez les gains estimés GoMining, les frais d'électricité et de service et le bénéfice net. Simulez les cours BTC et GMT, la difficulté, l'efficacité et les remises avec des valeurs d'exemple modifiables.",
@@ -33,7 +33,7 @@
       "view": "discount",
       "title": "Maintenance Discount Calculator",
       "slug": "gomining-maintenance-discount-calculator",
-      "indexable": false,
+      "indexable": true,
       "descriptions": {
         "en": "Estimate the GOMINING tokens needed for each maintenance discount and compare daily and monthly savings for your farm.",
         "de": "Berechne den geschätzten GMT-Bedarf für jede Rabattstufe und die tägliche und monatliche Ersparnis deiner GoMining-Farm.",

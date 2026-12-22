@@ -7,6 +7,12 @@
   bar.after(drawer);
   const brand = '<img src="/assets/mining/hashfarm.webp" alt="">HashFarm';
   const icon = path => '<svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+  const alternate = code => document.querySelector('link[hreflang="'+code+'"]').href;
+  const requested = new URLSearchParams(location.search).get('lang');
+  if(['de','en'].includes(requested) && requested!==document.documentElement.lang) {
+    location.replace(alternate(requested)+location.hash);
+    return;
+  }
   let rendered;
   function paint() {
     const de = document.documentElement.lang === 'de';
@@ -14,7 +20,7 @@
     if (rendered === lang) return;
     rendered = lang;
     const calc = '/'+lang+'/gomining-calculator/';
-    const tools = './?lang='+lang;
+    const tools = de?'./':'./en.html';
     const label = de ? 'Menü öffnen' : 'Open menu';
     const title = de ? 'Export-Werkzeuge' : 'GoMining Exports';
     const info = window.hfInfoLabels[lang];
@@ -32,22 +38,12 @@
       <a href="${calc}">${icon('M5 2h14v20H5ZM8 7h8M8 12h1m2 0h2m2 0h1M8 17h1m2 0h2m2 0h1')}${de?'Mining-Rechner':'Mining Calculator'}</a>
       <a href="/${lang}/gomining-maintenance-discount-calculator/">${icon('M3 3h9l10 10-9 9L3 12ZM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0')}${de?'Wartungsrabatt-Rechner':'Maintenance Discount Calculator'}</a>
       <a aria-current="${guide?'location':'page'}" href="${tools}">${icon('M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6')}${title}</a>
-      <a href="/portfolio-hub.html?lang=${lang}">${icon('M3 7H21V21H3ZM8 7V3h8v4M3 13h18M12 11v4')}Portfolio Hub</a>
+      <a href="/${lang}/gomining-portfolio/">${icon('M3 7H21V21H3ZM8 7V3h8v4M3 13h18M12 11v4')}Portfolio Hub</a>
       <footer>${links}</footer>`;
     drawer.querySelector('button').onclick = () => drawer.close();
     if (guide) {
-      select.onchange = () => {
-        const url = new URL(location.href);
-        url.searchParams.set('lang',select.value);
-        history.replaceState(null,'',url);
-        toggleLanguage();
-      };
+      select.onchange = () => location.assign(alternate(select.value)+location.hash);
       document.getElementById('guide-links').innerHTML = `<a href="${tools}#${guide}">${icon('M20 12H4m7-7-7 7 7 7')}${title}</a><a href="${tools}#setup">${de?'iPhone-Anleitung':'iPhone guide'}${icon('m9 6 6 6-6 6')}</a>`;
-      document.querySelectorAll('main a[href*="-export-guide.html"],main a[href="./#referrals"]').forEach(a=>{
-        const url = new URL(a.href);
-        url.searchParams.set('lang',lang);
-        a.href = url.href;
-      });
     }
     const foot = document.querySelector('.hf-info');
     foot.innerHTML = '<div class="hf-links">'+links+'</div><div class="hf-note"></div><div class="hf-credit">© 2026 HashFarm.me</div>';

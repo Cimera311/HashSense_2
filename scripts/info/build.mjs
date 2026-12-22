@@ -39,18 +39,28 @@ export function infoSite(docs,{meta,translate},origin){
    const alternate=available.map(x=>'<link rel="alternate" hreflang="'+x+'" href="'+origin+url(x,key)+'">').join('\n')
    const choice=available.map(x=>'<option value="'+url(x,key)+'" lang="'+x+'"'+(x===l?' selected':'')+'>'+meta[x].name+'</option>').join('')
    const page=url(l,key)
+   const description=key==='about'?c.lead:de?{
+    imprint:'Anbieter, Verantwortlicher und Kontaktmöglichkeiten für das unabhängige GoMining-Projekt HashFarm.',
+    'privacy-policy':'Wie HashFarm mit lokalen Einstellungen, CSV-Dateien und Webanalyse umgeht. Verwalte deine gespeicherten Daten und Einwilligungen.',
+    'terms-of-service':'Bedingungen für die Nutzung der HashFarm-Rechner, Exporte und Portfolio-Schätzungen.'
+   }[key]:{
+    imprint:'Publisher, responsibility and contact information for HashFarm, an independent GoMining community project.',
+    'privacy-policy':'How HashFarm handles local preferences, CSV files and analytics. Manage your stored data and consent settings.',
+    'terms-of-service':'Terms for using HashFarm calculators, data exports and portfolio estimates.'
+   }[key]
    pages.push(origin+page)
    write(page.slice(1)+(page.endsWith('/')?'index.html':''),`<!doctype html>
 <html lang="${l}" dir="${meta[l].dir}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} | HashFarm</title>
+<title>${key==='about'?title+' – '+meta[l].name:title+' | HashFarm'}</title>
+<meta name="description" content="${description.replaceAll('&','&amp;').replaceAll('"','&quot;')}">
 <link rel="canonical" href="${origin+page}">
 ${alternate}
 <link rel="alternate" hreflang="x-default" href="${origin+url('en',key)}">
 ${style}<script defer src="/scripts/info.js"></script>
 </head><body class="hf-page">
 <header><div><a class="brand" href="/"><b>Hash</b>Farm</a>
-<a href="/portfolio-hub.html?lang=${l}">Portfolio Hub</a>
+<a href="/${l.toLowerCase()}/gomining-portfolio/">Portfolio Hub</a>
 <select id="hf-language" aria-label="${translate(l,'Language')}">${choice}</select></div></header>
 <main><h1>${title}</h1>
 ${body}
@@ -84,5 +94,5 @@ ${body}
   const l=html.includes('<html lang="de"')?'de':'en'
   write(file,file==='hashsense3.html'?decorate(html,l):patch(html,'footer',foot(l)))
  }
- return {pages,decorate}
+ return {pages,decorate,foot}
 }

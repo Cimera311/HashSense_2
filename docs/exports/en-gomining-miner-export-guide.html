@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- exports:head -->
+<title>Export GoMining Miners and Purchase History | HashFarm</title>
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://hashfarm.me/exports/en-gomining-miner-export-guide.html">
+<link rel="alternate" hreflang="de" href="https://hashfarm.me/exports/gomining-miner-export-guide.html">
+<link rel="alternate" hreflang="en" href="https://hashfarm.me/exports/en-gomining-miner-export-guide.html">
+<link rel="alternate" hreflang="x-default" href="https://hashfarm.me/exports/en-gomining-miner-export-guide.html">
+<meta name="description" content="Export your current GoMining miners as CSV and download separate records for purchases, upgrades and sales with the browser console.">
+<meta property="og:title" content="Export GoMining Miners and Purchase History | HashFarm">
+<meta property="og:description" content="Export your current GoMining miners as CSV and download separate records for purchases, upgrades and sales with the browser console.">
+<meta property="og:url" content="https://hashfarm.me/exports/en-gomining-miner-export-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HashFarm">
+<meta property="og:image" content="https://hashfarm.me/assets/mining/hashfarm.webp">
+<script id="calc-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Export GoMining Miners and Purchase History","url":"https://hashfarm.me/exports/en-gomining-miner-export-guide.html","description":"Export your current GoMining miners as CSV and download separate records for purchases, upgrades and sales with the browser console.","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"HashFarm","url":"https://hashfarm.me/"}}</script>
+  <!-- /exports:head -->
+    <meta name="theme-color" content="#11131c">
+    
+    <!-- Google Material Icons -->
+    <link rel="stylesheet" href="../vendor/fonts/material-icons.css">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/mining/hashfarm.webp">
+    
+    <!-- Prism.js für Code-Highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+
+    <link rel="stylesheet" href="/scripts/info.css">
+  <link rel="stylesheet" href="export-theme.css?v=2">
+  <script defer src="/scripts/info-labels.js"></script>
+  <script defer src="guide-nav.js?v=4"></script>
+    <link rel="stylesheet" href="guide.css?v=1">
+</head>
+<body>
+    <header id="bar" data-guide="miners"></header>
+    <main class="frame guide">
+        <nav id="guide-links"><a href="en.html">All export tools</a></nav>
+        
+        <!-- Hero Section -->
+        <div class="intro">
+            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-600 bg-clip-text text-transparent" data-i18n="hero.title">GoMining Miner History Export</h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto" data-i18n="hero.subtitle">Export your complete miner history (purchases, upgrades, sales) in seconds as CSV. Directly via browser console, no copy & paste.</p>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="features grid">
+            <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-blue-500 transition-colors">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="material-icons text-3xl text-green-400">rocket_launch</span>
+                    <h3 class="text-xl font-bold" data-i18n="feature.fast.title">Fully Automatic</h3>
+                </div>
+                <p class="text-gray-400" data-i18n="feature.fast.desc">No more manual copy-paste actions. API fetches all data automatically.</p>
+            </div>
+            
+            <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-blue-500 transition-colors">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="material-icons text-3xl text-blue-400">category</span>
+                    <h3 class="text-xl font-bold" data-i18n="feature.complete.title">Complete</h3>
+                </div>
+                <p class="text-gray-400" data-i18n="feature.complete.desc">All three categories: purchases, upgrades, and sales in separate CSV files.</p>
+            </div>
+            
+            <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-blue-500 transition-colors">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="material-icons text-3xl text-purple-400">assessment</span>
+                    <h3 class="text-xl font-bold" data-i18n="feature.analysis.title">Tax-Friendly</h3>
+                </div>
+                <p class="text-gray-400" data-i18n="feature.analysis.desc">Perfectly formatted for tax tools and Excel analysis.</p>
+            </div>
+        </div>
+
+        <!-- Step-by-Step Guide -->
+        <div class="bg-gray-800 rounded-xl p-8 mb-12 border border-gray-700">
+            <h2 class="text-3xl font-bold mb-8 flex items-center gap-3">
+                <span class="material-icons text-4xl text-blue-400">list_alt</span>
+                <span data-i18n="steps.title">Step-by-step guide</span>
+            </h2>
+
+            <!-- Step 1 -->
+            <div class="flex gap-6 mb-8">
+                <div class="step-number bg-blue-600 rounded-full flex items-center justify-center text-2xl font-bold">
+                    1
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-2xl font-bold mb-3" data-i18n="step1.title">Open GoMining</h3>
+                    <p class="text-gray-400 mb-4" data-i18n="step1.desc">Sign in at <a href="https://app.gomining.com" target="_blank" rel="noopener">app.gomining.com</a>.</p>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex gap-6 mb-8">
+                <div class="step-number bg-blue-600 rounded-full flex items-center justify-center text-2xl font-bold">
+                    2
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-2xl font-bold mb-3" data-i18n="step2.title">Open the browser console</h3>
+                    <p class="text-gray-400 mb-3">Press <kbd class="px-2 py-1 bg-gray-700 rounded">F12</kbd> <span data-i18n="step2.desc1">or</span> <kbd class="px-2 py-1 bg-gray-700 rounded">Ctrl + Shift + J</kbd></p>
+                    <p class="text-gray-400 mb-4" data-i18n="step2.desc2">Select the <strong>Console</strong> tab.</p>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flex gap-6 mb-8">
+                <div class="step-number bg-blue-600 rounded-full flex items-center justify-center text-2xl font-bold">
+                    3
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-2xl font-bold mb-3" data-i18n="step3.title">Load the script</h3>
+                    <p class="text-gray-400 mb-4" data-i18n="step3.desc">Review the script, copy it and paste it into the console on GoMining.</p>
+                    <div class="code-block">
+                        <button onclick="copySkript()" class="copy-button bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
+                            <span class="material-icons text-sm">content_copy</span>
+                            <span data-i18n="step3.button.copy">Copy</span>
+                        </button>
+                        <a href="../src/scripts/console_scripts/gomining-miners-exportall_purchase_upgrades_sales_current_approved.js" target="_blank" 
+                           class="absolute top-0.5rem left-0.5rem bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm">
+                            <span class="material-icons text-sm">code</span>
+                            <span data-i18n="step3.button.open">Open script</span>
+                        </a>
+                        <div class="bg-gray-900 rounded-lg overflow-hidden border border-gray-700 mt-2">
+                            <pre class="language-javascript p-4 text-sm overflow-x-auto"><code>// Das komplette Skript findest du hier:
+// src/scripts/console_scripts/gomining-miners-exportall_purchase_upgrades_sales_current_approved.js
+
+// Oder direkt laden:
+fetch('../src/scripts/console_scripts/gomining-miners-exportall_purchase_upgrades_sales_current_approved.js')
+  .then(r => r.text())
+  .then(code => eval(code));</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="flex gap-6">
+                <div class="step-number bg-blue-600 rounded-full flex items-center justify-center text-2xl font-bold">
+                    4
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-2xl font-bold mb-3" data-i18n="step4.title">Start the export</h3>
+                    <p class="text-gray-400 mb-4" data-i18n="step4.desc">Choose an export command.</p>
+                    
+                    <div class="space-y-4">
+                        <!-- Test Export -->
+                        <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-lg" data-i18n="step4.test.title">Test a small sample first</h4>
+                                <button onclick="copyCode('testAllExports()')" class="text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                    <span data-i18n="btn.copy">Copy</span>
+                                </button>
+                            </div>
+                            <pre class="language-javascript"><code>testAllExports()</code></pre>
+                            <p class="text-sm text-gray-500 mt-2" data-i18n="step4.test.desc">Loads up to 10 records per category for testing.</p>
+                        </div>
+
+                        <!-- Complete History -->
+                        <div class="bg-gray-900 rounded-lg p-4 border border-green-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-lg" data-i18n="step4.complete.title">Full history</h4>
+                                <button onclick="copyCode('exportMinerHistory()')" class="text-sm bg-green-600 hover:bg-green-700 px-3 py-1 rounded transition-colors">
+                                    <span data-i18n="btn.copy">Copy</span>
+                                </button>
+                            </div>
+                            <pre class="language-javascript"><code>exportMinerHistory()</code></pre>
+                            <p class="text-sm text-gray-500 mt-2" data-i18n="step4.complete.desc">Purchases, upgrades and sales in three separate CSV files.</p>
+                        </div>
+
+                        <!-- Individual Exports -->
+                        <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-lg" data-i18n="step4.individual.title">Individual categories</h4>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <pre class="language-javascript flex-1"><code>exportPurchases()  // Nur Käufe</code></pre>
+                                    <button onclick="copyCode('exportPurchases()')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                        <span data-i18n="btn.copy">Copy</span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <pre class="language-javascript flex-1"><code>exportUpgrades()   // Nur Upgrades</code></pre>
+                                    <button onclick="copyCode('exportUpgrades()')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                        <span data-i18n="btn.copy">Copy</span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <pre class="language-javascript flex-1"><code>exportSales()      // Nur Verkäufe</code></pre>
+                                    <button onclick="copyCode('exportSales()')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                        <span data-i18n="btn.copy">Copy</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-lg" data-i18n="step4.daterange.title">Filter by date</h4>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <pre class="language-javascript flex-1"><code>exportYear(2026); exportMinerHistory()       // Ganzes Jahr</code></pre>
+                                    <button onclick="copyCode('exportYear(2026); exportMinerHistory()')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                        <span data-i18n="btn.copy">Copy</span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <pre class="language-javascript flex-1"><code>exportMonth(2026, 4); exportMinerHistory()   // Einzelner Monat</code></pre>
+                                    <button onclick="copyCode('exportMonth(2026, 4); exportMinerHistory()')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                        <span data-i18n="btn.copy">Copy</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- What You Get Section -->
+        <div class="bg-gray-800 rounded-xl p-8 mb-12 border border-gray-700">
+            <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                <span class="material-icons text-4xl text-green-400">description</span>
+                <span data-i18n="files.title">CSV files and columns</span>
+            </h2>
+
+            <div class="space-y-6">
+                <!-- Purchase CSV -->
+                <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <span class="material-icons text-green-400">shopping_cart</span>
+                        <span data-i18n="files.purchases.title">gomining-purchases-YYYY-MM-DD.csv</span>
+                    </h3>
+                    <p class="text-gray-400 mb-3" data-i18n="files.purchases.desc">Each miner purchase includes the following fields.</p>
+                    <div class="bg-gray-800 rounded p-3 font-mono text-sm">
+                        Date, Time, Miner ID, Miner Name, Collection, Hashrate, Unit, Price, Currency, Status, Transaction ID
+                    </div>
+                </div>
+
+                <!-- Upgrade CSV -->
+                <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <span class="material-icons text-blue-400">upgrade</span>
+                        <span data-i18n="files.upgrades.title">gomining-upgrades-YYYY-MM-DD.csv</span>
+                    </h3>
+                    <p class="text-gray-400 mb-3" data-i18n="files.upgrades.desc">Each miner upgrade includes the following fields.</p>
+                    <div class="bg-gray-800 rounded p-3 font-mono text-sm">
+                        Date, Time, Miner ID, Miner Name, From Hashrate, To Hashrate, Unit, Upgrade Cost, Currency, Status
+                    </div>
+                </div>
+
+                <!-- Sales CSV -->
+                <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-3 flex items-center gap-2">
+                        <span class="material-icons text-yellow-400">sell</span>
+                        <span data-i18n="files.sales.title">gomining-sales-YYYY-MM-DD.csv</span>
+                    </h3>
+                    <p class="text-gray-400 mb-3" data-i18n="files.sales.desc">Each miner sale includes the following fields.</p>
+                    <div class="bg-gray-800 rounded p-3 font-mono text-sm">
+                        Date, Time, Miner ID, Miner Name, Hashrate, Unit, Price For Buyer, You Get, Fee, Currency, Status
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Options -->
+        <div class="bg-gray-800 rounded-xl p-8 mb-12 border border-gray-700">
+            <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                <span class="material-icons text-4xl text-purple-400">settings</span>
+                <span data-i18n="advanced.title">Advanced options</span>
+            </h2>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Custom Date Range -->
+                <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-3" data-i18n="advanced.daterange.title">Custom date range</h3>
+                    <pre class="language-javascript"><code>setDateRange("2025-01-01T00:00:00Z", "2025-12-31T23:59:59Z")
+exportMinerHistory()</code></pre>
+                </div>
+
+                <!-- Manual Token -->
+                <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-3" data-i18n="advanced.token.title">Manual token setting</h3>
+                    <pre class="language-javascript"><code>globalThis.goMiningToken = "YOUR_TOKEN"
+exportMinerHistory()</code></pre>
+                </div>
+
+                <!-- Batch Size -->
+                <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-3" data-i18n="advanced.batch.title">Adjust batch size</h3>
+                    <pre class="language-javascript"><code>minersExportConfig.batchSize = 100
+exportMinerHistory()</code></pre>
+                </div>
+
+                <!-- Delay -->
+                <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold mb-3" data-i18n="advanced.delay.title">Change the delay</h3>
+                    <pre class="language-javascript"><code>minersExportConfig.delayMs = 200
+exportMinerHistory()</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="bg-gray-800 rounded-xl p-8 mb-12 border border-gray-700">
+            <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                <span class="material-icons text-4xl text-yellow-400">help_outline</span>
+                <span data-i18n="faq.title">Frequently asked questions</span>
+            </h2>
+
+            <div class="space-y-6">
+                <details class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <summary class="cursor-pointer font-bold text-lg mb-3" data-i18n="faq.difference.q">How does this differ from the old import page?</summary>
+                    <p class="text-gray-400" data-i18n="faq.difference.a">The old page required you to copy each page by hand. This export requests the records directly from GoMining.</p>
+                </details>
+
+                <details class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <summary class="cursor-pointer font-bold text-lg mb-3" data-i18n="faq.complete.q">How can I check for missing records?</summary>
+                    <p class="text-gray-400" data-i18n="faq.complete.a">The script requests successive pages. Check the first and last dates and compare the number of records with your account before using the files.</p>
+                </details>
+
+                <details class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <summary class="cursor-pointer font-bold text-lg mb-3" data-i18n="faq.token.q">What if my session has expired?</summary>
+                    <p class="text-gray-400" data-i18n="faq.token.a">Sign in to GoMining again and retry the export. Keep session details private.</p>
+                </details>
+
+                <details class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <summary class="cursor-pointer font-bold text-lg mb-3" data-i18n="faq.excel.q">Can I open these files in Excel?</summary>
+                    <p class="text-gray-400" data-i18n="faq.excel.a">Import the CSV file as UTF-8 text with a semicolon as the delimiter.</p>
+                </details>
+
+                <details class="bg-gray-900 rounded-lg p-6 border border-gray-700">
+                    <summary class="cursor-pointer font-bold text-lg mb-3" data-i18n="faq.duration.q">How long does it take?</summary>
+                    <p class="text-gray-400" data-i18n="faq.duration.a">Larger histories require more requests. Leave the tab open until all downloads finish.</p>
+                </details>
+            </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="bg-gray-800 rounded-xl p-8 border border-gray-700">
+            <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                <span class="material-icons text-4xl text-blue-400">compare_arrows</span>
+                <span data-i18n="compare.title">Manual import and CSV export</span>
+            </h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-gray-700">
+                            <th class="py-4 px-4 font-bold" data-i18n="compare.feature">Feature</th>
+                            <th class="py-4 px-4 font-bold text-red-400" data-i18n="compare.old">Manual import</th>
+                            <th class="py-4 px-4 font-bold text-green-400" data-i18n="compare.new">API export</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.method.label">Method</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.method.manual">Copy and paste</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.method.api">Automatic API requests</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.time.label">Time required</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.time.manual">Depends on page count</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.time.api">Depends on request volume</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.errors.label">Formatting errors</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.errors.manual">Possible during copying</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.errors.api">Fewer manual steps</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.pagination.label">Pagination</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.pagination.manual">Open each page manually</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.pagination.api">Automatic pagination</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.dates.label">Date filters</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.dates.manual">Unavailable</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.dates.api">Year, month or custom range</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.repeat.label">Repeat exports</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.repeat.manual">Copy each page again</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.repeat.api">Run the command again</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+<!-- hf:footer -->
+<div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/en/about/">About HashFarm</a><a data-hf="1" href="/imprint.html">Legal notice</a><a data-hf="2" href="/privacy-policy.html">Privacy Policy</a><a data-hf="3" href="/terms-of-service.html">Terms of Service</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Contact</a></div><div class="hf-note">HashFarm is an independent community project. Estimates are not investment advice. Referral links may earn us a commission.</div><div class="hf-credit">© 2026 HashFarm.me</div></div>
+  <!-- /hf:footer -->
+
+    <!-- Scripts -->
+
+
+    
+    <script>
+        // Translation System (simplified - extend as needed)
+        const translations = {
+            de: {
+                'meta.title': 'GoMining-Minerhistorienexport - HashFarm',
+                'hero.title': 'GoMining-Minerhistorienexport',
+                'hero.subtitle': 'Exportiere deine komplette Miner-Historie (Käufe, Upgrades, Verkäufe) in Sekunden als CSV. Direkt über die Browser-Konsole, ohne Kopieren und Einfügen.',
+                'feature.fast.title': 'Vollautomatisch',
+                'feature.fast.desc': 'Keine manuellen Kopier- und Einfügeaktionen mehr. Die API holt alle Daten automatisch.',
+                'feature.complete.title': 'Vollständig',
+                'feature.complete.desc': 'Alle drei Kategorien: Käufe, Upgrades und Verkäufe in separaten CSV-Dateien.',
+                'feature.analysis.title': 'Steuerfreundlich',
+                'feature.analysis.desc': 'Perfekt formatiert für Steuer-Tools und Excel-Analysen.',
+                'taxlink.title': '🎯 Weiter zur Steuer-Analyse',
+                'taxlink.desc': 'Nachdem du deine CSVs exportiert hast, analysiere sie im Steuerexport-Tool. Berechne automatisch Gewinne und Verluste in EUR oder USD mit historischen Kursen.',
+                'taxlink.button': 'Steuerexport-Tool öffnen',
+                'step2.title': 'Browser-Konsole öffnen',
+                'step2.desc1': 'oder',
+                'step2.desc2': 'Wechsle zum Reiter <strong>"Console"</strong>.',
+                'step3.title': 'Skript laden',
+                'step3.desc': 'Kopiere das komplette Skript und füge es in die Konsole ein:',
+                'step3.button.copy': 'Kopieren',
+                'step3.button.open': 'Skript öffnen',
+                'faq.difference.a': 'Die alte Version erfordert manuelles Kopieren und Einfügen aus der GoMining-Oberfläche. Diese neue Version holt alle Daten vollautomatisch direkt über die API - schneller, einfacher, zuverlässiger.',
+                'faq.complete.a': 'Ja! Das Skript durchläuft automatisch alle Seiten der API-Seitennummerierung und holt jeden einzelnen Eintrag. Du bekommst deine komplette Historie ohne Lücken.',
+                'faq.token.a': 'Das Skript findet den Token automatisch aus Cookies oder dem localStorage. Falls nicht, öffne DevTools → Netzwerk-Reiter → Suche nach API-Anfragen → Kopiere den "Authorization"-Header.',
+                'compare.feature': 'Merkmal',
+                'compare.new': 'Neu (API-Export)',
+                'btn.copy': 'Kopieren',
+                // Add more translations as needed
+            },
+            en: {
+                'meta.title': 'GoMining Miner History Export - HashFarm',
+                'hero.title': 'GoMining Miner History Export',
+                'hero.subtitle': 'Export your complete miner history (purchases, upgrades, sales) in seconds as CSV. Directly via browser console, no copy & paste.',
+                'feature.fast.title': 'Fully Automatic',
+                'feature.fast.desc': 'No more manual copy-paste actions. API fetches all data automatically.',
+                'feature.complete.title': 'Complete',
+                'feature.complete.desc': 'All three categories: purchases, upgrades, and sales in separate CSV files.',
+                'feature.analysis.title': 'Tax-Friendly',
+                'feature.analysis.desc': 'Perfectly formatted for tax tools and Excel analysis.',
+                'taxlink.title': '🎯 Continue to Tax Analysis',
+                'taxlink.desc': 'After exporting your CSVs, analyze them in the Tax Export Tool. Automatically calculate profit/loss in EUR or USD with historical exchange rates.',
+                'taxlink.button': 'Open Tax Export Tool',
+                'btn.copy': 'Copy',
+                "steps.title": "Step-by-step guide",
+                "step1.title": "Open GoMining",
+                "step1.desc": "Sign in at <a href=\"https://app.gomining.com\" target=\"_blank\" rel=\"noopener\">app.gomining.com</a>.",
+                "step2.title": "Open the browser console",
+                "step2.desc1": "or",
+                "step2.desc2": "Select the <strong>Console</strong> tab.",
+                "step3.title": "Load the script",
+                "step3.desc": "Review the script, copy it and paste it into the console on GoMining.",
+                "step3.button.copy": "Copy",
+                "step3.button.open": "Open script",
+                "step4.title": "Start the export",
+                "step4.desc": "Choose an export command.",
+                "step4.test.title": "Test a small sample first",
+                "step4.test.desc": "Loads up to 10 records per category for testing.",
+                "step4.complete.title": "Full history",
+                "step4.complete.desc": "Purchases, upgrades and sales in three separate CSV files.",
+                "step4.individual.title": "Individual categories",
+                "step4.daterange.title": "Filter by date",
+                "files.title": "CSV files and columns",
+                "files.purchases.desc": "Each miner purchase includes the following fields.",
+                "files.upgrades.desc": "Each miner upgrade includes the following fields.",
+                "files.sales.desc": "Each miner sale includes the following fields.",
+                "advanced.title": "Advanced options",
+                "advanced.daterange.title": "Custom date range",
+                "advanced.token.title": "Manual token setting",
+                "advanced.batch.title": "Adjust batch size",
+                "advanced.delay.title": "Change the delay",
+                "faq.title": "Frequently asked questions",
+                "faq.difference.q": "How does this differ from the old import page?",
+                "faq.difference.a": "The old page required you to copy each page by hand. This export requests the records directly from GoMining.",
+                "faq.complete.q": "How can I check for missing records?",
+                "faq.complete.a": "The script requests successive pages. Check the first and last dates and compare the number of records with your account before using the files.",
+                "faq.token.q": "What if my session has expired?",
+                "faq.token.a": "Sign in to GoMining again and retry the export. Keep session details private.",
+                "faq.excel.q": "Can I open these files in Excel?",
+                "faq.excel.a": "Import the CSV file as UTF-8 text with a semicolon as the delimiter.",
+                "faq.duration.q": "How long does it take?",
+                "faq.duration.a": "Larger histories require more requests. Leave the tab open until all downloads finish.",
+                "compare.title": "Manual import and CSV export",
+                "compare.feature": "Feature",
+                "compare.old": "Manual import",
+                "compare.new": "API export",
+                "compare.method.label": "Method",
+                "compare.method.manual": "Copy and paste",
+                "compare.method.api": "Automatic API requests",
+                "compare.time.label": "Time required",
+                "compare.time.manual": "Depends on page count",
+                "compare.time.api": "Depends on request volume",
+                "compare.errors.label": "Formatting errors",
+                "compare.errors.manual": "Possible during copying",
+                "compare.errors.api": "Fewer manual steps",
+                "compare.pagination.label": "Pagination",
+                "compare.pagination.manual": "Open each page manually",
+                "compare.pagination.api": "Automatic pagination",
+                "compare.dates.label": "Date filters",
+                "compare.dates.manual": "Unavailable",
+                "compare.dates.api": "Year, month or custom range",
+                "compare.repeat.label": "Repeat exports",
+                "compare.repeat.manual": "Copy each page again",
+                "compare.repeat.api": "Run the command again",
+                // Add more translations as needed
+            }
+        };
+
+        let currentLang = document.documentElement.lang;
+
+        function applyTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const translation = translations[currentLang][key];
+                if (translation) {
+                    element.innerHTML = translation;
+                }
+            });
+
+
+            
+            
+            document.documentElement.lang = currentLang;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'de' ? 'en' : 'de';
+            localStorage.setItem('lang', currentLang);
+            applyTranslations();
+        }
+
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showNotification(currentLang === 'de' ? 'Code kopiert! 📋' : 'Code copied! 📋');
+            });
+        }
+
+        function copySkript() {
+            fetch('../src/scripts/console_scripts/gomining-miners-exportall_purchase_upgrades_sales_current_approved.js')
+                .then(r => {
+                    if (!r.ok) throw new Error('HTTP error! status: ' + r.status);
+                    return r.text();
+                })
+                .then(code => {
+                    navigator.clipboard.writeText(code).then(() => {
+                        showNotification(currentLang === 'de' ? 'Komplettes Skript kopiert! 🚀' : 'Complete script copied! 🚀');
+                    });
+                })
+                .catch(err => {
+                    console.error('Fetch error:', err);
+                    const errorMsg = currentLang === 'de' 
+                        ? '❌ Fehler beim Laden! Öffne die Seite über einen Webserver (z.B. http://localhost:8000) statt file://' 
+                        : '❌ Loading error! Open the page via webserver (e.g. http://localhost:8000) instead of file://';
+                    showNotification(errorMsg);
+                });
+        }
+
+        function showNotification(text) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-blue-600 text-white px-6 py-3 rounded-lg shadow-xl z-50 animate-bounce';
+            notification.innerHTML = text;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTranslations();
+        });
+    </script>
+</body>
+</html>

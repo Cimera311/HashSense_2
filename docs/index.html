@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HashFarm – Bitcoin Mining ROI Calculator & Tools</title>
+  <title>GoMining Calculators, Portfolio Tracker and CSV Exports | HashFarm</title>
   
   <!-- Tailwind CSS -->
   <script src="vendor/tailwind.js"></script>
@@ -13,24 +13,27 @@
   
   
   <!-- SEO Meta -->
-  <meta name="description" content="Calculate realistic net Bitcoin-mining returns for GoMining: sats/TH, electricity & service fees, and ROI scenarios. Tools, guides, and link manager — without hype.">
+  <meta name="description" content="Estimate Bitcoin mining rewards and GMT maintenance discounts, export GoMining data on iPhone or desktop and review your farm value in Portfolio Hub.">
   <link rel="canonical" href="https://hashfarm.me/">
   <meta name="theme-color" content="#7c3aed">
 
   <!-- Open Graph -->
   <meta property="og:site_name" content="HashFarm">
-  <meta property="og:title" content="HashFarm – Bitcoin Mining Tools">
-  <meta property="og:description" content="Track, calculate and optimize your Bitcoin mining ROI with HashFarm.">
+  <meta property="og:title" content="GoMining Calculators, Portfolio Tracker and CSV Exports | HashFarm">
+  <meta property="og:description" content="Estimate Bitcoin mining rewards and GMT maintenance discounts, export GoMining data on iPhone or desktop and review your farm value in Portfolio Hub.">
   <meta property="og:image" content="https://hashfarm.me/assets/preview.png">
   <meta property="og:url" content="https://hashfarm.me/">
   <meta property="og:type" content="website">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HashFarm – GoMining Tools">
-  <meta name="twitter:description" content="Track, calculate, and optimize your GoMining ROI.">
+  <meta name="twitter:title" content="GoMining Calculators, Portfolio Tracker and CSV Exports | HashFarm">
+  <meta name="twitter:description" content="Estimate Bitcoin mining rewards and GMT maintenance discounts, export GoMining data on iPhone or desktop and review your farm value in Portfolio Hub.">
   <meta name="twitter:image" content="https://hashfarm.me/assets/preview.png">
 
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebSite","name":"HashFarm","url":"https://hashfarm.me/","description":"Independent calculators, data exports and portfolio tools for the GoMining community."}
+  </script>
   <!-- Favicons -->
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
@@ -93,7 +96,12 @@
 <body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 text-white min-h-screen">
 
   <!-- Header Container -->
-  <div id="header-container"></div>
+  <nav class="absolute top-0 inset-x-0 z-10 flex flex-wrap gap-5 justify-center py-4 px-3 text-purple-200">
+    <a href="/en/gomining-calculator/">Calculator</a>
+    <a href="/en/gomining-portfolio/">Portfolio</a>
+    <a href="/exports/en.html">Exports</a>
+    <a href="/de/gomining-calculator/" lang="de" hreflang="de">Deutsch</a>
+  </nav>
 
   <!-- Cookie Consent Banner -->
   <div id="cookieBanner" class="cookie-banner fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur-lg border-t-2 border-purple-500/50 p-6 z-50" style="display: none;">
@@ -145,24 +153,24 @@
       <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
         <span class="gradient-text">HashFarm</span>
         <br/>
-        <span class="text-3xl md:text-4xl text-gray-300">Bitcoin Mining Made Simple</span>
+        <span class="text-3xl md:text-4xl text-gray-300">GoMining Calculators and Portfolio Tools</span>
       </h1>
 
       <!-- Subheadline -->
       <p class="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto">
-        Calculator built for the GoMining community to make life easier.
+        Estimate your Bitcoin rewards after fees or use your own GoMining data to compare miners, costs and earnings.
       </p>
 
       <!-- CTA Buttons -->
       <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
-        <a href="HashSense.html" 
+        <a href="/en/gomining-calculator/" 
            class="group relative inline-flex items-center gap-3 bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-8 rounded-xl shadow-2xl transition-all duration-300 transform hover:scale-105">
           <span class="material-icons">calculate</span>
-          <span>ROI Calculator</span>
+          <span>Mining Calculator</span>
           <span class="absolute inset-0 rounded-xl bg-white opacity-0 group-hover:opacity-20 transition-opacity"></span>
         </a>
         
-        <a href="/portfolio-hub.html" class="inline-flex items-center gap-3 bg-gray-800 text-white font-bold py-4 px-8 rounded-xl border-2 border-purple-400 hover:bg-gray-700">
+        <a href="/en/gomining-portfolio/" class="inline-flex items-center gap-3 bg-gray-800 text-white font-bold py-4 px-8 rounded-xl border-2 border-purple-400 hover:bg-gray-700">
           <span class="material-icons">work_outline</span>
           <span>Portfolio Hub</span>
         </a>
@@ -180,75 +188,61 @@
   <section class="py-20 px-6">
     <div class="container mx-auto">
       <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 gradient-text">
-        Why HashFarm?
+        Explore the tools
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <!-- Feature 1 -->
-        <div class="bg-gray-800/50 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/30 hover:border-purple-500/60 transition-all hover:transform hover:scale-105">
-          <div class="bg-purple-600 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-            <span class="material-icons text-3xl">analytics</span>
-          </div>
-          <h3 class="text-2xl font-bold mb-4">Real ROI Calculations</h3>
-          <p class="text-gray-300">Accurate profit projections including electricity costs, service fees, and check your strategy.</p>
-        </div>
-
-        <!-- Feature 2 
-        <div class="bg-gray-800/50 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/30 hover:border-purple-500/60 transition-all hover:transform hover:scale-105">
-          <div class="bg-blue-600 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-            <span class="material-icons text-3xl">dashboard</span>
-          </div>
-          <h3 class="text-2xl font-bold mb-4">Live Dashboard</h3>
-          <p class="text-gray-300">Track your miners, hashrate, and earnings in real-time with our intuitive interface.</p>
-        </div> -->
-
-        <!-- Feature 3 
-        <div class="bg-gray-800/50 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/30 hover:border-purple-500/60 transition-all hover:transform hover:scale-105">
-          <div class="bg-green-600 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-            <span class="material-icons text-3xl">speed</span>
-          </div>
-          <h3 class="text-2xl font-bold mb-4">Performance Optimizer</h3>
-          <p class="text-gray-300">Get recommendations to maximize your mining efficiency and profitability.</p>
-        </div> -->
-
-        <!-- Feature 4 -->
-        <div class="bg-gray-800/50 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/30 hover:border-purple-500/60 transition-all hover:transform hover:scale-105">
-          <div class="bg-yellow-600 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-            <span class="material-icons text-3xl">link</span>
-          </div>
-          <h3 class="text-2xl font-bold mb-4">Link Manager</h3>
-          <p class="text-gray-300">Organize and track your GoMining referral links.</p>
-        </div>
-
-        <!-- Feature 5 -->
-        <div class="bg-gray-800/50 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/30 hover:border-purple-500/60 transition-all hover:transform hover:scale-105">
-          <div class="bg-red-600 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-            <span class="material-icons text-3xl">security</span>
-          </div>
-          <h3 class="text-2xl font-bold mb-4">Secure & Private</h3>
-          <p class="text-gray-300">Your data is encrypted and stored securely at Supabase. We never share your mining information.</p>
-        </div>
-
-        <!-- Feature 6 
-        <div class="bg-gray-800/50 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/30 hover:border-purple-500/60 transition-all hover:transform hover:scale-105">
-          <div class="bg-indigo-600 rounded-full w-16 h-16 flex items-center justify-center mb-6">
-            <span class="material-icons text-3xl">school</span>
-          </div>
-          <h3 class="text-2xl font-bold mb-4">No Hype, Just Facts</h3>
-          <p class="text-gray-300">Honest calculations and realistic projections. We help you make informed decisions.</p>
-        </div> -->
+        <a href="/en/gomining-calculator/" class="block bg-gray-800/50 rounded-2xl p-8 border border-purple-500/30 hover:border-purple-400">
+          <span aria-hidden="true" class="material-icons text-purple-400 text-3xl">calculate</span>
+          <h3 class="text-2xl font-bold my-4">Bitcoin mining calculator</h3>
+          <p class="text-gray-300">Adjust TH, watts per TH and SAT/TH to see how electricity and service fees affect your estimated Bitcoin rewards.</p>
+        </a>
+        <a href="/en/gomining-maintenance-discount-calculator/" class="block bg-gray-800/50 rounded-2xl p-8 border border-purple-500/30 hover:border-purple-400">
+          <span aria-hidden="true" class="material-icons text-purple-400 text-3xl">local_offer</span>
+          <h3 class="text-2xl font-bold my-4">Maintenance discount calculator</h3>
+          <p class="text-gray-300">Compare discount levels and estimate how many GMT you need with your wallet balance, locked tokens and VIP level.</p>
+        </a>
+        <a href="/en/gomining-portfolio/" class="block bg-gray-800/50 rounded-2xl p-8 border border-purple-500/30 hover:border-purple-400">
+          <span aria-hidden="true" class="material-icons text-purple-400 text-3xl">analytics</span>
+          <h3 class="text-2xl font-bold my-4">Portfolio Hub</h3>
+          <p class="text-gray-300">Import your CSV files to compare farm value, purchase costs, upgrades and Miner Wars rewards. Your files stay in the current tab.</p>
+        </a>
+        <a href="/exports/en.html" class="block bg-gray-800/50 rounded-2xl p-8 border border-purple-500/30 hover:border-purple-400">
+          <span aria-hidden="true" class="material-icons text-purple-400 text-3xl">file_download</span>
+          <h3 class="text-2xl font-bold my-4">GoMining CSV exports</h3>
+          <p class="text-gray-300">Set up a Safari shortcut on your iPhone or choose a console script on desktop. Download miners, wallet transactions and reward history.</p>
+        </a>
+        <a href="/exports/en-gomining-getthemall-export-guide.html" class="block bg-gray-800/50 rounded-2xl p-8 border border-purple-500/30 hover:border-purple-400">
+          <span aria-hidden="true" class="material-icons text-purple-400 text-3xl">inventory_2</span>
+          <h3 class="text-2xl font-bold my-4">Get Them All guide</h3>
+          <p class="text-gray-300">Run multiple exports in one session, check progress and save each file separately.</p>
+        </a>
+        <a href="/exports/en-gomining-miner-export-guide.html" class="block bg-gray-800/50 rounded-2xl p-8 border border-purple-500/30 hover:border-purple-400">
+          <span aria-hidden="true" class="material-icons text-purple-400 text-3xl">history</span>
+          <h3 class="text-2xl font-bold my-4">Miner history guide</h3>
+          <p class="text-gray-300">See which exports contain current miners, purchases, upgrades and sales before you import them.</p>
+        </a>
       </div>
+      <nav class="mt-10 flex flex-wrap gap-6 justify-center text-purple-300">
+        <a href="/exports/en-gomining-export-guide.html">Wallet CSV guide</a>
+        <a href="/HashSense.html">Classic mining dashboard</a>
+        <a href="/reinvest-calculator.html">Reinvestment calculator</a>
+        <a href="/checkminer.html">Miner upgrades</a>
+        <a href="/minercheck.html">Miner ROI</a>
+        <a href="/GoBoxMatrix.html">GoBox chances</a>
+        <a href="/support.html">Support HashFarm</a>
+      </nav>
     </div>
   </section>
 
   <!-- CTA Section -->
   <section class="py-20 px-6 bg-gradient-to-r from-purple-900 to-blue-900">
     <div class="container mx-auto text-center">
-      <h2 class="text-4xl md:text-5xl font-bold mb-6">Ready to Optimize Your Mining?</h2>
+      <h2 class="text-4xl md:text-5xl font-bold mb-6">Explore your farm in 20 languages</h2>
       <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
-        Core calculators stay online while other tools are under rework.
+        Choose your language in either calculator or in Portfolio Hub. Export guides are available in English and German.
       </p>
-      <a href="HashSense.html"
+      <a href="/en/gomining-calculator/"
          class="inline-flex items-center gap-3 bg-white text-purple-900 hover:bg-gray-100 font-bold py-4 px-10 rounded-xl shadow-2xl transition-all duration-300 transform hover:scale-105">
         <span class="material-icons">calculate</span>
         <span>Open Calculator</span>
@@ -262,7 +256,7 @@
 
   <!-- Scripts -->
   <script src="src/scripts/skript.js"></script>
-  <script src="src/scripts/header_new.js"></script>
+
   <script src="src/scripts/footer-component.js"></script>
 
   <script>

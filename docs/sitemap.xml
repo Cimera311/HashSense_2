@@ -1,37 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://hashfarm.me/</loc>
-  </url>
-  <url>
-    <loc>https://hashfarm.me/HashSense.html</loc>
-  </url>
-  <url>
-    <loc>https://hashfarm.me/Discount.html</loc>
-  </url>
-  <url>
-    <loc>https://hashfarm.me/GoBoxMatrix.html</loc>
-  </url>
-  <url>
-    <loc>https://hashfarm.me/reinvest-calculator.html</loc>
-  </url>
-  <url>
-    <loc>https://hashfarm.me/HelpingSkripts.html</loc>
-  </url>
+  <url><loc>https://hashfarm.me/</loc></url>
+  <url><loc>https://hashfarm.me/HashSense.html</loc></url>
+  <url><loc>https://hashfarm.me/GoBoxMatrix.html</loc></url>
+  <url><loc>https://hashfarm.me/reinvest-calculator.html</loc></url>
+  <url><loc>https://hashfarm.me/HelpingSkripts.html</loc></url>
+  <url><loc>https://hashfarm.me/checkminer.html</loc></url>
+  <url><loc>https://hashfarm.me/minercheck.html</loc></url>
+  <url><loc>https://hashfarm.me/support.html</loc></url>
+  <url><loc>https://hashfarm.me/gomining-promocode.html</loc></url>
+  <url><loc>https://hashfarm.me/how-to-copy-paste-miners.html</loc></url>
+  <url><loc>https://hashfarm.me/en/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/de/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/es/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/it/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/fr/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/pt-br/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ru/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/tr/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/pl/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/nl/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/uk/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ro/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/cs/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/id/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/vi/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ja/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ko/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/zh/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/hi/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ar/gomining-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/en/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/de/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/es/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/it/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/fr/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/pt-br/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ru/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/tr/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/pl/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/nl/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/uk/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ro/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/cs/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/id/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/vi/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ja/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ko/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/zh/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/hi/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/ar/gomining-maintenance-discount-calculator/</loc></url>
+  <url><loc>https://hashfarm.me/en/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/de/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/es/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/it/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/fr/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/pt-br/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/ru/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/tr/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/pl/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/nl/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/uk/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/ro/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/cs/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/id/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/vi/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/ja/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/ko/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/zh/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/hi/gomining-portfolio/</loc></url>
+  <url><loc>https://hashfarm.me/ar/gomining-portfolio/</loc></url>
   <url><loc>https://hashfarm.me/exports/</loc></url>
-  <url>
-    <loc>https://hashfarm.me/exports/gomining-getthemall-export-guide.html</loc>
-  </url>
-  <url>
-    <loc>https://hashfarm.me/exports/gomining-export-guide.html</loc>
-  </url>
-  <url>
-    <loc>https://hashfarm.me/exports/gomining-miner-export-guide.html</loc>
-  </url>
-  <url>
-    <loc>https://hashfarm.me/support.html</loc>
-  </url>
-  <!-- BEGIN HASHFARM LOCALIZED -->
+  <url><loc>https://hashfarm.me/exports/en.html</loc></url>
+  <url><loc>https://hashfarm.me/exports/gomining-getthemall-export-guide.html</loc></url>
+  <url><loc>https://hashfarm.me/exports/en-gomining-getthemall-export-guide.html</loc></url>
+  <url><loc>https://hashfarm.me/exports/gomining-miner-export-guide.html</loc></url>
+  <url><loc>https://hashfarm.me/exports/en-gomining-miner-export-guide.html</loc></url>
+  <url><loc>https://hashfarm.me/exports/gomining-export-guide.html</loc></url>
+  <url><loc>https://hashfarm.me/exports/en-gomining-export-guide.html</loc></url>
   <url><loc>https://hashfarm.me/en/about/</loc></url>
   <url><loc>https://hashfarm.me/imprint.html</loc></url>
   <url><loc>https://hashfarm.me/privacy-policy.html</loc></url>
@@ -58,5 +104,4 @@
   <url><loc>https://hashfarm.me/zh/about/</loc></url>
   <url><loc>https://hashfarm.me/hi/about/</loc></url>
   <url><loc>https://hashfarm.me/ar/about/</loc></url>
-  <!-- END HASHFARM LOCALIZED -->
 </urlset>

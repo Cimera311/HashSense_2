@@ -34,7 +34,7 @@ for(const lang of languages){
  for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculator']){
   const page=read(lang.toLowerCase()+'/'+slug+'/index.html');
   assert.equal(page.split('id="portfolioLink"').length,2);
-  assert.ok(page.includes('href="/portfolio-hub.html?lang='+lang+'"'));
+  assert.ok(page.includes('href="/'+lang.toLowerCase()+'/gomining-portfolio/"'));
  }
  run("applyLanguage(code);data=example();demo=true;matrixPending=false;refresh()");
  for(const view of ['home','miners','income','data','lab']){

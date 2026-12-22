@@ -1,10 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const wide=matchMedia('(min-width:841px)');
-const params=new URLSearchParams(location.search);
 const read=k=>{try{return localStorage.getItem('hf-tools-'+k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem('hf-tools-'+k,v)}catch{}};
-let lang=(params.get('lang')||read('lang')||navigator.language).startsWith('de')?'de':'en';
+let lang=location.pathname?.endsWith('/en.html')?'en':'de';
 let device=['ios','pc'].includes(read('device'))?read('device'):(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'ios':'pc');
 const t=(de,en)=>lang==='de'?de:en;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -103,7 +102,7 @@ function change(id,part='guide',replace=false){
 }
 function render(){
  document.documentElement.lang=lang;
- document.title=t('Export-Werkzeuge','Export tools')+' · HashFarm';
+ 
  $('heading').innerHTML='<h1>'+t('<span class="full-title">Export-Werkzeuge</span><span class="short-title">Exporte</span>','Export tools')+'</h1><div class="devices" role="group" aria-label="'+t('Gerät','Device')+'">'+
   ['ios','pc'].map(id=>'<button data-device="'+id+'" aria-pressed="'+(device===id)+'">'+icon(id,17)+(id==='ios'?'iPhone':'PC &amp; Mac')+'</button>').join('')+'</div>';
  $('tree').innerHTML='<div class="search">'+icon('search',18)+'<input id="find" type="search" autocomplete="off" placeholder="'+t('Export oder Datei suchen','Find an export or file')+'" aria-label="'+t('Suche','Search')+'"></div><div id="list"></div>';
@@ -192,7 +191,7 @@ function pc(k){
  ]);
  if(!single)html+=detail(t('Fortschritt, Pause und Downloads','Progress, pause and downloads'),[['Status prüfen','Check progress','gmExport.status()'],['Pausieren','Pause','gmExport.pause()'],['Fortsetzen','Resume','gmExport.resume()'],['Stoppen','Stop','gmExport.stop()'],['Fertige Dateien erneut laden','Download finished files again','await gmExport.downloadAll()']].map(([d,e,c])=>t(d,e)+command(c)).join(''));
  if(k==='offers')html+=detail(t('Export abbrechen','Cancel export'),command('stopMarketplaceExport = true'));
- if(article[k])html+='<a class="link" href="'+article[k]+'?lang='+lang+'">'+t('Ausführliche Konsolenanleitung','Full console guide')+icon('arrow',16)+'</a>';
+ if(article[k])html+='<a class="link" href="'+(lang==='en'?'en-':'')+article[k]+'">'+t('Ausführliche Konsolenanleitung','Full console guide')+icon('arrow',16)+'</a>';
  return html;
 }
 function fileList(k){
@@ -224,7 +223,7 @@ function reader(k){
  const nav='<div class="tabs">'+tabs.map((key,i)=>'<button data-tab="'+key+'" aria-pressed="'+(tab===key)+'">'+t(['Anleitung','Dateien','Hilfe'][i],['Guide','Files','Help'][i])+'</button>').join('')+'</div>';
  let body=tab==='help'?help(k):tab==='files'?fileList(k):'<p>'+t(names[k][2],names[k][3])+'</p>'+(device==='pc'?pc(k):ios(k));
  if(tab==='guide')body+='<button class="link" data-tab="files">'+t('Dateien & Spalten','Files & columns')+' ('+files[k].length+') '+icon('arrow',16)+'</button>';
- body+='<div class="bottom">'+(isExtra(k)?'':'<a href="/portfolio-hub.html?lang='+lang+'#import" target="_blank" rel="noopener">'+t('CSV im Portfolio öffnen','Import CSV in portfolio')+icon('out',16)+'</a>')+'<button class="link" data-share>'+t('Link kopieren','Copy link')+'</button></div>';
+ body+='<div class="bottom">'+(isExtra(k)?'':'<a href="/'+lang+'/gomining-portfolio/#import" target="_blank" rel="noopener">'+t('CSV im Portfolio öffnen','Import CSV in portfolio')+icon('out',16)+'</a>')+'<button class="link" data-share>'+t('Link kopieren','Copy link')+'</button></div>';
  return cap+nav+'<div class="content">'+body+'</div>';
 }
 let toastId;
@@ -287,8 +286,7 @@ document.addEventListener('change',e=>{
  const el=e.target;
  if(el.id==='lang'){
   lang=el.value;save('lang',lang);
-  const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);
-  render();loadSources();
+  location.assign(document.querySelector('link[hreflang="'+lang+'"]').href+location.hash);
  }else if(el.id==='scope'){
   if(el.value!=='range')$('run').innerHTML=command(el.value);
   else{
@@ -334,7 +332,7 @@ document.addEventListener('click',async e=>{
   device='pc';save('device',device);render();renderTree(true);loadSources();
  }else if('copy' in d)copy(b.previousElementSibling.textContent);
  else if('share' in d){
-  const u=new URL(location.href);u.hash=active+(tab==='guide'?'':'/'+tab);u.search='?lang='+lang;
+  const u=new URL(location.href);u.hash=active+(tab==='guide'?'':'/'+tab);u.search='';
   copy(u.href);
  }else if(d.source||d.view){
   b.disabled=true;

@@ -105,9 +105,9 @@ if(info){
  document.querySelector('.hf-note').textContent=info.note
 }
 const prefix='/'+lang.toLowerCase()+'/'
-document.getElementById('portfolioLink').href='/portfolio-hub.html?lang='+lang
+document.getElementById('portfolioLink').href=prefix+'gomining-portfolio/'
 const tools=document.getElementById('toolsLink')
-tools.href='/exports/?lang='+(lang==='de'?'de':'en')
+tools.href=lang==='de'?'/exports/':'/exports/en.html'
 tools.querySelector('span').textContent=lang==='de'?'Export-Werkzeuge':'GoMining Exports'
 document.getElementById('discountLink').href=prefix+'gomining-maintenance-discount-calculator/'
 document.getElementById('miningLink').href=prefix+'gomining-calculator/'
@@ -306,7 +306,10 @@ if(fixedLanguage){
  if(desc){desc.textContent=window.hashfarmDescriptions?.[lang]||desc.textContent}
  document.querySelector('meta[name=description]')?.setAttribute('content',window.hashfarmDescriptions?.[lang]||'')
 }
-localize();q('message').textContent=''
+localize()
+const schema=document.getElementById('calc-schema')
+if(schema)schema.textContent=JSON.stringify({...JSON.parse(schema.textContent),name:document.title,description:window.hashfarmDescriptions[lang],url:document.querySelector('link[rel=canonical]').href,inLanguage:lang})
+q('message').textContent=''
 q('edit').replaceChildren()
 ;[3,4,5].forEach((i,j)=>control('edit',i,draft,j))
 profile();calc();show(openIndex)

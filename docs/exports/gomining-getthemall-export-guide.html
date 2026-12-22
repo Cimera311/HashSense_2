@@ -3,23 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Anleitung für den umfassenden GoMining-GetThemAll-Export: Miner, Einnahmen, Transaktionen, Referrals, Wallets und Kreditkarten mit einem Konsolenskript exportieren.">
-    <title>GoMining GetThemAll-Export - HashFarm</title>
+  <!-- exports:head -->
+<title>GoMining Get Them All – Sammelexport als CSV | HashFarm</title>
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://hashfarm.me/exports/gomining-getthemall-export-guide.html">
+<link rel="alternate" hreflang="de" href="https://hashfarm.me/exports/gomining-getthemall-export-guide.html">
+<link rel="alternate" hreflang="en" href="https://hashfarm.me/exports/en-gomining-getthemall-export-guide.html">
+<link rel="alternate" hreflang="x-default" href="https://hashfarm.me/exports/en-gomining-getthemall-export-guide.html">
+<meta name="description" content="Starte den GoMining-Sammelexport, prüfe den Fortschritt und lade die CSV-Dateien für Miner, Wallets, Erträge und Miner Wars einzeln herunter.">
+<meta property="og:title" content="GoMining Get Them All – Sammelexport als CSV | HashFarm">
+<meta property="og:description" content="Starte den GoMining-Sammelexport, prüfe den Fortschritt und lade die CSV-Dateien für Miner, Wallets, Erträge und Miner Wars einzeln herunter.">
+<meta property="og:url" content="https://hashfarm.me/exports/gomining-getthemall-export-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HashFarm">
+<meta property="og:image" content="https://hashfarm.me/assets/mining/hashfarm.webp">
+<script id="calc-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GoMining Get Them All – Sammelexport als CSV","url":"https://hashfarm.me/exports/gomining-getthemall-export-guide.html","description":"Starte den GoMining-Sammelexport, prüfe den Fortschritt und lade die CSV-Dateien für Miner, Wallets, Erträge und Miner Wars einzeln herunter.","inLanguage":"de","isPartOf":{"@type":"WebSite","name":"HashFarm","url":"https://hashfarm.me/"}}</script>
+  <!-- /exports:head -->
     <meta name="theme-color" content="#11131c">
     <link rel="stylesheet" href="../vendor/fonts/material-icons.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
     <link rel="stylesheet" href="/scripts/info.css">
-  <link rel="stylesheet" href="export-theme.css?v=1">
+  <link rel="stylesheet" href="export-theme.css?v=2">
   <script defer src="/scripts/info-labels.js"></script>
-  <script defer src="guide-nav.js?v=3"></script>
+  <script defer src="guide-nav.js?v=4"></script>
     <link rel="stylesheet" href="guide.css?v=1">
 </head>
 <body>
     <header id="bar" data-guide="all"></header>
     <main class="frame guide">
-        <nav id="guide-links"></nav>
+        <nav id="guide-links"><a href="./">Alle Export-Werkzeuge</a></nav>
         <section class="intro">
             <h1 class="text-4xl md:text-6xl font-black mb-5 bg-gradient-to-r from-emerald-300 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
                 GoMining GetThemAll
@@ -196,7 +210,9 @@
     </main>
 
 
-<!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
+<!-- hf:footer -->
+<div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div>
+  <!-- /hf:footer -->
 
 
 
@@ -286,7 +302,7 @@
             'Referrals einzeln exportieren': 'Export referrals individually'
         };
 
-        let currentLanguage = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : (localStorage.getItem('getthemall-lang') === 'en' ? 'en' : 'de');
+        let currentLanguage = document.documentElement.lang;
         const translatableNodes = [];
         const ignoredElements = new Set(['SCRIPT', 'STYLE', 'PRE', 'CODE', 'KBD']);
 
@@ -303,10 +319,7 @@
         function applyLanguage() {
             document.documentElement.lang = currentLanguage;
             translatableNodes.forEach(({ node, original, english }) => { node.textContent = currentLanguage === 'en' ? english : original; });
-            document.title = currentLanguage === 'en' ? 'GoMining GetThemAll Export - HashFarm' : 'GoMining GetThemAll-Export - HashFarm';
-            document.querySelector('meta[name="description"]').content = currentLanguage === 'en'
-                ? 'Guide for the comprehensive GoMining GetThemAll export: export miners, income, transactions, referrals, wallets, and credit cards with one console script.'
-                : 'Anleitung für den umfassenden GoMining-GetThemAll-Export: Miner, Einnahmen, Transaktionen, Referrals, Wallets und Kreditkarten mit einem Konsolenskript exportieren.';
+
             localStorage.setItem('getthemall-lang', currentLanguage);
         }
 

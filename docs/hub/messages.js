@@ -107,7 +107,9 @@ export const messages = {
     "risk": "Fixed conditions, before acquisition costs, taxes and other fees. Actual payouts may differ.",
     "vip": "Check VIP separately. EligiblePower is missing from the standard export.",
     "ignored": "Totals exclude rows with invalid status, amount or currency.",
-    "allMiners": "All miners"
+    "allMiners": "All miners",
+    "pageTitle": "GoMining Portfolio Tracker",
+    "description": "Import GoMining CSVs to estimate farm value, compare miner costs and review Bitcoin earnings and Miner Wars rewards. Your files stay in this browser tab."
   },
   "de": {
     "overview": "Übersicht",
@@ -216,7 +218,9 @@ export const messages = {
     "risk": "Konstante Konditionen, vor Anschaffungskosten, Steuern und weiteren Gebühren. Auszahlungen können abweichen.",
     "vip": "VIP separat prüfen. EligiblePower fehlt im Standardexport.",
     "ignored": "Zeilen mit ungültigem Status, Betrag oder Währung fehlen in den Summen.",
-    "allMiners": "Alle Miner"
+    "allMiners": "Alle Miner",
+    "pageTitle": "GoMining-Portfolio und Farmwert",
+    "description": "Importiere deine GoMining-CSVs, schätze den Farmwert und vergleiche Kosten, Bitcoin-Erträge und Miner Wars. Deine Dateien bleiben in diesem Browser-Tab."
   },
   "es": {
     "overview": "Resumen",
@@ -325,7 +329,9 @@ export const messages = {
     "risk": "Condiciones fijas, antes de adquisición, impuestos y otras comisiones. El pago real puede variar.",
     "vip": "Comprueba el VIP aparte. La exportación estándar no incluye EligiblePower.",
     "ignored": "Los totales excluyen filas con estado, importe o moneda no válidos.",
-    "allMiners": "Todos los mineros"
+    "allMiners": "Todos los mineros",
+    "pageTitle": "Cartera de GoMining y valor de la granja",
+    "description": "Importa tus CSV de GoMining para estimar el valor de tu granja y comparar costes, ingresos en bitcoin y premios de Miner Wars. Los archivos se quedan en esta pestaña."
   },
   "fr": {
     "overview": "Accueil",
@@ -434,7 +440,9 @@ export const messages = {
     "risk": "Conditions fixes, hors acquisition, impôts et autres frais. Le versement réel peut varier.",
     "vip": "Vérifiez le statut VIP séparément. EligiblePower manque dans l’export standard.",
     "ignored": "Les totaux excluent les lignes dont le statut, le montant ou la devise est invalide.",
-    "allMiners": "Tous les mineurs"
+    "allMiners": "Tous les mineurs",
+    "pageTitle": "Portefeuille GoMining et valeur de la ferme",
+    "description": "Importez vos CSV GoMining pour estimer la valeur de votre ferme et comparer les coûts, les revenus en bitcoin et les gains de Miner Wars. Vos fichiers restent dans cet onglet."
   },
   "it": {
     "overview": "Sintesi",
@@ -543,7 +551,9 @@ export const messages = {
     "risk": "Condizioni costanti, prima di acquisti, imposte e altri oneri. Il pagamento reale può variare.",
     "vip": "Verifica il VIP separatamente. EligiblePower manca nell’esportazione standard.",
     "ignored": "I totali escludono le righe con stato, importo o valuta non validi.",
-    "allMiners": "Tutti i miner"
+    "allMiners": "Tutti i miner",
+    "pageTitle": "Portafoglio GoMining e valore della farm",
+    "description": "Importa i CSV di GoMining per stimare il valore della farm e confrontare costi, ricavi in bitcoin e premi di Miner Wars. I file restano in questa scheda."
   },
   "pt-BR": {
     "overview": "Resumo",
@@ -652,7 +662,9 @@ export const messages = {
     "risk": "Condições fixas, antes de aquisição, impostos e outras taxas. O pagamento real pode variar.",
     "vip": "Verifique o VIP à parte. A exportação padrão não inclui EligiblePower.",
     "ignored": "Os totais excluem linhas com status, valor ou moeda inválidos.",
-    "allMiners": "Todos os mineradores"
+    "allMiners": "Todos os mineradores",
+    "pageTitle": "Portfólio GoMining e valor da fazenda",
+    "description": "Importe os CSVs da GoMining para estimar o valor da fazenda e comparar custos, ganhos em bitcoin e recompensas de Miner Wars. Os arquivos ficam nesta aba."
   },
   "ru": {
     "overview": "Обзор",
@@ -761,7 +773,9 @@ export const messages = {
     "risk": "При неизменных условиях, без стоимости покупки, налогов и прочих сборов. Выплата может отличаться.",
     "vip": "Проверьте VIP отдельно. В стандартном экспорте нет EligiblePower.",
     "ignored": "Строки с неверным статусом, суммой или валютой исключены из итогов.",
-    "allMiners": "Все майнеры"
+    "allMiners": "Все майнеры",
+    "pageTitle": "Портфель GoMining и оценка фермы",
+    "description": "Загрузите CSV из GoMining, чтобы оценить стоимость фермы, сравнить затраты, доход в биткоинах и награды Miner Wars. Файлы остаются в этой вкладке."
   },
   "tr": {
     "overview": "Özet",
@@ -870,7 +884,9 @@ export const messages = {
     "risk": "Sabit koşullar, alım maliyeti, vergi ve diğer ücretler hariç. Gerçek ödeme değişebilir.",
     "vip": "VIP durumunu ayrıca kontrol edin. Standart dışa aktarımda EligiblePower yoktur.",
     "ignored": "Durum, tutar veya para birimi geçersizse satır toplama dahil edilmez.",
-    "allMiners": "Tüm madenciler"
+    "allMiners": "Tüm madenciler",
+    "pageTitle": "GoMining portföyü ve çiftlik değeri",
+    "description": "GoMining CSV dosyalarını içe aktarın, çiftliğinizin değerini tahmin edin ve masrafları, Bitcoin gelirlerini ve Miner Wars ödüllerini karşılaştırın. Dosyalar bu sekmede kalır."
   },
   "pl": {
     "overview": "Przegląd",
@@ -979,7 +995,9 @@ export const messages = {
     "risk": "Stałe warunki, bez kosztów zakupu, podatków i innych opłat. Wypłata może się różnić.",
     "vip": "Sprawdź VIP osobno. Standardowy eksport nie zawiera EligiblePower.",
     "ignored": "Sumy pomijają wiersze z nieprawidłowym statusem, kwotą lub walutą.",
-    "allMiners": "Wszystkie koparki"
+    "allMiners": "Wszystkie koparki",
+    "pageTitle": "Portfel GoMining i wartość farmy",
+    "description": "Zaimportuj pliki CSV z GoMining, aby oszacować wartość farmy i porównać koszty, przychody w bitcoinach oraz nagrody Miner Wars. Pliki pozostają w tej karcie."
   },
   "nl": {
     "overview": "Overzicht",
@@ -1088,7 +1106,9 @@ export const messages = {
     "risk": "Vaste omstandigheden, vóór aanschafkosten, belastingen en andere kosten. Uitbetalingen kunnen afwijken.",
     "vip": "Controleer VIP apart. EligiblePower ontbreekt in de standaardexport.",
     "ignored": "Totalen sluiten rijen met een ongeldige status, bedrag of valuta uit.",
-    "allMiners": "Alle miners"
+    "allMiners": "Alle miners",
+    "pageTitle": "GoMining-portfolio en waarde van je farm",
+    "description": "Importeer GoMining-CSV’s om de waarde van je farm te schatten en kosten, bitcoinopbrengsten en Miner Wars-beloningen te vergelijken. Bestanden blijven in dit tabblad."
   },
   "uk": {
     "overview": "Огляд",
@@ -1197,7 +1217,9 @@ export const messages = {
     "risk": "За сталих умов, без вартості придбання, податків та інших зборів. Виплата може відрізнятися.",
     "vip": "Перевірте VIP окремо. У стандартному експорті немає EligiblePower.",
     "ignored": "Рядки з некоректним статусом, сумою або валютою не входять до підсумків.",
-    "allMiners": "Усі майнери"
+    "allMiners": "Усі майнери",
+    "pageTitle": "Портфель GoMining та оцінка ферми",
+    "description": "Імпортуйте CSV з GoMining, щоб оцінити вартість ферми, порівняти витрати, доходи в біткоїнах і винагороди Miner Wars. Файли залишаються в цій вкладці."
   },
   "ro": {
     "overview": "Sumar",
@@ -1306,7 +1328,9 @@ export const messages = {
     "risk": "Condiții constante, fără costuri de achiziție, taxe și alte comisioane. Plata poate diferi.",
     "vip": "Verifică VIP separat. EligiblePower lipsește din exportul standard.",
     "ignored": "Totalurile exclud rândurile cu stare, sumă sau valută nevalidă.",
-    "allMiners": "Toți minerii"
+    "allMiners": "Toți minerii",
+    "pageTitle": "Portofoliu GoMining și valoarea fermei",
+    "description": "Importă fișierele CSV din GoMining pentru a estima valoarea fermei și a compara costurile, veniturile în bitcoin și recompensele Miner Wars. Fișierele rămân în această filă."
   },
   "cs": {
     "overview": "Přehled",
@@ -1415,7 +1439,9 @@ export const messages = {
     "risk": "Stálé podmínky, bez pořizovacích nákladů, daní a dalších poplatků. Výplata se může lišit.",
     "vip": "VIP ověřte zvlášť. Ve standardním exportu chybí EligiblePower.",
     "ignored": "Součty vynechávají řádky s neplatným stavem, částkou nebo měnou.",
-    "allMiners": "Všechny těžaře"
+    "allMiners": "Všechny těžaře",
+    "pageTitle": "Portfolio GoMining a hodnota farmy",
+    "description": "Importujte CSV z GoMining, odhadněte hodnotu farmy a porovnejte náklady, příjmy v bitcoinech a odměny Miner Wars. Soubory zůstanou na této kartě."
   },
   "id": {
     "overview": "Ringkasan",
@@ -1524,7 +1550,9 @@ export const messages = {
     "risk": "Kondisi tetap, sebelum biaya pembelian, pajak, dan biaya lainnya. Pembayaran aktual dapat berbeda.",
     "vip": "Periksa VIP terpisah. EligiblePower tidak ada di ekspor standar.",
     "ignored": "Total mengecualikan baris dengan status, jumlah, atau mata uang tidak valid.",
-    "allMiners": "Semua penambang"
+    "allMiners": "Semua penambang",
+    "pageTitle": "Portofolio GoMining dan nilai farm",
+    "description": "Impor CSV GoMining untuk memperkirakan nilai farm serta membandingkan biaya, pendapatan bitcoin, dan hadiah Miner Wars. File tetap berada di tab ini."
   },
   "vi": {
     "overview": "Tổng quan",
@@ -1633,7 +1661,9 @@ export const messages = {
     "risk": "Điều kiện cố định, chưa trừ giá mua, thuế và phí khác. Khoản trả thực tế có thể khác.",
     "vip": "Kiểm tra VIP riêng. Bản xuất chuẩn không có EligiblePower.",
     "ignored": "Tổng không gồm dòng có trạng thái, số tiền hoặc tiền tệ không hợp lệ.",
-    "allMiners": "Tất cả máy đào"
+    "allMiners": "Tất cả máy đào",
+    "pageTitle": "Danh mục GoMining và giá trị trang trại",
+    "description": "Nhập tệp CSV từ GoMining để ước tính giá trị trang trại và so sánh chi phí, thu nhập bitcoin cùng phần thưởng Miner Wars. Tệp chỉ nằm trong thẻ này."
   },
   "ja": {
     "overview": "概要",
@@ -1742,7 +1772,9 @@ export const messages = {
     "risk": "条件一定、取得費・税・その他手数料の控除前です。実際の支払額とは異なる場合があります。",
     "vip": "VIPは別途確認してください。標準出力にEligiblePowerはありません。",
     "ignored": "状態、金額または通貨が無効な行は合計から除外します。",
-    "allMiners": "すべてのマイナー"
+    "allMiners": "すべてのマイナー",
+    "pageTitle": "GoMining ポートフォリオとファーム評価",
+    "description": "GoMining の CSV を読み込んでファームの価値を見積もり、マイナーのコスト、ビットコイン収益、Miner Wars の報酬を比較できます。ファイルはこのタブ内でのみ処理されます。"
   },
   "ko": {
     "overview": "개요",
@@ -1851,7 +1883,9 @@ export const messages = {
     "risk": "고정 조건에서 구매 비용, 세금 및 기타 수수료 차감 전입니다. 실제 지급액은 다를 수 있습니다.",
     "vip": "VIP는 별도 확인하세요. 기본 내보내기에는 EligiblePower가 없습니다.",
     "ignored": "상태, 금액 또는 통화가 잘못된 행은 합계에서 제외됩니다.",
-    "allMiners": "모든 채굴기"
+    "allMiners": "모든 채굴기",
+    "pageTitle": "GoMining 포트폴리오 및 팜 가치",
+    "description": "GoMining CSV를 가져와 팜 가치를 추정하고 채굴기 비용, 비트코인 수익 및 Miner Wars 보상을 비교하세요. 파일은 이 탭에서만 처리됩니다."
   },
   "zh": {
     "overview": "概览",
@@ -1960,7 +1994,9 @@ export const messages = {
     "risk": "假设条件不变，未扣购置成本、税款和其他费用。实际到账可能不同。",
     "vip": "请单独核对 VIP。标准导出不含 EligiblePower。",
     "ignored": "状态、金额或币种无效的行不计入总额。",
-    "allMiners": "全部矿机"
+    "allMiners": "全部矿机",
+    "pageTitle": "GoMining 投资组合与矿场估值",
+    "description": "导入 GoMining 的 CSV 文件，估算矿场价值，比较矿机成本、比特币收益和 Miner Wars 奖励。文件只在当前浏览器标签页内处理。"
   },
   "hi": {
     "overview": "सारांश",
@@ -2069,7 +2105,9 @@ export const messages = {
     "risk": "स्थिर स्थितियों में खरीद लागत, कर और अन्य शुल्क से पहले। वास्तविक भुगतान अलग हो सकता है।",
     "vip": "VIP अलग से जाँचें। मानक निर्यात में EligiblePower नहीं है।",
     "ignored": "अमान्य स्थिति, राशि या मुद्रा वाली पंक्तियाँ कुल में शामिल नहीं हैं।",
-    "allMiners": "सभी माइनर"
+    "allMiners": "सभी माइनर",
+    "pageTitle": "GoMining पोर्टफ़ोलियो और फ़ार्म का मूल्य",
+    "description": "GoMining की CSV फ़ाइलें इंपोर्ट करके फ़ार्म का अनुमानित मूल्य देखें और लागत, बिटकॉइन आय तथा Miner Wars के रिवॉर्ड की तुलना करें। फ़ाइलें इसी टैब में रहती हैं।"
   },
   "ar": {
     "overview": "نظرة عامة",
@@ -2178,6 +2216,8 @@ export const messages = {
     "risk": "بافتراض ثبات الظروف وقبل ثمن الشراء والضرائب والرسوم الأخرى. قد يختلف المبلغ الفعلي.",
     "vip": "تحقق من VIP بشكل مستقل. لا يتضمن التصدير القياسي EligiblePower.",
     "ignored": "لا تشمل المجاميع الصفوف ذات الحالة أو المبلغ أو العملة غير الصالحة.",
-    "allMiners": "كل أجهزة التعدين"
+    "allMiners": "كل أجهزة التعدين",
+    "pageTitle": "محفظة GoMining وتقدير قيمة المزرعة",
+    "description": "استورد ملفات CSV من GoMining لتقدير قيمة مزرعتك ومقارنة تكاليف الأجهزة وأرباح البيتكوين ومكافآت Miner Wars. تبقى ملفاتك في علامة التبويب هذه."
   }
 };

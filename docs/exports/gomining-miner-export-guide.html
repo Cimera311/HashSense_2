@@ -3,7 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GoMining-Minerhistorienexport - HashFarm</title>
+  <!-- exports:head -->
+<title>GoMining-Miner exportieren – Bestand und Historie | HashFarm</title>
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://hashfarm.me/exports/gomining-miner-export-guide.html">
+<link rel="alternate" hreflang="de" href="https://hashfarm.me/exports/gomining-miner-export-guide.html">
+<link rel="alternate" hreflang="en" href="https://hashfarm.me/exports/en-gomining-miner-export-guide.html">
+<link rel="alternate" hreflang="x-default" href="https://hashfarm.me/exports/en-gomining-miner-export-guide.html">
+<meta name="description" content="Exportiere deine aktuellen GoMining-Miner und ihre Historie als CSV. Die Anleitung zeigt, wie du Käufe, Upgrades und Verkäufe getrennt sicherst.">
+<meta property="og:title" content="GoMining-Miner exportieren – Bestand und Historie | HashFarm">
+<meta property="og:description" content="Exportiere deine aktuellen GoMining-Miner und ihre Historie als CSV. Die Anleitung zeigt, wie du Käufe, Upgrades und Verkäufe getrennt sicherst.">
+<meta property="og:url" content="https://hashfarm.me/exports/gomining-miner-export-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HashFarm">
+<meta property="og:image" content="https://hashfarm.me/assets/mining/hashfarm.webp">
+<script id="calc-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GoMining-Miner exportieren – Bestand und Historie","url":"https://hashfarm.me/exports/gomining-miner-export-guide.html","description":"Exportiere deine aktuellen GoMining-Miner und ihre Historie als CSV. Die Anleitung zeigt, wie du Käufe, Upgrades und Verkäufe getrennt sicherst.","inLanguage":"de","isPartOf":{"@type":"WebSite","name":"HashFarm","url":"https://hashfarm.me/"}}</script>
+  <!-- /exports:head -->
     <meta name="theme-color" content="#11131c">
     
     <!-- Google Material Icons -->
@@ -18,15 +33,15 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
 
     <link rel="stylesheet" href="/scripts/info.css">
-  <link rel="stylesheet" href="export-theme.css?v=1">
+  <link rel="stylesheet" href="export-theme.css?v=2">
   <script defer src="/scripts/info-labels.js"></script>
-  <script defer src="guide-nav.js?v=3"></script>
+  <script defer src="guide-nav.js?v=4"></script>
     <link rel="stylesheet" href="guide.css?v=1">
 </head>
 <body>
     <header id="bar" data-guide="miners"></header>
     <main class="frame guide">
-        <nav id="guide-links"></nav>
+        <nav id="guide-links"><a href="./">Alle Export-Werkzeuge</a></nav>
         
         <!-- Hero Section -->
         <div class="intro">
@@ -363,34 +378,34 @@ exportMinerHistory()</code></pre>
                     </thead>
                     <tbody>
                         <tr class="border-b border-gray-700">
-                            <td class="py-3 px-4 font-bold">Methode</td>
-                            <td class="py-3 px-4 text-red-300">Manuelles Kopieren und Einfügen</td>
-                            <td class="py-3 px-4 text-green-300">Vollautomatisch via API</td>
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.method.label">Methode</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.method.manual">Manuelles Kopieren und Einfügen</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.method.api">Vollautomatisch via API</td>
                         </tr>
                         <tr class="border-b border-gray-700">
-                            <td class="py-3 px-4 font-bold">Zeitaufwand</td>
-                            <td class="py-3 px-4 text-red-300">5-10 Minuten</td>
-                            <td class="py-3 px-4 text-green-300">5-30 Sekunden</td>
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.time.label">Zeitaufwand</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.time.manual">5-10 Minuten</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.time.api">5-30 Sekunden</td>
                         </tr>
                         <tr class="border-b border-gray-700">
-                            <td class="py-3 px-4 font-bold">Fehleranfälligkeit</td>
-                            <td class="py-3 px-4 text-red-300">Hoch (Formatierungsfehler)</td>
-                            <td class="py-3 px-4 text-green-300">Keine (direkt von API)</td>
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.errors.label">Fehleranfälligkeit</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.errors.manual">Hoch (Formatierungsfehler)</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.errors.api">Keine (direkt von API)</td>
                         </tr>
                         <tr class="border-b border-gray-700">
-                            <td class="py-3 px-4 font-bold">Seitennummerierung</td>
-                            <td class="py-3 px-4 text-red-300">Manuell alle Seiten durchklicken</td>
-                            <td class="py-3 px-4 text-green-300">Automatisch alle Seiten</td>
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.pagination.label">Seitennummerierung</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.pagination.manual">Manuell alle Seiten durchklicken</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.pagination.api">Automatisch alle Seiten</td>
                         </tr>
                         <tr class="border-b border-gray-700">
-                            <td class="py-3 px-4 font-bold">Datum-Filter</td>
-                            <td class="py-3 px-4 text-red-300">Nicht möglich</td>
-                            <td class="py-3 px-4 text-green-300">Jahr, Monat, benutzerdefinierter Zeitraum</td>
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.dates.label">Datum-Filter</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.dates.manual">Nicht möglich</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.dates.api">Jahr, Monat, benutzerdefinierter Zeitraum</td>
                         </tr>
                         <tr>
-                            <td class="py-3 px-4 font-bold">Wiederholbarkeit</td>
-                            <td class="py-3 px-4 text-red-300">Mühsam</td>
-                            <td class="py-3 px-4 text-green-300">Ein Befehl reicht</td>
+                            <td class="py-3 px-4 font-bold" data-i18n="compare.repeat.label">Wiederholbarkeit</td>
+                            <td class="py-3 px-4 text-red-300" data-i18n="compare.repeat.manual">Mühsam</td>
+                            <td class="py-3 px-4 text-green-300" data-i18n="compare.repeat.api">Ein Befehl reicht</td>
                         </tr>
                     </tbody>
                 </table>
@@ -398,7 +413,9 @@ exportMinerHistory()</code></pre>
         </div>
 
     </main>
-<!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
+<!-- hf:footer -->
+<div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div>
+  <!-- /hf:footer -->
 
     <!-- Scripts -->
 
@@ -449,11 +466,71 @@ exportMinerHistory()</code></pre>
                 'taxlink.desc': 'After exporting your CSVs, analyze them in the Tax Export Tool. Automatically calculate profit/loss in EUR or USD with historical exchange rates.',
                 'taxlink.button': 'Open Tax Export Tool',
                 'btn.copy': 'Copy',
+                "steps.title": "Step-by-step guide",
+                "step1.title": "Open GoMining",
+                "step1.desc": "Sign in at <a href=\"https://app.gomining.com\" target=\"_blank\" rel=\"noopener\">app.gomining.com</a>.",
+                "step2.title": "Open the browser console",
+                "step2.desc1": "or",
+                "step2.desc2": "Select the <strong>Console</strong> tab.",
+                "step3.title": "Load the script",
+                "step3.desc": "Review the script, copy it and paste it into the console on GoMining.",
+                "step3.button.copy": "Copy",
+                "step3.button.open": "Open script",
+                "step4.title": "Start the export",
+                "step4.desc": "Choose an export command.",
+                "step4.test.title": "Test a small sample first",
+                "step4.test.desc": "Loads up to 10 records per category for testing.",
+                "step4.complete.title": "Full history",
+                "step4.complete.desc": "Purchases, upgrades and sales in three separate CSV files.",
+                "step4.individual.title": "Individual categories",
+                "step4.daterange.title": "Filter by date",
+                "files.title": "CSV files and columns",
+                "files.purchases.desc": "Each miner purchase includes the following fields.",
+                "files.upgrades.desc": "Each miner upgrade includes the following fields.",
+                "files.sales.desc": "Each miner sale includes the following fields.",
+                "advanced.title": "Advanced options",
+                "advanced.daterange.title": "Custom date range",
+                "advanced.token.title": "Manual token setting",
+                "advanced.batch.title": "Adjust batch size",
+                "advanced.delay.title": "Change the delay",
+                "faq.title": "Frequently asked questions",
+                "faq.difference.q": "How does this differ from the old import page?",
+                "faq.difference.a": "The old page required you to copy each page by hand. This export requests the records directly from GoMining.",
+                "faq.complete.q": "How can I check for missing records?",
+                "faq.complete.a": "The script requests successive pages. Check the first and last dates and compare the number of records with your account before using the files.",
+                "faq.token.q": "What if my session has expired?",
+                "faq.token.a": "Sign in to GoMining again and retry the export. Keep session details private.",
+                "faq.excel.q": "Can I open these files in Excel?",
+                "faq.excel.a": "Import the CSV file as UTF-8 text with a semicolon as the delimiter.",
+                "faq.duration.q": "How long does it take?",
+                "faq.duration.a": "Larger histories require more requests. Leave the tab open until all downloads finish.",
+                "compare.title": "Manual import and CSV export",
+                "compare.feature": "Feature",
+                "compare.old": "Manual import",
+                "compare.new": "API export",
+                "compare.method.label": "Method",
+                "compare.method.manual": "Copy and paste",
+                "compare.method.api": "Automatic API requests",
+                "compare.time.label": "Time required",
+                "compare.time.manual": "Depends on page count",
+                "compare.time.api": "Depends on request volume",
+                "compare.errors.label": "Formatting errors",
+                "compare.errors.manual": "Possible during copying",
+                "compare.errors.api": "Fewer manual steps",
+                "compare.pagination.label": "Pagination",
+                "compare.pagination.manual": "Open each page manually",
+                "compare.pagination.api": "Automatic pagination",
+                "compare.dates.label": "Date filters",
+                "compare.dates.manual": "Unavailable",
+                "compare.dates.api": "Year, month or custom range",
+                "compare.repeat.label": "Repeat exports",
+                "compare.repeat.manual": "Copy each page again",
+                "compare.repeat.api": "Run the command again",
                 // Add more translations as needed
             }
         };
 
-        let currentLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : (localStorage.getItem('lang') === 'en' ? 'en' : 'de');
+        let currentLang = document.documentElement.lang;
 
         function applyTranslations() {
             document.querySelectorAll('[data-i18n]').forEach(element => {
@@ -464,10 +541,7 @@ exportMinerHistory()</code></pre>
                 }
             });
 
-            const pageTitle = translations[currentLang]['meta.title'];
-            if (pageTitle) {
-                document.title = pageTitle;
-            }
+
             
             
             document.documentElement.lang = currentLang;

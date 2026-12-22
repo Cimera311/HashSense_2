@@ -3,7 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GoMining-Transaktionsexport - HashFarm</title>
+  <!-- exports:head -->
+<title>GoMining-Transaktionen als CSV exportieren | HashFarm</title>
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://hashfarm.me/exports/gomining-export-guide.html">
+<link rel="alternate" hreflang="de" href="https://hashfarm.me/exports/gomining-export-guide.html">
+<link rel="alternate" hreflang="en" href="https://hashfarm.me/exports/en-gomining-export-guide.html">
+<link rel="alternate" hreflang="x-default" href="https://hashfarm.me/exports/en-gomining-export-guide.html">
+<meta name="description" content="Exportiere GoMining-Wallet-Transaktionen für ein Jahr, einen Monat oder einen eigenen Zeitraum als CSV. Mit Anleitung für die Browser-Konsole.">
+<meta property="og:title" content="GoMining-Transaktionen als CSV exportieren | HashFarm">
+<meta property="og:description" content="Exportiere GoMining-Wallet-Transaktionen für ein Jahr, einen Monat oder einen eigenen Zeitraum als CSV. Mit Anleitung für die Browser-Konsole.">
+<meta property="og:url" content="https://hashfarm.me/exports/gomining-export-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HashFarm">
+<meta property="og:image" content="https://hashfarm.me/assets/mining/hashfarm.webp">
+<script id="calc-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"GoMining-Transaktionen als CSV exportieren","url":"https://hashfarm.me/exports/gomining-export-guide.html","description":"Exportiere GoMining-Wallet-Transaktionen für ein Jahr, einen Monat oder einen eigenen Zeitraum als CSV. Mit Anleitung für die Browser-Konsole.","inLanguage":"de","isPartOf":{"@type":"WebSite","name":"HashFarm","url":"https://hashfarm.me/"}}</script>
+  <!-- /exports:head -->
     <meta name="theme-color" content="#11131c">
     
     <!-- Google Material Icons -->
@@ -18,15 +33,15 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
 
     <link rel="stylesheet" href="/scripts/info.css">
-  <link rel="stylesheet" href="export-theme.css?v=1">
+  <link rel="stylesheet" href="export-theme.css?v=2">
   <script defer src="/scripts/info-labels.js"></script>
-  <script defer src="guide-nav.js?v=3"></script>
+  <script defer src="guide-nav.js?v=4"></script>
     <link rel="stylesheet" href="guide.css?v=1">
 </head>
 <body>
     <header id="bar" data-guide="transactions"></header>
     <main class="frame guide">
-        <nav id="guide-links"></nav>
+        <nav id="guide-links"><a href="./">Alle Export-Werkzeuge</a></nav>
         
         <!-- Hero Section -->
         <div class="intro">
@@ -373,7 +388,9 @@ exportTransactions()</code></pre>
         </div>
 
     </main>
-<!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
+<!-- hf:footer -->
+<div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div>
+  <!-- /hf:footer -->
 
     <!-- Scripts -->
 
@@ -543,7 +560,7 @@ exportTransactions()</code></pre>
         };
 
         // Get current language from localStorage or default to 'de'
-        let currentLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : (localStorage.getItem('lang') === 'en' ? 'en' : 'de');
+        let currentLang = document.documentElement.lang;
 
         // Apply translations
         function applyTranslations() {
@@ -555,10 +572,7 @@ exportTransactions()</code></pre>
                 }
             });
 
-            const pageTitle = translations[currentLang]['meta.title'];
-            if (pageTitle) {
-                document.title = pageTitle;
-            }
+
             
             
             document.documentElement.lang = currentLang;

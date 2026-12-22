@@ -8,7 +8,7 @@ const pages=fs.readdirSync(docs,{recursive:true}).filter(p=>p.endsWith('.html'))
 let count=0
 for(const file of pages){
  const html=fs.readFileSync(path.join(docs,file),'utf8')
- const generated=file.includes('/gomining-')&&file.endsWith('/index.html')
+ const generated=/\/gomining-(?:maintenance-discount-)?calculator\/index\.html$/.test(file)
  if(!html.includes('hf:footer')&&!html.includes('class="hf-page"')&&!generated)continue
  assert.equal(html.match(/class="hf-info"/g)?.length,1,file)
  const links=Array.from(html.matchAll(/data-hf="(\d)" href="([^"]+)"/g))

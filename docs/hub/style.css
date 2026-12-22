@@ -326,5 +326,8 @@ header{background:#11131c}
  #actions .plain{min-width:34px}
 }
 
+#portfolioIntro{margin-top:24px;color:var(--muted);font-size:14px;line-height:1.55}
+#portfolioIntro h2{font-size:16px}
+#portfolioIntro a{display:inline-block;color:#c6aeff;padding:8px 0}
 #files[hidden]{display:none}
 [dir=rtl] .delta b,[dir=rtl] .amount{direction:ltr;text-align:right;unicode-bidi:isolate}

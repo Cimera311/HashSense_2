@@ -112,7 +112,7 @@ async function read(url){
   return res.text();
 }
 export async function loadMatrix(){
-  const raw=await read('priceMatrix.js');
+  const raw=await read('/priceMatrix.js');
   const obj=raw.match(/const\s+priceMatrixdatei\s*=\s*(\{[\s\S]*?\})\s*;/);
   matrix=JSON.parse(obj[1]);
   date=raw.match(/Preisexport:\s*(\d{4}-\d\d-\d\d)/)?.[1]||'';

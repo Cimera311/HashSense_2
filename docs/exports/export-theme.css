@@ -60,3 +60,7 @@ h2{font-size:20px;letter-spacing:-.5px;line-height:1.25}
  #bar .brand{font-size:19px}
  #bar .brand img{width:33px;height:33px}
 }
+
+.export-guides{color:var(--muted);font-size:14px;padding-block:20px;border-top:1px solid var(--line)}
+.export-guides h2{color:#f7f7ff;font-size:17px}
+.export-guides a{display:inline-block;padding-block:10px;margin-inline-end:18px;color:#c9b2ff}
