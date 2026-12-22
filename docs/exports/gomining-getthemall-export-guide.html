@@ -5,40 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Anleitung für den umfassenden GoMining-GetThemAll-Export: Miner, Einnahmen, Transaktionen, Referrals, Wallets und Kreditkarten mit einem Konsolenskript exportieren.">
     <title>GoMining GetThemAll-Export - HashFarm</title>
-    <script src="../vendor/tailwind.js"></script>
+    <meta name="theme-color" content="#11131c">
     <link rel="stylesheet" href="../vendor/fonts/material-icons.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-    <style>
-        html { scroll-behavior: smooth; }
-        .step-number { width: 2.5rem; height: 2.5rem; flex-shrink: 0; }
-        .code-panel { position: relative; }
-        .module-card { transition: transform .2s ease, border-color .2s ease; }
-        .module-card:hover { transform: translateY(-2px); }
-        .toast { animation: slide-in .2s ease-out; }
-        @keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
-<link rel="stylesheet" href="/scripts/info.css">
+    <link rel="stylesheet" href="/scripts/info.css">
+  <link rel="stylesheet" href="export-theme.css?v=1">
+  <script defer src="/scripts/info-labels.js"></script>
+  <script defer src="guide-nav.js?v=2"></script>
+    <link rel="stylesheet" href="guide.css?v=1">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
-    <div class="fixed top-4 right-4 z-[90]">
-        <button id="language-toggle" onclick="toggleLanguage()" type="button" aria-label="Sprache wechseln"
-                class="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/95 px-4 py-2 font-bold shadow-lg backdrop-blur hover:bg-slate-800 transition-colors">
-            <span class="material-icons text-lg text-emerald-400">language</span>
-            <span id="current-language">DE</span>
-            <span class="text-slate-500">|</span>
-            <span id="other-language" class="text-slate-400">EN</span>
-        </button>
-    </div>
-    <div id="header-container" data-guide="all"></div>
-
-    <main class="container mx-auto px-4 py-10 max-w-6xl">
-        <section class="mb-10 text-center">
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 text-sm font-semibold mb-5">
-                <span class="material-icons text-base">auto_awesome</span>
-                Der zentrale Export für alle unterstützten GoMining-Daten
-            </div>
+<body>
+    <header id="bar" data-guide="all"></header>
+    <main class="frame guide">
+        <nav id="guide-links"></nav>
+        <section class="intro">
             <h1 class="text-4xl md:text-6xl font-black mb-5 bg-gradient-to-r from-emerald-300 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
                 GoMining GetThemAll
             </h1>
@@ -57,7 +39,7 @@
             </div>
         </section>
 
-        <section class="mb-10 grid md:grid-cols-3 gap-4">
+        <section class="features grid">
             <article class="bg-slate-900 rounded-2xl p-6 border border-slate-800">
                 <span class="material-icons text-4xl text-emerald-400 mb-3">hub</span>
                 <h2 class="font-bold text-xl mb-2">Ein gemeinsamer Ablauf</h2>
@@ -213,11 +195,11 @@
         </section>
     </main>
 
-    <div id="footer-container"></div>
+
 <!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
 
-    <script src="guide-nav.js"></script>
-    <script src="../src/scripts/footer-component.js"></script>
+
+
     <script>
         const scriptPath = '../src/scripts/console_scripts/gomining-getthemall-export.js';
         const translations = {
@@ -304,7 +286,7 @@
             'Referrals einzeln exportieren': 'Export referrals individually'
         };
 
-        let currentLanguage = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : localStorage.getItem('getthemall-lang') || 'de';
+        let currentLanguage = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : (localStorage.getItem('getthemall-lang') === 'en' ? 'en' : 'de');
         const translatableNodes = [];
         const ignoredElements = new Set(['SCRIPT', 'STYLE', 'PRE', 'CODE', 'KBD']);
 
@@ -325,9 +307,6 @@
             document.querySelector('meta[name="description"]').content = currentLanguage === 'en'
                 ? 'Guide for the comprehensive GoMining GetThemAll export: export miners, income, transactions, referrals, wallets, and credit cards with one console script.'
                 : 'Anleitung für den umfassenden GoMining-GetThemAll-Export: Miner, Einnahmen, Transaktionen, Referrals, Wallets und Kreditkarten mit einem Konsolenskript exportieren.';
-            document.getElementById('current-language').textContent = currentLanguage.toUpperCase();
-            document.getElementById('other-language').textContent = currentLanguage === 'de' ? 'EN' : 'DE';
-            document.getElementById('language-toggle').setAttribute('aria-label', currentLanguage === 'de' ? 'Sprache wechseln' : 'Change language');
             localStorage.setItem('getthemall-lang', currentLanguage);
         }
 

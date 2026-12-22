@@ -3,28 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0e0f15">
+  <meta name="theme-color" content="#11131c">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>GoMining Export-Werkzeuge · HashFarm</title>
   <meta name="description" content="GoMining-Daten als CSV sichern. HashFarm-Kurzbefehl auf dem iPhone einrichten, Konsolenskript am PC nutzen und Dateien im Portfolio auswerten.">
   <link rel="icon" href="/assets/mining/hashfarm.webp">
-  <link rel="stylesheet" href="tools.css">
-  <script defer src="tools.js"></script>
+  <link rel="stylesheet" href="/scripts/info.css">
+  <link rel="stylesheet" href="export-theme.css?v=1">
+  <script defer src="/scripts/info-labels.js"></script>
+  <script defer src="guide-nav.js?v=2"></script>
+  <link rel="stylesheet" href="tools.css?v=2">
+  <script defer src="tools.js?v=2"></script>
 </head>
 <body>
-  <div class="wrap">
-    <header id="bar"></header>
-    <main>
-      <div id="heading"></div>
-      <div class="layout">
-        <div id="tree"></div>
-        <div id="reader"></div>
-      </div>
-    </main>
-    <noscript>Bitte aktiviere JavaScript für den Werkzeugkasten. <a href="gomining-getthemall-export-guide.html">Get Them All</a></noscript>
-    <footer id="foot"></footer>
-  </div>
+  <header id="bar"></header>
+  <main class="frame">
+    <div id="heading"></div>
+    <div class="layout">
+      <div id="tree"></div>
+      <div id="reader"></div>
+    </div>
+  </main>
+  <noscript>Bitte aktiviere JavaScript für den Werkzeugkasten. <a href="gomining-getthemall-export-guide.html">Get Them All</a></noscript>
+  <footer class="hf-info"></footer>
   <dialog id="source" aria-labelledby="sourceTitle">
     <div class="row"><strong id="sourceTitle"></strong><button id="close" type="button">×</button></div>
     <textarea readonly spellcheck="false" wrap="off"></textarea>

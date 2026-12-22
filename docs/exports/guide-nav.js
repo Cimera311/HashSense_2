@@ -1,17 +1,58 @@
+// Navigation shared by the export picker and its detailed console guides.
 (() => {
-  const box = document.getElementById('header-container');
+  const bar = document.getElementById('bar');
+  const guide = bar.dataset.guide;
+  const drawer = document.createElement('dialog');
+  drawer.id = 'drawer';
+  bar.after(drawer);
+  const brand = '<img src="/assets/mining/hashfarm.webp" alt="">HashFarm';
+  const icon = path => '<svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+  let rendered;
   function paint() {
     const de = document.documentElement.lang === 'de';
-    const base = './?lang=' + (de ? 'de' : 'en') + '#';
-    const tools = document.createElement('a');
-    tools.href = base + box.dataset.guide;
-    tools.textContent = de ? '← Werkzeuge' : '← Tools';
-    const setup = document.createElement('a');
-    setup.href = base + 'setup';
-    setup.textContent = de ? 'iPhone-Anleitung' : 'iPhone guide';
-    box.replaceChildren(tools,setup);
+    const lang = de ? 'de' : 'en';
+    if (rendered === lang) return;
+    rendered = lang;
+    const calc = '/'+lang+'/gomining-calculator/';
+    const tools = './?lang='+lang;
+    const label = de ? 'Menü öffnen' : 'Open menu';
+    const title = de ? 'Export-Werkzeuge' : 'GoMining Exports';
+    const info = window.hfInfoLabels[lang];
+    const links = info.links.map(([url,name])=>'<a href="'+url+'">'+name+'</a>').join('');
+    bar.innerHTML = `<nav class="frame">
+      <button type="button" aria-label="${label}" aria-haspopup="dialog" aria-controls="drawer"><svg width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button>
+      <a class="brand" href="${calc}">${brand}</a>
+      <select id="lang" aria-label="${de?'Sprache':'Language'}"><option value="en">English</option><option value="de">Deutsch</option></select>
+    </nav>`;
+    bar.querySelector('button').onclick = () => drawer.showModal();
+    const select = bar.querySelector('select');
+    select.value = lang;
+    drawer.setAttribute('aria-label',de?'Menü':'Menu');
+    drawer.innerHTML = `<div><strong class="brand">${brand}</strong><button aria-label="${de?'Schließen':'Close'}">×</button></div>
+      <a href="${calc}">${icon('M5 2h14v20H5ZM8 7h8M8 12h1m2 0h2m2 0h1M8 17h1m2 0h2m2 0h1')}${de?'Mining-Rechner':'Mining Calculator'}</a>
+      <a href="/${lang}/gomining-maintenance-discount-calculator/">${icon('M3 3h9l10 10-9 9L3 12ZM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0')}${de?'Wartungsrabatt-Rechner':'Maintenance Discount Calculator'}</a>
+      <a aria-current="${guide?'location':'page'}" href="${tools}">${icon('M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6')}${title}</a>
+      <a href="/portfolio-hub.html">${icon('M3 7H21V21H3ZM8 7V3h8v4M3 13h18M12 11v4')}Portfolio</a>
+      <footer>${links}</footer>`;
+    drawer.querySelector('button').onclick = () => drawer.close();
+    if (guide) {
+      select.onchange = () => {
+        const url = new URL(location.href);
+        url.searchParams.set('lang',select.value);
+        history.replaceState(null,'',url);
+        toggleLanguage();
+      };
+      document.getElementById('guide-links').innerHTML = `<a href="${tools}#${guide}">${icon('M20 12H4m7-7-7 7 7 7')}${title}</a><a href="${tools}#setup">${de?'iPhone-Anleitung':'iPhone guide'}${icon('m9 6 6 6-6 6')}</a>`;
+      document.querySelectorAll('main a[href*="-export-guide.html"],main a[href="./#referrals"]').forEach(a=>{
+        const url = new URL(a.href);
+        url.searchParams.set('lang',lang);
+        a.href = url.href;
+      });
+    }
+    const foot = document.querySelector('.hf-info');
+    foot.innerHTML = '<div class="hf-links">'+links+'</div><div class="hf-note"></div><div class="hf-credit">© 2026 HashFarm.me</div>';
+    foot.querySelector('.hf-note').textContent = info.note;
   }
-  box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 22px;padding:12px 130px 12px 16px;color:#a1f7cd;font:600 15px/44px system-ui;background:#0e0f15';
   paint();
   new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

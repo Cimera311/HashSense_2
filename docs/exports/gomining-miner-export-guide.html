@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GoMining-Minerhistorienexport - HashFarm</title>
-    <script src="../vendor/tailwind.js"></script>
+    <meta name="theme-color" content="#11131c">
     
     <!-- Google Material Icons -->
     <link rel="stylesheet" href="../vendor/fonts/material-icons.css">
@@ -17,57 +17,19 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
 
-    <style>
-        .code-block {
-            position: relative;
-        }
-        .copy-button {
-            position: absolute;
-            top: 0.5rem;
-            right: 0.5rem;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-        .code-block:hover .copy-button {
-            opacity: 1;
-        }
-        .step-number {
-            width: 2.5rem;
-            height: 2.5rem;
-            flex-shrink: 0;
-        }
-        .lang-switch {
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        .lang-switch:hover {
-            transform: scale(1.1);
-        }
-    </style>
-<link rel="stylesheet" href="/scripts/info.css">
+    <link rel="stylesheet" href="/scripts/info.css">
+  <link rel="stylesheet" href="export-theme.css?v=1">
+  <script defer src="/scripts/info-labels.js"></script>
+  <script defer src="guide-nav.js?v=2"></script>
+    <link rel="stylesheet" href="guide.css?v=1">
 </head>
-<body class="bg-gray-900 text-white min-h-screen">
-    <!-- Language Toggle (Fixed Position) -->
-    <div class="fixed top-4 right-4 z-50">
-        <button onclick="toggleLanguage()" class="lang-switch bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 flex items-center gap-2 shadow-lg">
-            <span class="material-icons text-xl">language</span>
-            <span id="current-lang" class="font-bold">DE</span>
-            <span class="text-gray-400">|</span>
-            <span id="other-lang" class="text-gray-400">EN</span>
-        </button>
-    </div>
-
-    <!-- Header -->
-    <div id="header-container" data-guide="miners"></div>
-
-    <!-- Main Content -->
-    <div class="container mx-auto px-4 py-8 max-w-6xl">
+<body>
+    <header id="bar" data-guide="miners"></header>
+    <main class="frame guide">
+        <nav id="guide-links"></nav>
         
         <!-- Hero Section -->
-        <div class="mb-12 text-center">
-            <div class="inline-block p-4 bg-blue-600 rounded-full mb-4">
-                <span class="material-icons text-6xl">inventory_2</span>
-            </div>
+        <div class="intro">
             <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-600 bg-clip-text text-transparent" data-i18n="hero.title">
                 GoMining-Minerhistorienexport
             </h1>
@@ -78,7 +40,7 @@
         </div>
 
         <!-- Features Grid -->
-        <div class="grid md:grid-cols-3 gap-6 mb-12">
+        <div class="features grid">
             <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-blue-500 transition-colors">
                 <div class="flex items-center gap-3 mb-3">
                     <span class="material-icons text-3xl text-green-400">rocket_launch</span>
@@ -435,15 +397,12 @@ exportMinerHistory()</code></pre>
             </div>
         </div>
 
-    </div>
-
-    <!-- Footer -->
-    <div id="footer-container"></div>
+    </main>
 <!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
 
     <!-- Scripts -->
-    <script src="guide-nav.js"></script>
-    <script src="../src/scripts/footer-component.js"></script>
+
+
     
     <script>
         // Translation System (simplified - extend as needed)
@@ -494,7 +453,7 @@ exportMinerHistory()</code></pre>
             }
         };
 
-        let currentLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : localStorage.getItem('lang') || 'de';
+        let currentLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : (localStorage.getItem('lang') === 'en' ? 'en' : 'de');
 
         function applyTranslations() {
             document.querySelectorAll('[data-i18n]').forEach(element => {
@@ -510,13 +469,6 @@ exportMinerHistory()</code></pre>
                 document.title = pageTitle;
             }
             
-            if (currentLang === 'de') {
-                document.getElementById('current-lang').textContent = 'DE';
-                document.getElementById('other-lang').textContent = 'EN';
-            } else {
-                document.getElementById('current-lang').textContent = 'EN';
-                document.getElementById('other-lang').textContent = 'DE';
-            }
             
             document.documentElement.lang = currentLang;
         }

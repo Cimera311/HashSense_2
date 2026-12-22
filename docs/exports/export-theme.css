@@ -1,0 +1,62 @@
+/* Match the calculators' mining-view theme, without loading calculator controls. */
+:root{
+ color-scheme:dark;--bg:#0c0d14;--panel:#161822;--line:#2b2e3d;--muted:#a7adc3;
+ --violet:#ba9aff;--mint:#66e4bc;--peach:#ffb270;--blue:#82aaff;--edge:24px;--radius:20px;
+ --highlight:linear-gradient(115deg,#2c2350,#211b3a 62%,#211e36);
+ --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f7f7ff;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select,a,summary{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;text-align:left;padding:0;min-height:44px}
+a{color:#c6abff;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+svg,img{flex:none;vertical-align:middle}
+:focus-visible{outline:2px solid #caafff;outline-offset:3px}
+.frame{width:min(1120px,93%);margin:auto}
+#bar{background:#11131c;border-bottom:1px solid var(--line)}
+#bar nav,#drawer>div,.brand{display:flex;align-items:center}
+#bar nav{height:68px;justify-content:space-between;gap:16px}
+#bar button,#drawer button{text-align:center;width:36px;border-radius:9px;color:#bec3d6}
+#bar button svg{transform:scale(.88);overflow:visible}
+.brand{font-size:23px;font-weight:700;letter-spacing:-.9px;gap:6px;color:#f7f7ff}
+.brand img{width:44px;height:44px;object-fit:contain}
+.brand:hover{text-decoration:none}
+#lang{color:white;background:#1c1e2b;border:1px solid #36394b;width:106px;flex-shrink:0;border-radius:10px;height:39px;font-size:14px;padding-inline:10px 4px;margin-left:6px}
+#drawer{background:#1b1d2b;color:white;border:0;margin:0;width:min(310px,88vw);height:100vh;height:100dvh;max-height:none;padding:20px 20px max(16px,env(safe-area-inset-bottom))}
+#drawer[open]{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+dialog::backdrop{background:#050611ae}
+#drawer>div{justify-content:space-between}
+#drawer button{font-size:26px;width:42px}
+#drawer a{color:#e2def5;display:flex;align-items:center;min-height:44px;gap:12px;flex:none}
+#drawer>a{padding:10px;font-weight:600}
+#drawer>a[aria-current]{background:#302942;color:#d4beff;border-radius:10px}
+#drawer footer{margin-top:auto;border-top:1px solid #393d51;padding-top:10px}
+#drawer footer a{font-size:14px;color:#b6bad0}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:clamp(24px,3vw,31px);letter-spacing:-1.05px;line-height:1.16;overflow-wrap:anywhere}
+h2{font-size:20px;letter-spacing:-.5px;line-height:1.25}
+@media(hover:hover){#bar button:hover,#drawer button:hover{background:#353149;color:white}}
+@media(max-width:1030px){#bar .brand{margin-right:auto}}
+@media(max-width:840px){
+ :root{--edge:18px;--radius:16px}
+ .frame{width:min(94%,650px)}
+ #bar nav{height:60px;gap:10px}
+ #bar .brand{font-size:21px;gap:5px}
+ #bar .brand img{width:38px;height:38px}
+}
+@media(max-width:610px){
+ :root{--edge:16px}
+ .frame{width:calc(100% - 28px)}
+ #lang{height:38px;width:97px}
+ h1{font-size:23px}
+}
+@media(max-width:374px){
+ :root{--edge:12px}
+ .frame{width:calc(100% - 20px)}
+ h1{font-size:20px}
+ #bar nav{gap:6px}
+ #bar .brand{font-size:19px}
+ #bar .brand img{width:33px;height:33px}
+}

@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const wide=matchMedia('(min-width:820px)');
+const wide=matchMedia('(min-width:841px)');
 const params=new URLSearchParams(location.search);
 const read=k=>{try{return localStorage.getItem('hf-tools-'+k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem('hf-tools-'+k,v)}catch{}};
@@ -9,13 +9,20 @@ let device=['ios','pc'].includes(read('device'))?read('device'):(/iPad|iPhone|iP
 const t=(de,en)=>lang==='de'?de:en;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const paths={
+ stack:'m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ farm:'M3 21V8l9-5 9 5v13H3Zm4 0V10h10v11M7 14h10M7 17h10',
+ money:'M20 9V6H5a2 2 0 0 1 0-4h12v4M3 4v15q0 2 2 2h15v-5M22 10h-5a3 3 0 1 0 0 6h5zM17 13h.1',
+ people:'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM17 4a4 4 0 0 1 0 7m1 4q4 1 4 6',
+ market:'M3 10v11h18V10M2 10l2-7h16l2 7q-2.5 4-5 0-2.5 4-5 0-2.5 4-5 0-2.5 4-5 0Zm6 11v-6h5v6',
+ prices:'M3 3v18h18M8 16v-4m5 4V6m5 10V9',
  folder:'M2 19V5a1 1 0 0 1 1-1h6l3 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z',
  file:'M5 3a1 1 0 0 1 1-1h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1ZM14 2v6h5',
  down:'m6 9 6 6 6-6',right:'m9 6 6 6-6 6',plus:'M5 12h14M12 5v14',minus:'M5 12h14',arrow:'M3 12h18m-8-8 8 8-8 8',out:'M6 18 18 6M6 6h12v12',
  ios:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM11 19h2',pc:'M2 4h20v13H2ZM12 17v4m-5 0h10',
  search:'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0Zm-2 5.5 5 5',copy:'M9 8h11v13H9zM5 16H3V3h11v1',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9.4 9a2.7 2.7 0 1 1 4 2.4Q12 12 12 14m0 3h.01',
- setup:'m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5',close:'M5 5l14 14M5 19 19 5'
+ setup:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM11 19h2M9 10h6m-3-3v6',close:'M5 5l14 14M5 19 19 5'
 };
 const icon=(name,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const groups=[
@@ -79,7 +86,7 @@ const copyBtn=(key,label)=>'<button class="primary" data-source="'+key+'">'+icon
 const viewBtn=key=>'<button class="link" data-view="'+key+'">'+t('Code ansehen','View code')+'</button>';
 const command=s=>'<div class="command"><code>'+esc(s)+'</code><button class="copy" data-copy>'+icon('copy',16)+t('Befehl kopieren','Copy command')+'</button></div>';
 const tabs=['guide','files','help'];
-let active='',tab='guide',search='',showSearch=false;
+let active='',tab='guide',search='';
 const expanded=new Set(['farm','money']);
 const folderOf=k=>groups.find(g=>g[3].includes(k))?.[0];
 function selectRoute(){
@@ -94,19 +101,13 @@ function change(id,part='guide',replace=false){
  history[replace?'replaceState':'pushState'](null,'',location.pathname+location.search+(id?'#'+id+(part==='guide'?'':'/'+part):''));
  renderTree(true);
 }
-function picker(id,label,options,val,prefix=''){
- return '<label class="pick">'+prefix+esc(options[val])+icon('down',16)+'<select id="'+id+'" aria-label="'+label+'">'+Object.entries(options).map(([v,n])=>'<option value="'+v+'" '+(v===val?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
-}
 function render(){
  document.documentElement.lang=lang;
  document.title=t('Export-Werkzeuge','Export tools')+' · HashFarm';
- const calc='/'+lang+'/gomining-calculator/';
- const links='<a href="'+calc+'">'+t('Mining-Rechner','Mining calculator')+'</a><a href="/portfolio-hub.html">Portfolio</a>';
- $('bar').innerHTML='<a class="brand" href="'+calc+'"><img alt="" src="/assets/mining/hashfarm.webp">HashFarm</a><nav>'+links+'</nav>'+picker('lang','Sprache / Language',{de:'DE',en:'EN'},lang);
- $('heading').innerHTML='<h1>'+t('Werkzeuge','Tools')+'</h1><div class="options"><button class="bare" id="toggle" aria-expanded="'+showSearch+'" aria-controls="find" aria-label="'+t('Export suchen','Find export')+'">'+icon(showSearch?'close':'search',21)+'</button>'+picker('device',t('Gerät','Device'),{ios:'iPhone',pc:'PC & Mac'},device,icon(device,20))+'</div>';
- $('tree').innerHTML='<input id="find" type="search" autocomplete="off" placeholder="'+t('Export oder Datei suchen','Find an export or file')+'" aria-label="'+t('Suche','Search')+'" '+(showSearch?'':'hidden')+'><div id="list"></div>';
+ $('heading').innerHTML='<h1>'+t('<span class="full-title">Export-Werkzeuge</span><span class="short-title">Exporte</span>','Export tools')+'</h1><div class="devices" role="group" aria-label="'+t('Gerät','Device')+'">'+
+  ['ios','pc'].map(id=>'<button data-device="'+id+'" aria-pressed="'+(device===id)+'">'+icon(id,17)+(id==='ios'?'iPhone':'PC &amp; Mac')+'</button>').join('')+'</div>';
+ $('tree').innerHTML='<div class="search">'+icon('search',18)+'<input id="find" type="search" autocomplete="off" placeholder="'+t('Export oder Datei suchen','Find an export or file')+'" aria-label="'+t('Suche','Search')+'"></div><div id="list"></div>';
  $('find').value=search;
- $('foot').innerHTML='<nav>'+links+'<a href="/'+lang+'/about/">'+t('Über HashFarm','About HashFarm')+'</a><a href="'+t('/de/','/')+'imprint.html">'+t('Impressum','Legal notice')+'</a><a href="'+t('/de/','/')+'privacy-policy.html">'+t('Datenschutz','Privacy')+'</a><a href="'+t('/de/','/')+'terms-of-service.html">'+t('Nutzungsbedingungen','Terms')+'</a><a href="mailto:HashFarmme@gmail.com">'+t('Kontakt','Contact')+'</a></nav>© HashFarm.me · '+t('Unabhängiges Community-Projekt','Independent community project');
  renderTree();
 }
 function renderTree(focus=false){
@@ -114,17 +115,20 @@ function renderTree(focus=false){
  const q=norm(search);
  function row(id,kind='entry',symbol='file'){
   const on=id===active;
-  return '<button class="'+kind+(on?' active':'')+'" data-row="'+id+'" aria-expanded="'+on+'"'+(on?' aria-controls="panel"':'')+'>'+icon(symbol,id==='all'?22:18)+'<span>'+title(id)+'</span>'+(id==='all'?'<small>'+t('8 Module','8 modules')+'</small>':'')+icon(on?'minus':kind==='helper'?'right':'plus',17)+'</button>';
+  return '<button class="'+kind+(on?' active':'')+'" data-row="'+id+'" aria-expanded="'+on+'"'+(on?' aria-controls="panel"':'')+'>'+icon(symbol,id==='all'?22:18)+'<span>'+title(id)+'</span>'+(id==='all'?'<small>'+t('8 Module','8 modules')+'</small>':'')+icon(wide.matches?'right':on?'minus':kind==='helper'?'right':'plus',17)+'</button>';
  }
- let html=norm(names.all.join(' ')).includes(q)?row('all','entry big','arrow'):'';
+ let html=norm(names.all.join(' ')).includes(q)?row('all','entry big','stack'):'';
  for(const [key,de,en,ids] of groups){
   const found=ids.filter(id=>norm([de,en,id,...names[id],...files[id].flat()].join(' ')).includes(q));
   if(!found.length)continue;
   const open=!!q||expanded.has(key);
-  html+='<div class="group"><button class="treeHead" data-group="'+key+'" aria-expanded="'+open+'" '+(q?'disabled':'')+'>'+icon('right',16)+icon('folder',21)+t(de,en)+'</button>'+(open?'<div class="branch">'+found.map(id=>row(id)).join('')+'</div>':'')+'</div>';
+  html+='<div class="group"><button class="treeHead" data-group="'+key+'" aria-expanded="'+open+'" '+(q?'disabled':'')+'>'+icon(key,20)+t(de,en)+icon('down',16)+'</button>'+(open?'<div class="branch">'+found.map(id=>row(id)).join('')+'</div>':'')+'</div>';
  }
  if(!html)html='<p class="empty">'+t('Kein Treffer. Probiere „Miner“ oder „Wallet“.','No matches. Try “Miner” or “Wallet”.')+'</p>';
- $('list').innerHTML=html+'<div class="helpers">'+row('setup','helper','setup')+row('help','helper','help')+'</div>';
+ const shortcut=row('setup','helper','setup');
+ const quickAccess=device==='ios'&&!wide.matches;
+ if(quickAccess)html=shortcut+html;
+ $('list').innerHTML=html+'<div class="helpers">'+(quickAccess?'':shortcut)+row('help','helper','help')+'</div>';
  const el=document.querySelector('[data-row="'+active+'"]');
  $('reader').replaceChildren();
  if(!el){
@@ -215,7 +219,7 @@ function help(k){
  return faq.map(([d,e,b])=>detail(t(d,e),b)).join('');
 }
 function reader(k){
- const cap='<div class="cap"><h2>'+title(k)+'</h2></div>';
+ const cap='<div class="cap">'+icon(files[k]?'book':k,21)+'<h2>'+title(k)+'</h2></div>';
  if(!files[k])return cap+'<div class="content">'+(k==='help'?help(k):setup())+'</div>';
  const nav='<div class="tabs">'+tabs.map((key,i)=>'<button data-tab="'+key+'" aria-pressed="'+(tab===key)+'">'+t(['Anleitung','Dateien','Hilfe'][i],['Guide','Files','Help'][i])+'</button>').join('')+'</div>';
  let body=tab==='help'?help(k):tab==='files'?fileList(k):'<p>'+t(names[k][2],names[k][3])+'</p>'+(device==='pc'?pc(k):ios(k));
@@ -274,8 +278,8 @@ function range(){
  $('rangeCmd').innerHTML=ok?command("exportFromTo('"+a+"', '"+b+"')"):t('Wähle ein gültiges Start- und Enddatum.','Choose valid start and end dates.');
 }
 function goTo(id){
- if(showSearch){search='';showSearch=false;render()}
- if(id==='setup'){device='ios';render()}
+ if(search){search='';render()}
+ if(id==='setup'){device='ios';save('device',device);render()}
  change(id);
  loadSources();
 }
@@ -285,11 +289,6 @@ document.addEventListener('change',e=>{
   lang=el.value;save('lang',lang);
   const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);
   render();loadSources();
- }else if(el.id==='device'){
-  device=el.value;save('device',device);
-  if(active==='setup'&&device==='pc')change('all', 'guide',true);
-  else if(tab!=='guide')change(active,'guide',true);
-  render();if(active)renderTree(true);loadSources();
  }else if(el.id==='scope'){
   if(el.value!=='range')$('run').innerHTML=command(el.value);
   else{
@@ -308,9 +307,15 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button');
  if(!b)return;
  const d=b.dataset;
- if(b.id==='toggle'){
-  showSearch=!showSearch;search='';render();
-  $(showSearch?'find':'toggle').focus();return;
+ if(d.device){
+  if(device===d.device)return;
+  device=d.device;save('device',device);
+  if(active==='setup'&&device==='pc')change('all','guide',true);
+  else if(tab!=='guide')change(active,'guide',true);
+  render();loadSources();
+  if(active&&!wide.matches)document.querySelector('[data-row="'+active+'"]')?.scrollIntoView({block:'start'});
+  document.querySelector('[data-device="'+device+'"]').focus({preventScroll:true});
+  return;
  }
  if(d.group){
   const collapsing=expanded.has(d.group);
@@ -342,7 +347,7 @@ document.addEventListener('click',async e=>{
  else if(b.id==='copySource')copy($('source').querySelector('textarea').value);
 });
 function init(){
- search='';showSearch=false;selectRoute();
+ search='';selectRoute();
  if(active==='setup')device='ios';
  render();loadSources();
  if(active&&location.hash&&!wide.matches)document.querySelector('[data-row="'+active+'"]')?.scrollIntoView({block:'start'});
