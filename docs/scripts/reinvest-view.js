@@ -40,6 +40,18 @@
       }
     });
   }
+  // The legacy counter repeats cycle 1 for Tuesday starts. There is one
+  // result per payout. Number the displayed rows and chart together, leaving
+  // the simulation and its returned data untouched.
+  if (byId('miner-wars-toggle')) {
+    const display = window.updateResultsDisplay;
+    window.updateResultsDisplay = function (data) {
+      if (!byId('miner-wars-toggle').checked) return display(data);
+      const results = data.results.map((row,i) => ({...row,cycleNumber:i+1}));
+      const labels = results.map(row => 'Cycle '+row.cycleNumber);
+      return display({...data,results,chartData:{...data.chartData,labels}});
+    };
+  }
   const sidebar = byId('sidebar');
   function syncDrawer() {
     sidebar.inert = !sidebar.classList.contains('open');
