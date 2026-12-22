@@ -55,7 +55,16 @@ input[type=range]{direction:ltr}
 .payline label,.links button{overflow-wrap:anywhere}
 [dir=rtl] #prices button:last-child{padding-left:0;padding-inline-start:8px}
 [dir=rtl] #ledger span,[dir=rtl] #wallet span,[dir=rtl] #net,[dir=rtl] #unit{text-align:right}
-#locale-links a{color:#c6aeff;display:inline-block;padding:8px;min-height:44px;font-size:14px}#locale-links{margin-top:20px}#about-calculator{margin-top:20px}#drawer>a{font-size:16px;gap:12px;padding:10px;font-weight:600}#drawer>a svg{flex-shrink:0}#drawer>a[aria-current]{background:#302942;color:#d4beff;border-radius:10px}/* Discount-specific layout for the shared calculator theme. */
+#locale-links a{color:#c6aeff;display:inline-block;padding:8px;min-height:44px;font-size:14px}#locale-links{margin-top:20px}#about-calculator{margin-top:20px}#drawer>a{font-size:16px;gap:12px;padding:10px;font-weight:600}#drawer>a svg{flex-shrink:0}#drawer>a[aria-current]{background:#302942;color:#d4beff;border-radius:10px}#status.current{color:#86e6cb}
+.quote{gap:10px;flex-wrap:wrap}
+.quote small{color:#bcc5da;overflow-wrap:anywhere;flex:1}
+.quote button{color:#a7e9d9;font-size:13px;min-height:42px}
+.quote button:disabled{opacity:.65}
+#market .network{background:none;border:none;margin:0;padding:0;color:#b9c3d6}
+#market .network summary{cursor:pointer;display:list-item;list-style:revert;padding:9px 0;font-size:14px;line-height:1.5;min-height:40px}
+#market .network small{display:block;line-height:1.55}
+#market .network p{margin:6px 0 10px}
+/* Discount-specific layout for the shared calculator theme. */
 .heading h1 { flex: 1; hyphens: auto; overflow-wrap: anywhere }
 .heading button { max-width: 42%; white-space: normal }
 .mining-view.discount-view {
@@ -149,7 +158,7 @@ input[type=range]{direction:ltr}
 <link rel="stylesheet" href="/scripts/info.css">
 </head><body>
 <header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><select id="lang" aria-label="Language" data-language-switch><option value="en">English</option></select></nav>
-<div class=markets id=prices></div><div id=market></div><small id=status></small>
+<div class=markets id=prices></div><div id=market></div><small id=status role="status"></small>
 <details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">Meine Farm</span><small id=profile></small></summary><div id=edit></div><button class=action id=save><span data-i="Save my Farm">Farm speichern</span></button></details></section></header>
 <main><div class="row heading"><h1><span data-i="Maintenance Discount Calculator">Wartungsrabatt-Rechner</span></h1><button class=action id=take><span data-i="Take my Farm">Farm laden</span></button></div><div id=message role=status></div>
 <link rel="stylesheet" href="/scripts/mining-view.css?v=4">
@@ -207,7 +216,7 @@ input[type=range]{direction:ltr}
   </div>
 </div>
 <div class="row links"><button onclick="resetCalc()"><span data-i="Reset calculator">Rechner zurücksetzen</span></button><button onclick="resetMarket()"><span data-i="Reset market">Kurse zurücksetzen</span></button></div>
-<p><span data-i="Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.">Prototyp mit Beispielkursen. Strom 0,05 USD/kWh, Service 0,0089 USD je TH und Tag. Der Rabatt gilt für beides. Ein Monat zählt 30 Tage.</span></p>
+<p><span data-i="Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.">Strom 0,05 USD/kWh, Service 0,0089 USD je TH und Tag. Der Rabatt gilt für beides. Ein Monat zählt 30 Tage.</span></p>
 
 
 <section id="about-calculator"><h2>GoMining · <span data-i="Maintenance Discount Calculator">Wartungsrabatt-Rechner</span></h2><p id="localized-description">Berechne den geschätzten GMT-Bedarf für jede Rabattstufe und die tägliche und monatliche Ersparnis deiner GoMining-Farm.</p></section><details id="locale-links"><summary><span data-i="Language">Sprache</span></summary><a data-locale="en" lang="en" hreflang="en" href="https://hashfarm.me/en/gomining-maintenance-discount-calculator/">English</a>
@@ -233,7 +242,8 @@ input[type=range]{direction:ltr}
 <!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
 <script src="/scripts/info-labels.js"></script>
 <dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><a href="/de/gomining-calculator/" id="miningLink"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i="Mining Calculator">Mining-Rechner</span></a><a href="/de/gomining-maintenance-discount-calculator/" id="discountLink" aria-current="page"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i="Maintenance Discount Calculator">Wartungsrabatt-Rechner</span></a><a id="toolsLink" href="/exports/"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>GoMining Exports</span></a><footer><!-- hf:drawer --><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a><!-- /hf:drawer --></footer></dialog>
-<script src="/scripts/hashfarm-i18n.js"></script>
+<script src="/scripts/hashfarm-i18n.js?v=prices1"></script>
+<script src="/scripts/hashfarm-prices.js?v=1"></script>
 <script src="/scripts/hashfarm-calculations.js"></script>
 <script>
 const i18n=window.HashFarmI18n
@@ -278,6 +288,19 @@ document.querySelector('#drawer [aria-current]').onclick=e=>{
 }
 
 const q=id=>document.getElementById(id),defaults=[46821,.3222,50,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,31,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
+// Follow the market until the user edits a price. Reset always takes the newest quote.
+const examples=defaults.slice(0,3),manual=[false,false,false]
+let syncEditor=null
+const marketFeed=window.HashFarmPrices?.create((index,rate)=>{
+ if(index!==undefined){
+  defaults[index]=rate?.value??examples[index]
+  if(!manual[index]){
+   v[index]=defaults[index]
+   if(openIndex===index)syncEditor?.()
+  }
+ }
+ render()
+})
 let saved=[500,18,20],openIndex=-1,days=1
 try{saved=JSON.parse(localStorage.hfDemo3||'null')||saved}catch{}
 const draft=saved.slice()
@@ -286,21 +309,32 @@ let [min,max,step,u]=spec[i],box=document.createElement('div')
 box.className='ctrl';box.innerHTML='<div class=row><label for="'+parent+i+'">'+t(names[i])+'</label><div class=step><button aria-label="'+t('Decrease')+' '+t(names[i])+'">−</button><input id="'+parent+i+'" type=number step=any inputmode=decimal><small>'+u+'</small><button aria-label="'+t('Increase')+' '+t(names[i])+'">+</button></div></div><input type=range aria-label="'+t(names[i])+'" step=any>'
 q(parent).append(box)
 let [field,slider]=box.querySelectorAll('input'),[minus,plus]=box.querySelectorAll('button')
-function update(n,typing=false){
-a[j]=+n.toFixed(5);if(!typing)field.value=a[j]
+function sync(typing=false){
+if(!typing&&field!==document.activeElement)field.value=a[j]
 slider.min=Math.min(min,a[j]);slider.max=Math.max(max,a[j]);slider.value=a[j];slider.style.setProperty('--p',100*(a[j]-slider.min)/(slider.max-slider.min)+'%')
+}
+if(parent==='market'&&i<3)syncEditor=sync
+function update(n,typing=false){
+a[j]=+n.toFixed(5)
+if(a===v&&i<3)manual[i]=true
+sync(typing)
 if(a===v)render()
 }
 let lo=i===6?-30:i===5?0:.00001,hi=i>=5?max:1e9
 if(i===6)field.step='1';field.oninput=()=>{let n=field.valueAsNumber;if(n>=lo&&n<=hi&&(i!==6||Number.isInteger(n)))update(n,true)}
-field.onchange=field.onblur=()=>update(a[j])
+field.onchange=field.onblur=()=>{field.value=a[j];sync()}
 slider.oninput=()=>update(Math.round(+slider.value/(i===0?100:i===1?.0001:step))*(i===0?100:i===1?.0001:step))
 minus.onclick=()=>update(Math.max(i===4?Math.min(12,a[j]):i===3?Math.min(1,a[j]):lo,a[j]-step))
 plus.onclick=()=>update(Math.min(hi,a[j]+step))
-update(a[j])
+sync()
+if(a===v)render()
 }
 const calculations=window.HashFarmCalculations
-function effectiveSat(){return calculations.calculateEffectiveSatPerTH(v[2],v[6])}
+function satBase(){return !manual[2]&&marketFeed?.rates[2] ? marketFeed.rates[2].raw : v[2]}
+function effectiveSat(){
+ const result=calculations.calculateEffectiveSatPerTH(satBase(),v[6])
+ return !manual[2]&&marketFeed?.rates[2] ? Math.ceil(result) : result
+}
 function pct(){return (v[6]>0?'+':'')+num(v[6])+'%'}
 const fields=['vip','service','solo','liquid','locked','target']
 function paintDiscount(){
@@ -360,28 +394,73 @@ function resetCalc(){
 }
 
 
+function quoteTime(rate){
+ const date=new Date(rate.at)
+ if(rate.daily)return date.toLocaleDateString(locale,{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'})
+ return date.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'})
+}
+function paintPrices(){
+ const status=q('status'),rates=marketFeed?.rates||[null,null,null]
+ const pending=marketFeed?.running
+ const missing=rates.findIndex((r,i)=>!r&&!manual[i])
+ const old=r=>r&&!r.daily&&Date.now()-r.at>15*60000
+ const dated=rates.findIndex((r,i)=>!manual[i]&&(r?.daily||old(r)))
+ const simulated=manual.some(Boolean)||v[6]!==0
+ const describe=(r,i)=>!r?(pending?'…':i===2?t('Simulation'):t('Demo prices')):
+  (r.daily?t('Daily price'):old(r)?t('Last price'):i===2?t('Network estimate'):t('Prices'))+' · '+r.source+' · '+
+  (old(r)?new Date(r.at).toLocaleString(locale):quoteTime(r))
+ const details=rates.map((r,i)=>names[i]+' · '+(manual[i]?t('Simulation')+' · ':'')+describe(r,i))
+ status.title=details.join('\n')
+ status.className=''
+ if(missing!==-1){
+  const one=rates.filter((r,i)=>!r&&!manual[i]).length===1
+  status.textContent=(one?names[missing]+' · ':'')+(pending?t('Prices')+' …':missing===2?t('Simulation'):t('Demo prices'))
+ }else if(dated!==-1){
+  const r=rates[dated]
+  status.textContent=(r.daily?t('Daily price'):t('Last price'))+' · '+(old(r)?new Date(r.at).toLocaleDateString(locale):quoteTime(r))
+ }else if(simulated){
+  status.textContent=v[6]?t('Simulation')+' · '+pct():manual[2]?t('Simulation'):t('Simulated market')
+ }else{
+  status.className='current'
+  status.textContent=t('Prices')+' · '+quoteTime(rates[0].at<rates[1].at?rates[0]:rates[1])
+ }
+ const info=q('priceInfo')
+ if(info){
+  const latest=rates[openIndex]
+  if(openIndex===2 && q('satDetails'))q('satDetails').parentElement.hidden=!latest
+  if(openIndex===2 && latest && q('satDetails')){
+   info.textContent=t('Base')+' · '+num(latest.raw,4)+' → '+latest.value+' SAT/TH'
+   q('satDetails').textContent=latest.source+' · '+quoteTime(latest)+' · #'+latest.height+' · '+t('Difficulty')+' '+num(latest.difficulty/1e12,3)+' T · '+t('Fees')+' Ø '+num(latest.average/1e8,6)+' BTC ('+latest.count+' '+t('blocks')+')'
+  }else info.textContent=describe(latest,openIndex)+(latest?' · $'+num(latest.value,4):'')
+  q('refreshPrices').disabled=!!pending||!marketFeed
+  q('refreshPrices').textContent=t('Refresh')+(pending?' …':'')
+ }
+}
 function paintHeader(){
-const sat=v[2],diff=v[6]
-Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
-q('prices').lastElementChild.innerHTML='<small>SAT/TH</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
-q('status').textContent=diff?t('Simulation')+' · '+t('Base')+' '+num(sat)+' SAT/TH · '+t('Difficulty')+' '+pct():v.slice(0,3).some((x,i)=>x!==defaults[i])?t('Simulated market'):t('Demo prices')
+const sat=satBase(),diff=v[6]
+Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(manual[i]||defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
+q('prices').lastElementChild.innerHTML='<small>SAT/TH'+(manual[2]?' *':'')+'</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
+paintPrices()
 if(q('trend')){
-q('trend').innerHTML=t('Base')+' '+num(sat)+' SAT/TH &nbsp; ÷ &nbsp; '+num(1+diff/100,5)+'<br><strong>'+num(effectiveSat())+' SAT/TH</strong> &nbsp; '+(diff<0?'+':'')+num((1/(1+diff/100)-1)*100)+'% '+t('reward')
+q('trend').innerHTML=t('Base')+' '+num(sat,4)+' SAT/TH &nbsp; ÷ &nbsp; '+num(1+diff/100,5)+'<br><strong>'+num(effectiveSat())+' SAT/TH</strong> &nbsp; '+(diff<0?'+':'')+num((1/(1+diff/100)-1)*100)+'% '+t('reward')
 Array.from(q('presets').children).forEach(b=>b.classList.toggle('on',+b.value===diff))
 }
 }
 function render(){paintHeader();paintDiscount()}
 
-function show(i){openIndex=i;q('market').replaceChildren();if(i>=0){control('market',i);
+function show(i){syncEditor=null;openIndex=i;q('market').replaceChildren();if(i>=0){control('market',i);
+q('market').insertAdjacentHTML('beforeend','<div class="row quote"><small id="priceInfo"></small><button id="refreshPrices"></button></div>')
+q('refreshPrices').onclick=()=>marketFeed?.refresh()
 if(i===2){
 q('market').querySelector('label').textContent=t('Base')+' SAT/TH'
+q('market').insertAdjacentHTML('beforeend','<details class="network"><summary>'+t('Network estimate')+' · mempool.space</summary><small id="satDetails"></small><p>'+t('Rounded up per day. Pool payouts may differ.')+'</p></details>')
 q('market').insertAdjacentHTML('beforeend','<div id=extra></div><div class=row id=presets></div><div id=trend></div><p>'+t('Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.')+'</p>')
 control('extra',6)
 for(const n of [-10,-5,0,5,10]){
 let btn=document.createElement('button');btn.value=n;btn.textContent=(n>0?'+':'')+n+'%';btn.onclick=()=>{v[6]=n;show(2)};q('presets').append(btn)}
 }
 q('market').insertAdjacentHTML('beforeend','<div class="row links"><button onclick="resetMarket()">'+t('Reset market')+'</button><button onclick="show(-1)">'+t('Done')+'</button></div>')}render()}
-function resetMarket(){v[6]=0;v.splice(0,3,...defaults.slice(0,3));show(openIndex)}
+function resetMarket(){manual.fill(false);v[6]=0;v.splice(0,3,...defaults.slice(0,3));show(openIndex)}
 function calc(){q('controls').replaceChildren();[3,4].forEach(i=>control('controls',i))}
 
 function profile(){q('profile').textContent=num(saved[0])+' TH · '+num(saved[1])+' W/TH'}
@@ -412,5 +491,6 @@ q('edit').replaceChildren()
 profile();calc();show(openIndex)
 }
 profile();calc()
+marketFeed?.start()
 </script></body></html>
 
