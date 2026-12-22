@@ -1,4 +1,4 @@
-import {schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=seo1';
+import {schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=photos1';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -23,7 +23,7 @@ const paths={
   arrow:'M5 19 19 5M6 5h13v13',minus:'M5 12h14'
 };
 const icon=(key,s=18)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
-import {messages} from './messages.js?v=seo1';
+import {messages} from './messages.js?v=photos1';
 const {meta,translate,detect}=window.HashFarmI18n;
 const stored=()=>{try{return localStorage.getItem('hfLanguage')}catch{return null}};
 const langSelect=$('lang');
@@ -195,7 +195,37 @@ function efficiency(){
       <div class="private"><strong>${fmt(P.w)}</strong><small>Ø W/TH</small></div></div><div>${legend}</div></div>
     <small class="center">${L.distribution}</small></article>`;
 }
-function rig(m){
+let photosEnabled=false;
+function photoSetting(){
+  if(demo||!P.items.length)return '';
+  const count=P.items.filter(m=>m.image||m.thumbnail).length;
+  if(!count)return `<p class="photo-hint"><a class="link" href="${toolsUrl()}" target="_blank" rel="noopener">${L.photoExport} ${icon('arrow',14)}</a></p>`;
+  return `<label class="photo-option"><input type="checkbox" class="photo-check" ${photosEnabled?'checked':''}>
+    <span>${L.photos} <small dir="ltr">${count} / ${P.items.length}</small></span></label>`;
+}
+function rig(m,large=false){
+  if(!hidden && photosEnabled && (m.image||m.thumbnail)){
+    const [main,backup]=large?[m.image,m.thumbnail]:[m.thumbnail,m.image];
+    const fallback=main&&backup&&main!==backup?` data-backup="${esc(backup)}"`:'';
+    return `<span aria-hidden="true" class="miner-photo rig${large?' photo-detail':''}">
+      ${rigIcon(m)}<img width="96" height="96" alt="" referrerpolicy="no-referrer" loading="${large?'eager':'lazy'}" decoding="async"${fallback} src="${esc(main||backup)}"></span>`;
+  }
+  return rigIcon(m);
+}
+document.addEventListener('load',event=>{
+  const img=event.target;
+  if(img.parentElement?.classList.contains('miner-photo')) img.classList.add('ready');
+},true);
+document.addEventListener('error',event=>{
+  const img=event.target;
+  if(!img.parentElement?.classList.contains('miner-photo'))return;
+  if(img.dataset.backup){
+    const src=img.dataset.backup;
+    delete img.dataset.backup;
+    img.src=src;
+  }else img.remove();
+},true);
+function rigIcon(m){
   const c=m.ai?'#fd85b9':palette[group(m.w)]||palette[0];
   return `<svg class="rig" viewBox="0 0 48 48" style="color:${c}" aria-hidden="true">
     <rect width="48" height="48" rx="11" fill="currentColor" opacity=".12"/>
@@ -349,6 +379,7 @@ function miners(){
     <div class="tools"><label>${icon('search')}<input type="search" id="search" aria-label="${L.search}" placeholder="${L.search}" value="${esc(search)}"></label>
     <select aria-label="${L.power}" id="filter">${options({all:L.allMiners,btc:'BTC · '+L.miners,ai:'AI · '+L.miners,...Object.fromEntries(groups.map((g,i)=>[i,g+'/TH']))},filter)}</select>
     <select aria-label="${L.sort}" id="sort">${options({ref:L.value+' ↓',h:L.power+' ↓',w:'W/TH ↓',diff:L.difference+' ↓',cost:L.cost+' ↓'},sort)}</select></div>
+    ${photoSetting()}
     <small>${L.value+' · Δ ('+L.buy+' + '+L.upgrades+')'}</small>
     <div id="list"></div></article>${warnings()}`;
 }
@@ -359,7 +390,7 @@ function listMiners(){
   $('list').innerHTML=list.length?list.map(minerRow).join(''):empty(L.noResults,P.items.length?'resetFilter':'import',P.items.length?L.clear:L.importCSV);
 }
 function detail(m){
-  openModal(L.miners+' #'+esc(m.id),`<div class="row">${rig(m)}<h2>${esc(m.name)}</h2></div>
+  openModal(L.miners+' #'+esc(m.id),`<div class="row">${rig(m,true)}<h2>${esc(m.name)}</h2></div>
     ${pair(L.power,qty(m.h)+(m.ai?' TF':' TH'))}
     ${m.ai?'':pair(tr('Efficiency'),qty(m.w)+' W/TH')}
     ${pair(L.value,money(m.ref))}
@@ -472,6 +503,7 @@ function uploader(){
   openModal(L.importCSV,`<p>${L.intro}</p>
     <a class="link" href="${toolsUrl()}" target="_blank" rel="noopener">${L.guide} ${icon('arrow',15)}</a>
     <div id="drop">${icon('upload',27)}${btn('pick',L.pick,'primary')}<small>${L.drop}</small></div>
+    ${photoSetting()}
     <p id="status" role="status">${demo?L.replace:L.new} ${L.reload}</p>
     ${btn('info',L.sources,'link')}
     <h3>${demo?L.supported:L.overview}</h3>
@@ -494,6 +526,7 @@ async function loadFiles(files){
     refresh();
     openModal(L.done,`<p>${L.local}</p>
       ${Object.entries(next.counts).map(([k,n])=>pair(label(k),rowCount(n))).join('')}
+      ${next.counts.farm!==undefined||next.counts.ai!==undefined?photoSetting():''}
       ${notes.map(n=>`<p class="amber">${esc(showNote(n))}</p>`).join('')}
       ${warnings()}${next.counts.wars!==undefined?btn('wars','Miner Wars →','primary'):''}
       ${P.items.length||next.counts.wars===undefined?btn('show',P.items.length?tr('My Farm')+' →':I.series.length?L.income+' →':L.data+' →','primary'):''}`);
@@ -536,6 +569,7 @@ document.addEventListener('click',e=>{
     case 'show':go(P.items.length?'home':I.series.length?'income':'data');break;
     case 'clear':case 'demo':
       if(Object.keys(data).length&&!confirm(L.confirm))break;
+      photosEnabled=false;
       demo=cmd==='demo';data=demo?example():{};tf=demo?20:0;notes=[];
       search=query=selection='';filter='all';sim={...defaults};refresh();go(demo?'home':'data');break;
   }
@@ -552,6 +586,11 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const {id,value}=e.target;
+  if(e.target.classList.contains('photo-check')){
+    photosEnabled=e.target.checked;
+    render();
+    return;
+  }
   if(id==='currency'){unit=value;render()}
   if(id==='source'){source=value;query='';limit=40;render()}
   if(id==='sort'){sort=value;listMiners()}

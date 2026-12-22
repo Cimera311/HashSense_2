@@ -34,7 +34,7 @@ const groups=[
 const modules=['balances','miners','income','wars','referrals','referralUsers','transactions','cards'];
 const files={
  miners:[
- ['Bestand','Current miners','gomining-current-miners-@.csv','Miner ID · Hashrate · Energy Efficiency · Status','Für den Farmwert genügt diese Datei. Die ID verbindet den Miner mit seiner Historie. Hashrate und Effizienz beschreiben seine Leistung und den Verbrauch pro TH.','This file is enough to value your farm. The ID links a miner to its history. Hashrate and efficiency describe power and energy use per TH.'],
+ ['Bestand','Current miners','gomining-current-miners-@.csv','Miner ID · Hashrate · Energy Efficiency · Status · Image URL · Small Image URL','Für den Farmwert genügt diese Datei. Die ID verbindet den Miner mit seiner Historie. Für Minerbilder den Bestand neu exportieren und die Bilder beim Import aktivieren. Auf dem iPhone zuerst den Code im Kurzbefehl aktualisieren.','This file is enough to value your farm. The ID links a miner to its history. For miner pictures, export a fresh inventory and enable images on import. On iPhone, update the code in your shortcut first.'],
  ['Käufe','Purchases','gomining-purchases-@.csv','Miner ID · Date · Price · Currency','Der Kaufpreis steht in der angegebenen Währung. Bei Sammelkäufen die Zuordnung zum Miner prüfen.','Read the purchase price in the stated currency. Check miner IDs for bundled purchases.'],
  ['Upgrades','Upgrades','gomining-upgrades-@.csv','Upgrade Type · From Value · To Value · Cost (GMT) · Cost (USDT)','Vergleiche alten und neuen Wert. Die beiden Kostenspalten können dasselbe Upgrade in zwei Währungen zeigen. Nur einmal zählen.','Compare old and new values. Both cost columns may represent the same upgrade in different currencies. Count it once.'],
  ['Verkäufe','Sales','gomining-sales-@.csv','Price For Buyer · You Get · Fee Amount · Currency','„You Get“ ist der berechnete Erlös nach Gebühren. Gleiche ihn mit der Buchung in deiner Wallet ab.','“You Get” is the estimated amount after fees. Compare it with the credit in your wallet.']],
@@ -147,7 +147,7 @@ function renderTree(focus=false){
 }
 function setup(){
  const apple='https://support.apple.com/'+t('de-de','en-us')+'/guide/shortcuts/';
- return '<p>'+t('Einmal einrichten, danach startest du alle acht Exporte über „Teilen“ in Safari. Wenn dein HashFarm-Menü schon funktioniert, kannst du es weiterverwenden.','Set this up once to access all eight exports from Share in Safari. If your existing HashFarm menu works, keep using it.')+'</p>'+
+ return '<p>'+t('Einmal einrichten, danach startest du alle acht Exporte über „Teilen“ in Safari. Schon eingerichtet? Für Minerbilder unten „iPhone-Code kopieren“ antippen und den bisherigen Code in „JavaScript auf Webseite ausführen“ ersetzen. Danach „Meine Miner“ neu exportieren.','Set this up once to access all eight exports from Share in Safari. Already set up? For miner images, tap “Copy iPhone code” below, replace the code in “Run JavaScript on Webpage” and export “My miners” again.')+'</p>'+
  steps([
   t('<b>Skripte erlauben</b><p>Suche in den iPhone-Einstellungen nach „Kurzbefehle“. Öffne „Erweitert“ und aktiviere „Ausführen von Skripten erlauben“. Prüfe fremden Code immer vor dem Ausführen.</p>','<b>Allow scripts</b><p>Search iPhone Settings for Shortcuts. Under Advanced, enable Allow Running Scripts. Always review code before running it.</p>'),
   t('<b>Neuen Kurzbefehl anlegen</b><p>Öffne die App „Kurzbefehle“. Tippe oben auf + und gib dem Kurzbefehl den Namen „HashFarm Export“.</p>','<b>Create a shortcut</b><p>Open Shortcuts, tap + and name the shortcut “HashFarm Export”.</p>'),
@@ -254,7 +254,7 @@ async function source(key){
  const path=script(key);
  const text=async url=>{
   if(cache.has(url))return cache.get(url);
-  const r=await fetch(url,{redirect:'error'});
+  const r=await fetch(url,{redirect:'error',cache:'no-cache'});
   if(!r.ok)throw Error('load');
   const body=await r.text();
   if(!body.trim()||/^\s*</.test(body))throw Error('unexpected content');

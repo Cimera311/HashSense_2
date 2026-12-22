@@ -159,6 +159,17 @@ function index(rows=[]){
   }
   return map;
 }
+// Images belong to this inventory row. Collection numbers and token IDs
+// are not globally unique and cannot reconstruct generated image filenames.
+function picture(value,id) {
+  if (!value || typeof value !== 'string' || value.length>1024) return '';
+  const src=value.trim().split(/[?#]/,1)[0];
+  const match=src.match(/^https:\/\/storage\.googleapis\.com\/(gmt-(?:gendalf|public)-prod)\/([a-zA-Z0-9_./%+@ -]+\.(?:png|jpe?g|webp|gif|avif))$/i);
+  if (!match || src.includes('..') || /%(?!20)/i.test(src)) return '';
+  const generated=match[2].match(/^[a-f\d-]{36}-(\d+)-[a-f\d-]{36}(?:-small)?\./i);
+  if (generated && generated[1]!==String(id)) return '';
+  return src;
+}
 export function portfolio(data,tf){
   const buys=index(data.buys),sold=index(data.sales),ups=index(data.ups);
   const items=[...data.farm||[],...data.ai||[]].map(r=>{
@@ -167,7 +178,9 @@ export function portfolio(data,tf){
     const ai=!!(isAI(r)||isAI(purchase)),h=number(r.TF??r.Hashrate),w=ai?NaN:number(r['Energy Efficiency']);
     const ref=h>0?h*(ai?(tf>0?tf:NaN):price(w,h)):NaN;
     const buy=convert(purchase),up=data.ups?sum(u,upgrade):NaN,cost=buy+up;
-    return {id,name:r['Miner Name']||r.Collection||(ai?'AI Box':'Miner'),collection:r.Collection||'',ai,h,w,
+    const image=picture(r['Image URL']||r.imageUrl,id);
+    const thumbnail=picture(r['Small Image URL']||r.smallImageUrl,id);
+    return {id,image,thumbnail,name:r['Miner Name']||r.Collection||(ai?'AI Box':'Miner'),collection:r.Collection||'',ai,h,w,
       ref,buy,up,cost,diff:ref-cost,purchase,ups:u,status:r.Status,ambiguous:p.length>1||sold.has(id)};
   });
   const btc=items.filter(m=>!m.ai&&m.h>0&&m.w>0),ai=items.filter(m=>m.ai&&m.h>0);

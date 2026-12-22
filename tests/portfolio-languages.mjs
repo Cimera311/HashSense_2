@@ -59,3 +59,43 @@ for(const lang of languages){
  run('sources();uploader()');check();
 }
 console.log(languages.length+' languages, 40 menus, 5 views, dialogs, CSV import, Miner Wars and state retention OK');
+
+// Exercise only the inventory transformations. No account or network is needed.
+const uuid='00000000-0000-4000-8000-000000000000';
+const bucket='https://storage.googleapis.com/gmt-gendalf-prod/';
+const imageUrl=bucket+uuid+'-111-'+uuid+'.png';
+const smallImageUrl=bucket+uuid+'-111-'+uuid+'-small.png';
+const legacy='https://storage.googleapis.com/gmt-public-prod/nft/greedy_miner_1.jpeg';
+for(const name of ['getthemall-export','miners-exportall_purchase_upgrades_sales_current_approved']){
+ const body=read('src/scripts/console_scripts/gomining-'+name+'.js');
+ const funcs=['getCollectionName','formatNumber','parseCurrentMiners','generateCurrentMinersCSV'].map(fn=>
+   body.match(new RegExp('function '+fn+'\\([\\s\\S]*?\\n}'))[0]).join('\n');
+ const miners=[
+   {id:111,name:'Mine; "A"',power:4.5,energyEfficiency:15,imageUrl:imageUrl+'?private=example',smallImageUrl},
+   {id:222,name:'Greedy',power:2,energyEfficiency:12,imageUrl:legacy},
+   {id:333,name:'Missing',power:1,energyEfficiency:20},
+   {id:444,name:'Rejected',power:1,energyEfficiency:20,imageUrl:'https://example.org/a.png',smallImageUrl:'=1+1'}
+ ];
+ const inventory=vm.runInNewContext(funcs+'\ngenerateCurrentMinersCSV(parseCurrentMiners(miners))',{miners});
+ assert.doesNotMatch(inventory,/private|example.org|=1\+1/);
+ const {data}=await D.ingest([csv(inventory)],{});
+ const p=D.portfolio(data,0);
+ assert.equal(p.th,8.5);
+ assert.equal(p.items[0].name,miners[0].name);
+ assert.deepEqual(p.items.map(m=>m.image),[imageUrl,legacy,'','']);
+ assert.equal(p.items[0].thumbnail,smallImageUrl);
+ context.sample=data;
+ run('demo=false;data=sample;photosEnabled=false;refresh()');
+ assert.doesNotMatch(run('minerRow(P.items[0])'),/<img/);
+ assert.match(run('photoSetting()'),/2 \/ 4/);
+ run('photosEnabled=true');
+ assert.ok(run('minerRow(P.items[0])').includes('src="'+smallImageUrl+'"'));
+ assert.ok(run('rig(P.items[0],true)').includes('src="'+imageUrl+'"'));
+ assert.doesNotMatch(run('minerRow(P.items[2])'),/<img/);
+ assert.doesNotMatch(run('hidden=true;minerRow(P.items[0])'),/<img/);
+ run('hidden=false');
+ for(const url of [imageUrl.replace('-111-','-222-'),bucket+'../other.png',bucket+'%2e%2e/other.png','https://storage.googleapis.com/other/p.png','javascript:alert(1)']){
+   assert.equal(D.portfolio({farm:[{'Miner ID':'111',imageUrl:url}]},0).items[0].image,'');
+ }
+}
+console.log('Inventory images OK: both exporters, quoted names, old collections, IDs, fallback and privacy');

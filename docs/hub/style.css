@@ -331,3 +331,15 @@ header{background:#11131c}
 #portfolioIntro a{display:inline-block;color:#c6aeff;padding:8px 0}
 #files[hidden]{display:none}
 [dir=rtl] .delta b,[dir=rtl] .amount{direction:ltr;text-align:right;unicode-bidi:isolate}
+
+/* Keep the original placeholder in place until the artwork has decoded. */
+.miner-photo{position:relative;display:inline-grid;flex:none;place-items:center;isolation:isolate;border-radius:11px;overflow:hidden;background:#212233}
+.miner-photo>.rig,.miner-photo>img{width:100%;height:100%;position:absolute;inset:0}
+.miner-photo>img{object-fit:contain;opacity:0}
+.miner-photo>img.ready{opacity:1}
+.miner-photo:has(>img.ready)>.rig{visibility:hidden}
+.miner-photo.photo-detail{width:clamp(72px,23vw,110px);height:clamp(72px,23vw,110px);border-radius:16px}
+.photo-option{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-size:14px;color:var(--white);margin:8px 0}
+.photo-option small{white-space:nowrap;margin-inline-start:5px}
+.photo-option input.photo-check{width:19px;height:19px;flex:none;accent-color:var(--accent);margin:0;padding:0;cursor:pointer}
+.photo-hint{margin:8px 0}

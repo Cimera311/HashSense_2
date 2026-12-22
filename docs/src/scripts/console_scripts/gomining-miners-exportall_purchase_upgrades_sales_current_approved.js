@@ -239,16 +239,24 @@ function parseCurrentMiners(miners) {
             status: miner.status || 'active',
             ownerSince: miner.createdAt ? new Date(miner.createdAt).toISOString().split('T')[0] : '',
             lastUpdate: miner.updatedAt ? new Date(miner.updatedAt).toISOString().split('T')[0] : '',
-            nftCollectionId: miner.nftCollectionId || ''
+            nftCollectionId: miner.nftCollectionId || '',
+            imageUrl: miner.imageUrl || '',
+            smallImageUrl: miner.smallImageUrl || ''
         };
     });
 }
 
 function generateCurrentMinersCSV(data) {
-    const headers = ['Miner ID', 'Miner Name', 'Collection', 'Hashrate', 'Energy Efficiency', 'Level', 'Unit', 'Status', 'Owner Since', 'Last Update', 'Collection ID'];
+    const headers = ['Miner ID', 'Miner Name', 'Collection', 'Hashrate', 'Energy Efficiency', 'Level', 'Unit', 'Status', 'Owner Since', 'Last Update', 'Collection ID', 'Image URL', 'Small Image URL'];
+    // Keep only public GoMining image paths, without query strings or access keys.
+    const picture = value => {
+        if (typeof value !== 'string') return '';
+        const path = value.trim().split(/[?#]/, 1)[0];
+        return /^https:\/\/storage\.googleapis\.com\/gmt-(?:gendalf|public)-prod\/[a-zA-Z0-9_./%+@ -]+\.(?:png|jpe?g|webp|gif|avif)$/i.test(path) && !path.includes('..') ? path : '';
+    };
     const rows = data.map(d => [
         d.minerId,
-        `"${d.minerName}"`,
+        `"${String(d.minerName).replace(/"/g, '""')}"`,
         d.collection,
         formatNumber(d.hashrate),
         formatNumber(d.energyEfficiency),
@@ -257,7 +265,9 @@ function generateCurrentMinersCSV(data) {
         d.status,
         d.ownerSince,
         d.lastUpdate,
-        d.nftCollectionId
+        d.nftCollectionId,
+        picture(d.imageUrl),
+        picture(d.smallImageUrl)
     ]);
     
     return [headers, ...rows].map(row => row.join(';')).join('\n');
@@ -444,7 +454,7 @@ function generatePurchaseCSV(data) {
         d.date,
         d.time,
         d.minerId,
-        `"${d.minerName}"`,
+        `"${String(d.minerName).replace(/"/g, '""')}"`,
         d.collection,
         formatNumber(d.hashrate),
         d.unit,
@@ -463,7 +473,7 @@ function generateUpgradeCSV(data) {
         d.date,
         d.time,
         d.minerId,
-        `"${d.minerName}"`,
+        `"${String(d.minerName).replace(/"/g, '""')}"`,
         d.collection,
         d.upgradeType,
         formatNumber(d.fromValue),
@@ -483,7 +493,7 @@ function generateSalesCSV(data) {
         d.date,
         d.time,
         d.minerId,
-        `"${d.minerName}"`,
+        `"${String(d.minerName).replace(/"/g, '""')}"`,
         d.collection,
         formatNumber(d.hashrate),
         formatNumber(d.energyEfficiency),

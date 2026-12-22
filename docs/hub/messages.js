@@ -1,6 +1,8 @@
 // Interface text only. CSV headers and user data retain their original format.
 export const messages = {
   "en": {
+    "photos": "Load miner images from Google Cloud",
+    "photoExport": "Export Current Miners again for images",
     "overview": "Overview",
     "miners": "Miners",
     "income": "Income",
@@ -112,6 +114,8 @@ export const messages = {
     "description": "Import GoMining CSVs to estimate farm value, compare miner costs and review Bitcoin earnings and Miner Wars rewards. Your files stay in this browser tab."
   },
   "de": {
+    "photos": "Minerbilder von Google Cloud laden",
+    "photoExport": "Für Minerbilder den Bestand neu exportieren",
     "overview": "Übersicht",
     "miners": "Miner",
     "income": "Erträge",
@@ -223,6 +227,8 @@ export const messages = {
     "description": "Importiere deine GoMining-CSVs, schätze den Farmwert und vergleiche Kosten, Bitcoin-Erträge und Miner Wars. Deine Dateien bleiben in diesem Browser-Tab."
   },
   "es": {
+    "photos": "Cargar imágenes de los mineros desde Google Cloud",
+    "photoExport": "Vuelve a exportar tus mineros para ver las imágenes",
     "overview": "Resumen",
     "miners": "Mineros",
     "income": "Ingresos",
@@ -334,6 +340,8 @@ export const messages = {
     "description": "Importa tus CSV de GoMining para estimar el valor de tu granja y comparar costes, ingresos en bitcoin y premios de Miner Wars. Los archivos se quedan en esta pestaña."
   },
   "fr": {
+    "photos": "Charger les images des mineurs depuis Google Cloud",
+    "photoExport": "Réexporter les mineurs pour voir les images",
     "overview": "Accueil",
     "miners": "Mineurs",
     "income": "Revenus",
@@ -445,6 +453,8 @@ export const messages = {
     "description": "Importez vos CSV GoMining pour estimer la valeur de votre ferme et comparer les coûts, les revenus en bitcoin et les gains de Miner Wars. Vos fichiers restent dans cet onglet."
   },
   "it": {
+    "photos": "Carica le immagini dei miner da Google Cloud",
+    "photoExport": "Esporta di nuovo i miner per vedere le immagini",
     "overview": "Sintesi",
     "miners": "Miner",
     "income": "Ricavi",
@@ -556,6 +566,8 @@ export const messages = {
     "description": "Importa i CSV di GoMining per stimare il valore della farm e confrontare costi, ricavi in bitcoin e premi di Miner Wars. I file restano in questa scheda."
   },
   "pt-BR": {
+    "photos": "Carregar imagens dos mineradores do Google Cloud",
+    "photoExport": "Exporte seus mineradores novamente para ver as imagens",
     "overview": "Resumo",
     "miners": "Mineradores",
     "income": "Ganhos",
@@ -667,6 +679,8 @@ export const messages = {
     "description": "Importe os CSVs da GoMining para estimar o valor da fazenda e comparar custos, ganhos em bitcoin e recompensas de Miner Wars. Os arquivos ficam nesta aba."
   },
   "ru": {
+    "photos": "Загрузить изображения майнеров из Google Cloud",
+    "photoExport": "Повторите экспорт майнеров для получения изображений",
     "overview": "Обзор",
     "miners": "Майнеры",
     "income": "Доход",
@@ -778,6 +792,8 @@ export const messages = {
     "description": "Загрузите CSV из GoMining, чтобы оценить стоимость фермы, сравнить затраты, доход в биткоинах и награды Miner Wars. Файлы остаются в этой вкладке."
   },
   "tr": {
+    "photos": "Madenci görsellerini Google Cloud’dan yükle",
+    "photoExport": "Görseller için madencileri yeniden dışa aktar",
     "overview": "Özet",
     "miners": "Cihazlar",
     "income": "Gelir",
@@ -889,6 +905,8 @@ export const messages = {
     "description": "GoMining CSV dosyalarını içe aktarın, çiftliğinizin değerini tahmin edin ve masrafları, Bitcoin gelirlerini ve Miner Wars ödüllerini karşılaştırın. Dosyalar bu sekmede kalır."
   },
   "pl": {
+    "photos": "Wczytaj zdjęcia koparek z Google Cloud",
+    "photoExport": "Ponownie wyeksportuj koparki, aby zobaczyć zdjęcia",
     "overview": "Przegląd",
     "miners": "Koparki",
     "income": "Dochód",
@@ -1000,6 +1018,8 @@ export const messages = {
     "description": "Zaimportuj pliki CSV z GoMining, aby oszacować wartość farmy i porównać koszty, przychody w bitcoinach oraz nagrody Miner Wars. Pliki pozostają w tej karcie."
   },
   "nl": {
+    "photos": "Afbeeldingen van miners laden via Google Cloud",
+    "photoExport": "Exporteer je miners opnieuw voor afbeeldingen",
     "overview": "Overzicht",
     "miners": "Miners",
     "income": "Inkomsten",
@@ -1111,6 +1131,8 @@ export const messages = {
     "description": "Importeer GoMining-CSV’s om de waarde van je farm te schatten en kosten, bitcoinopbrengsten en Miner Wars-beloningen te vergelijken. Bestanden blijven in dit tabblad."
   },
   "uk": {
+    "photos": "Завантажити зображення майнерів із Google Cloud",
+    "photoExport": "Експортуйте майнери ще раз для отримання зображень",
     "overview": "Огляд",
     "miners": "Майнери",
     "income": "Дохід",
@@ -1222,6 +1244,8 @@ export const messages = {
     "description": "Імпортуйте CSV з GoMining, щоб оцінити вартість ферми, порівняти витрати, доходи в біткоїнах і винагороди Miner Wars. Файли залишаються в цій вкладці."
   },
   "ro": {
+    "photos": "Încarcă imaginile minerilor din Google Cloud",
+    "photoExport": "Exportă din nou minerii pentru a vedea imaginile",
     "overview": "Sumar",
     "miners": "Mineri",
     "income": "Venituri",
@@ -1333,6 +1357,8 @@ export const messages = {
     "description": "Importă fișierele CSV din GoMining pentru a estima valoarea fermei și a compara costurile, veniturile în bitcoin și recompensele Miner Wars. Fișierele rămân în această filă."
   },
   "cs": {
+    "photos": "Načíst obrázky těžařů z Google Cloud",
+    "photoExport": "Pro obrázky znovu exportujte těžaře",
     "overview": "Přehled",
     "miners": "Těžaři",
     "income": "Výnosy",
@@ -1444,6 +1470,8 @@ export const messages = {
     "description": "Importujte CSV z GoMining, odhadněte hodnotu farmy a porovnejte náklady, příjmy v bitcoinech a odměny Miner Wars. Soubory zůstanou na této kartě."
   },
   "id": {
+    "photos": "Muat gambar miner dari Google Cloud",
+    "photoExport": "Ekspor ulang miner untuk melihat gambar",
     "overview": "Ringkasan",
     "miners": "Penambang",
     "income": "Hasil",
@@ -1555,6 +1583,8 @@ export const messages = {
     "description": "Impor CSV GoMining untuk memperkirakan nilai farm serta membandingkan biaya, pendapatan bitcoin, dan hadiah Miner Wars. File tetap berada di tab ini."
   },
   "vi": {
+    "photos": "Tải ảnh máy đào từ Google Cloud",
+    "photoExport": "Xuất lại danh sách máy đào để xem ảnh",
     "overview": "Tổng quan",
     "miners": "Máy đào",
     "income": "Thu nhập",
@@ -1666,6 +1696,8 @@ export const messages = {
     "description": "Nhập tệp CSV từ GoMining để ước tính giá trị trang trại và so sánh chi phí, thu nhập bitcoin cùng phần thưởng Miner Wars. Tệp chỉ nằm trong thẻ này."
   },
   "ja": {
+    "photos": "Google Cloud からマイナー画像を読み込む",
+    "photoExport": "画像を表示するにはマイナーを再エクスポート",
     "overview": "概要",
     "miners": "マイナー",
     "income": "収益",
@@ -1777,6 +1809,8 @@ export const messages = {
     "description": "GoMining の CSV を読み込んでファームの価値を見積もり、マイナーのコスト、ビットコイン収益、Miner Wars の報酬を比較できます。ファイルはこのタブ内でのみ処理されます。"
   },
   "ko": {
+    "photos": "Google Cloud에서 채굴기 이미지 불러오기",
+    "photoExport": "이미지를 보려면 채굴기 목록을 다시 내보내세요",
     "overview": "개요",
     "miners": "채굴기",
     "income": "수익",
@@ -1888,6 +1922,8 @@ export const messages = {
     "description": "GoMining CSV를 가져와 팜 가치를 추정하고 채굴기 비용, 비트코인 수익 및 Miner Wars 보상을 비교하세요. 파일은 이 탭에서만 처리됩니다."
   },
   "zh": {
+    "photos": "从 Google Cloud 加载矿机图片",
+    "photoExport": "重新导出矿机列表以查看图片",
     "overview": "概览",
     "miners": "矿机",
     "income": "收益",
@@ -1999,6 +2035,8 @@ export const messages = {
     "description": "导入 GoMining 的 CSV 文件，估算矿场价值，比较矿机成本、比特币收益和 Miner Wars 奖励。文件只在当前浏览器标签页内处理。"
   },
   "hi": {
+    "photos": "Google Cloud से माइनर की तस्वीरें लोड करें",
+    "photoExport": "तस्वीरों के लिए माइनर की सूची दोबारा एक्सपोर्ट करें",
     "overview": "सारांश",
     "miners": "माइनर",
     "income": "आय",
@@ -2110,6 +2148,8 @@ export const messages = {
     "description": "GoMining की CSV फ़ाइलें इंपोर्ट करके फ़ार्म का अनुमानित मूल्य देखें और लागत, बिटकॉइन आय तथा Miner Wars के रिवॉर्ड की तुलना करें। फ़ाइलें इसी टैब में रहती हैं।"
   },
   "ar": {
+    "photos": "تحميل صور أجهزة التعدين من Google Cloud",
+    "photoExport": "أعد تصدير قائمة أجهزة التعدين لعرض الصور",
     "overview": "نظرة عامة",
     "miners": "المعدّنات",
     "income": "الدخل",
