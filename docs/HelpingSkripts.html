@@ -19,7 +19,7 @@
   <header class="bg-gray-800 p-4">
     <div class="max-w-5xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <button id="sidebarToggle" class="p-2 rounded bg-purple-600" aria-label="Toggle sidebar"><span class="material-icons">menu</span></button>
+        <button id="sidebarToggle" class="p-2 rounded bg-purple-600" aria-label="Menü öffnen" aria-controls="sidebar" aria-expanded="false"><span class="material-icons">menu</span></button>
         <h1 class="text-xl font-bold">HashFarm — Skripte & Tools</h1>
       </div>
       <div class="flex gap-2">
@@ -27,6 +27,9 @@
         <button id="enBtn" class="px-3 py-1 rounded bg-gray-700">EN</button>
       </div>
     </div>
+    <nav id="sidebar" class="max-w-5xl mx-auto mt-3" hidden>
+      <a id="openPortfolio" class="inline-block p-2 rounded bg-gray-700 hover:bg-purple-600" href="/portfolio-hub.html?lang=de">Portfolio Hub</a>
+    </nav>
   </header>
 
   <main class="max-w-5xl mx-auto p-6">
@@ -525,6 +528,7 @@ globalThis.cancelExport = false;
     const enSection = document.getElementById('enSection');
 
     deBtn.addEventListener('click', () => {
+      setPortfolioLanguage('de');
       deSection.style.display = '';
       enSection.style.display = 'none';
       deBtn.classList.add('bg-purple-600');
@@ -533,6 +537,7 @@ globalThis.cancelExport = false;
 
     enBtn.addEventListener('click', () => {
       deSection.style.display = 'none';
+      setPortfolioLanguage('en');
       enSection.style.display = '';
       enBtn.classList.add('bg-purple-600');
       deBtn.classList.remove('bg-purple-600');
@@ -564,12 +569,18 @@ globalThis.cancelExport = false;
       }
     }
 
-    // Simple sidebar toggle (if present)
-    function toggleSidebar() {
-      const sb = document.getElementById('sidebar');
-      if (!sb) return;
-      sb.classList.toggle('open');
+    const toggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    function setPortfolioLanguage(language) {
+      document.documentElement.lang = language;
+      document.getElementById('openPortfolio').href = '/portfolio-hub.html?lang=' + language;
+      toggle.setAttribute('aria-label', language === 'de' ? 'Menü' : 'Menu');
     }
+    toggle.addEventListener('click', () => {
+      sidebar.hidden = !sidebar.hidden;
+      toggle.setAttribute('aria-expanded', String(!sidebar.hidden));
+    });
+    setPortfolioLanguage('de');
   </script>
 </body>
 </html>
