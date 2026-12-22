@@ -50,6 +50,7 @@ ${alternate}
 ${style}<script defer src="/scripts/info.js"></script>
 </head><body class="hf-page">
 <header><div><a class="brand" href="/"><b>Hash</b>Farm</a>
+<a href="/portfolio-hub.html?lang=${l}">Portfolio Hub</a>
 <select id="hf-language" aria-label="${translate(l,'Language')}">${choice}</select></div></header>
 <main><h1>${title}</h1>
 ${body}

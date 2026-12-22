@@ -40,7 +40,7 @@ export const isAI = r => r && (r.TF!=null || /^TF(LOPS?)?$/i.test(r.Unit) ||
   /\bAI[ _-]*(Box|Miner|Mining)\b/i.test([r['Miner Name'],r.Collection].join(' ')));
 
 // Parse semicolon CSV, keeping quoted line breaks and escaped quotes.
-function parse(text) {
+function parse(text,msg) {
   let quoted=false, value='', row=[], header, key;
   const rows=[];
   text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')+'\n';
@@ -56,12 +56,12 @@ function parse(text) {
       if(row.some(Boolean)){
         if(!header){
           header=row;
-          if(new Set(header).size!==header.length) throw Error('Spaltenname doppelt');
+          if(new Set(header).size!==header.length) throw Error(msg ? msg.duplicate+' · '+msg.invalid : 'Spaltenname doppelt');
           key=labels.find(k=>schemas[k].slice(1).every(h=>header.includes(h))
             && (k!=='farm' || !header.includes('You Get')));
           if(!key) return null;
         } else {
-          if(row.length!==header.length) throw Error('Spaltenzahl in Datensatz '+(rows.length+1)+' prüfen');
+          if(row.length!==header.length) throw Error(msg ? msg.invalid+' · '+msg.rows+' #'+(rows.length+1) : 'Spaltenzahl in Datensatz '+(rows.length+1)+' prüfen');
           const r=Object.create(null);
           for(let j=0;j<header.length;j++)r[header[j]]=row[j];
           rows.push(r);
@@ -70,36 +70,37 @@ function parse(text) {
       row=[];
     } else value+=c;
   }
-  if(quoted)throw Error('Anführungszeichen nicht geschlossen');
+  if(quoted)throw Error(msg ? msg.invalid+' · “ ”' : 'Anführungszeichen nicht geschlossen');
   return key ? {key,rows} : null;
 }
 
 const unique={farm:'Miner ID',ai:'Miner ID',buys:'Transaction ID',ups:'Upgrade ID',sales:'Order ID',
   tx:'ID',users:'User ID',payments:'Zahlungs-ID',cards:'Karten-ID',wallet:'Wallet ID',daily:'incomeStatistic ID',wars:'Transaction ID'};
-export async function ingest(files,existing) {
+export async function ingest(files,existing,msg=null) {
   const batch={}, notes=[], counts={};
+  const name=k=>msg?msg.label(k):label(k);
   for(const file of files) {
-    if(!/\.csv$/i.test(file.name)){notes.push(file.name+' übersprungen (keine CSV)');continue}
-    const result=parse(await file.text());
-    if(!result){notes.push(file.name+' nicht erkannt');continue}
+    if(!/\.csv$/i.test(file.name)){notes.push(msg ? {file:file.name,issue:'invalid'} : file.name+' übersprungen (keine CSV)');continue}
+    const result=parse(await file.text(),msg);
+    if(!result){notes.push(msg ? {file:file.name,issue:'invalid'} : file.name+' nicht erkannt');continue}
     const {key,rows}=result;
-    if(batch[key])throw Error('Bitte nur eine Datei je Typ auswählen · '+label(key));
+    if(batch[key])throw Error(msg ? msg.type+' · '+name(key) : 'Bitte nur eine Datei je Typ auswählen · '+label(key));
     const seen=new Map();
     batch[key]=rows.filter(r=>{
-      if('Miner ID' in r && !r['Miner ID'])throw Error(label(key)+' · Miner-ID fehlt');
+      if('Miner ID' in r && !r['Miner ID'])throw Error(msg ? name(key)+' · Miner ID · '+msg.missing : label(key)+' · Miner-ID fehlt');
       const id=r[unique[key]];
       if(!id)return true;
       if(!seen.has(id)){seen.set(id,r);return true}
-      if(JSON.stringify(seen.get(id))!==JSON.stringify(r))throw Error(label(key)+' · widersprüchliche ID '+id);
+      if(JSON.stringify(seen.get(id))!==JSON.stringify(r))throw Error(msg ? name(key)+' · '+msg.conflict+' '+id : label(key)+' · widersprüchliche ID '+id);
       return false;
     });
-    if(batch[key].length<rows.length)notes.push(label(key)+' · '+(rows.length-batch[key].length)+' identische IDs ausgelassen');
+    if(batch[key].length<rows.length)notes.push(msg ? {key,issue:'duplicate',count:rows.length-batch[key].length} : label(key)+' · '+(rows.length-batch[key].length)+' identische IDs ausgelassen');
     counts[key]=batch[key].length;
   }
-  if(!Object.keys(batch).length)throw Error('Keine passende CSV gefunden. Bitte die GoMining-Exporte wählen.');
+  if(!Object.keys(batch).length)throw Error(msg ? msg.invalid+' · GoMining CSV' : 'Keine passende CSV gefunden. Bitte die GoMining-Exporte wählen.');
   const data={...existing,...batch};
   const known=new Set((data.farm||[]).map(r=>r['Miner ID']));
-  if(data.ai?.some(r=>known.has(r['Miner ID'])))throw Error('AI-Ergänzung enthält eine ID aus Current Miners. Bitte nur fehlende Miner ergänzen.');
+  if(data.ai?.some(r=>known.has(r['Miner ID'])))throw Error(msg ? msg.duplicate+' · AI / Current Miners · ID' : 'AI-Ergänzung enthält eine ID aus Current Miners. Bitte nur fehlende Miner ergänzen.');
   return {data,notes,counts};
 }
 

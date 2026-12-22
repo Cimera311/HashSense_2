@@ -51,6 +51,7 @@ for(const c of config.calculators){
    .replace(/<title>[^<]*<\/title>/,'<title>'+esc(title)+'</title>')
    .replace('content="noindex,follow"','content="'+(c.indexable?'index,follow':'noindex,follow')+'"')
    .replace('<!-- LOCALIZED_SEO -->',seo)
+   .replace('href="/portfolio-hub.html"','href="/portfolio-hub.html?lang='+lang+'"')
    .replace('href="/hashsense3.html"','href="/'+lang.toLowerCase()+'/gomining-calculator/"')
    .replace('href="/en/gomining-maintenance-discount-calculator/"','href="/'+lang.toLowerCase()+'/gomining-maintenance-discount-calculator/"')
    .replace('src="scripts/hashfarm-calculations.js"','src="/scripts/hashfarm-calculations.js"')

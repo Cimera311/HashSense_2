@@ -224,7 +224,7 @@ function reader(k){
  const nav='<div class="tabs">'+tabs.map((key,i)=>'<button data-tab="'+key+'" aria-pressed="'+(tab===key)+'">'+t(['Anleitung','Dateien','Hilfe'][i],['Guide','Files','Help'][i])+'</button>').join('')+'</div>';
  let body=tab==='help'?help(k):tab==='files'?fileList(k):'<p>'+t(names[k][2],names[k][3])+'</p>'+(device==='pc'?pc(k):ios(k));
  if(tab==='guide')body+='<button class="link" data-tab="files">'+t('Dateien & Spalten','Files & columns')+' ('+files[k].length+') '+icon('arrow',16)+'</button>';
- body+='<div class="bottom">'+(isExtra(k)?'':'<a href="/portfolio-hub.html#import" target="_blank" rel="noopener">'+t('CSV im Portfolio öffnen','Import CSV in portfolio (DE)')+icon('out',16)+'</a>')+'<button class="link" data-share>'+t('Link kopieren','Copy link')+'</button></div>';
+ body+='<div class="bottom">'+(isExtra(k)?'':'<a href="/portfolio-hub.html?lang='+lang+'#import" target="_blank" rel="noopener">'+t('CSV im Portfolio öffnen','Import CSV in portfolio')+icon('out',16)+'</a>')+'<button class="link" data-share>'+t('Link kopieren','Copy link')+'</button></div>';
  return cap+nav+'<div class="content">'+body+'</div>';
 }
 let toastId;

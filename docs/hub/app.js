@@ -1,4 +1,4 @@
-import {label,schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=b810c90a';
+import {schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=hub20';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -23,30 +23,85 @@ const paths={
   arrow:'M5 19 19 5M6 5h13v13',minus:'M5 12h14'
 };
 const icon=(key,s=18)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
-const tabs={home:'Übersicht',miners:'Miner',income:'Erträge',lab:'Simulator',data:'Daten'};
+import {messages} from './messages.js?v=hub20';
+const {meta,translate,detect}=window.HashFarmI18n;
+const stored=()=>{try{return localStorage.getItem('hfLanguage')}catch{return null}};
+const langSelect=$('lang');
+const tr=key=>translate(lang,key);
+let lang,L,locale,tabs,fields,decimal,calendar,axis,daysFormat;
+const label=k=>({farm:L.miners,ai:'AI · '+L.miners,buys:L.buy,ups:L.upgrades,sales:L.sales,
+  daily:L.income+' / '+tr('Day'),detail:L.perMiner,wars:'Miner Wars',wallet:L.wallet,tx:L.tx,
+  ref:L.ref,users:L.users,payments:L.payments,cards:L.cards,assets:L.assets})[k];
+const showNote=n=>[n.file||label(n.key),L[n.issue],n.count].filter(Boolean).join(' · ');
+const toolsUrl=()=>'/exports/?lang='+(lang==='de'?'de':'en');
+function applyLanguage(code){
+  lang=code;L=messages[lang];locale=meta[lang].locale;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=meta[lang].dir;
+  document.title='Portfolio Hub · '+L.overview+' | HashFarm';
+  decimal=new Intl.NumberFormat(locale).formatToParts(1.1).find(p=>p.type==='decimal').value;
+  daysFormat=new Intl.NumberFormat(locale,{style:'unit',unit:'day',unitDisplay:'narrow'});
+  const dates={calendar:'gregory',timeZone:'UTC',month:'2-digit',day:'2-digit'};
+  calendar=new Intl.DateTimeFormat(locale,{...dates,year:'numeric'});
+  axis=new Intl.DateTimeFormat(locale,dates);
+  tabs={home:L.overview,miners:L.miners,income:L.income,lab:L.lab,data:L.data};
+  fields={btc:'BTC · USD',sat:'sat / TH / '+tr('Day'),power:tr('Electricity')+' · USD/kWh',
+    fee:tr('Service')+' · USD/TH/'+tr('Day'),discount:tr('Discount')+' · %',
+    sale:L.offer+' · USD',commission:tr('Fees')+' · %'};
+  langSelect.value=lang;
+  langSelect.setAttribute('aria-label',tr('Language'));
+  $('menu').setAttribute('aria-label',tr('Open menu'));
+  const info=window.hfInfoLabels[lang];
+  document.querySelectorAll('[data-hf]').forEach(a=>{
+    const [href,text]=info.links[a.dataset.hf];a.href=href;a.textContent=text;
+  });
+  document.querySelector('.hf-note').textContent=info.note;
+  const base='/'+lang.toLowerCase()+'/';
+  $('hubMenu').setAttribute('aria-label',tr('Open menu'));
+  $('hubMenu').innerHTML=`<div class="between"><b class="brand"><img width="38" height="38" src="/assets/mining/hashfarm.webp" alt="">HashFarm</b>
+    <button id="closeMenu" class="plain" aria-label="${tr('Close')}">${icon('x',22)}</button></div>
+    <a href="${base}gomining-calculator/">${icon('lab')}${tr('Mining Calculator')}</a>
+    <a href="${base}gomining-maintenance-discount-calculator/">${icon('bolt')}${tr('Maintenance Discount Calculator')}</a>
+    <a href="#home" aria-current="page">${icon('home')}Portfolio Hub</a>
+    <a href="${toolsUrl()}">${icon('download')}GoMining · ${L.exports}</a>
+    <div class="legal">${info.links.map(([u,text])=>`<a href="${u}">${esc(text)}</a>`).join('')}</div>`;
+  $('closeMenu').onclick=()=>$('hubMenu').close();
+  $('hubMenu').querySelector('[aria-current]').onclick=()=>$('hubMenu').close();
+}
+langSelect.innerHTML=Object.entries(meta).map(([code,m])=>`<option value="${code}" lang="${code}" dir="${m.dir}">${m.name}</option>`).join('');
+applyLanguage(detect([new URLSearchParams(location.search).get('lang'),stored(),...(navigator.languages||[navigator.language])].filter(Boolean)));
+$('menu').onclick=()=>$('hubMenu').showModal();
+langSelect.onchange=()=>{
+  applyLanguage(langSelect.value);
+  const u=new URL(location.href);u.searchParams.set('lang',lang);
+  history.replaceState(null,'',u);
+  try{localStorage.setItem('hfLanguage',lang)}catch{}
+  render();
+};
 const palette=['#a487ff','#5de4c0','#6fa8ff','#ffb56a','#f785a5'];
 const groups=['≤ 12 W','12–15 W','15–18 W','18–20 W','> 20 W'];
 const group=w=>[12,15,18,20,Infinity].findIndex(x=>w<=x);
-const fmt=(v,n=2,min=n)=>valid(v)?v.toLocaleString('de-DE',{minimumFractionDigits:min,maximumFractionDigits:n}):'–';
+const fmt=(v,n=2,min=n)=>valid(v)?v.toLocaleString(locale,{minimumFractionDigits:min,maximumFractionDigits:n}):'–';
 const qty=(v,n=2)=>fmt(v,n,0);
-const short=d=>d?d.slice(0,10).split('-').reverse().join('.'):'–';
+const short=(d,format=calendar)=>iso(d?.slice(0,10))?format.format(Date.parse(d.slice(0,10))):'–';
 const sign=v=>v>0?'+':'';
 const color=v=>v<0?'red':v>0?'green':'';
-const metric=(name,v,sub='')=>`<div><small>${name}</small><strong class="private">${v}</strong>${sub?`<small>${sub}</small>`:''}</div>`;
+const metric=(name,v,sub='')=>`<div><small>${name}</small><strong class="private" dir="auto">${v}</strong>${sub?`<small>${sub}</small>`:''}</div>`;
 const pair=(a,b,cls='')=>`<div class="pair"><span>${a}</span><b class="private ${cls}">${b}</b></div>`;
 const btn=(action,body,cls='',title='')=>`<button data-do="${action}" class="${cls}" ${title?`aria-label="${title}" title="${title}"`:''}>${body}</button>`;
-const info=()=>btn('info',icon('info',15),'plain','Bewertung und Datenquellen');
-const importBtn=()=>btn('import',icon('upload')+'CSV importieren','primary');
+const info=()=>btn('info',icon('info',15),'plain',L.sources);
+const importBtn=()=>btn('import',icon('upload')+L.importCSV,'primary');
 const options=(obj,selected)=>Object.entries(obj).map(([v,s])=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(s)}</option>`).join('');
-const empty=(msg,action='import',title='CSV auswählen')=>`<div class="empty"><p>${msg}</p>${btn(action,title,'soft')}</div>`;
+const empty=(msg,action='import',title=L.pick)=>`<div class="empty"><p>${msg}</p>${btn(action,title,'soft')}</div>`;
 let matrixPending=true;
-const rowCount=n=>qty(n,0)+(n===1?' Zeile':' Zeilen');
+const rowCount=n=>L.rows+' · '+qty(n,0);
 let demo=true,data=example(),tf=20,P,I,unit='USD',factor=1,period=30,hidden=false;
 let filter='all',sort='ref',search='',source='farm',query='',limit=40,notes=[],loading=true;
 const latest={};
 const route=()=>Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'home';
-const money=v=>valid(v*factor)?fmt(v*factor,unit==='BTC'?8:2)+' '+({USD:'$',BTC:'₿',EUR:'€',GMT:'GMT'})[unit]:'–';
-const usd=v=>fmt(v)+' $';
+const cash=(v,u)=>valid(v)?(['USD','EUR'].includes(u)?v.toLocaleString(locale,{style:'currency',currency:u,currencyDisplay:'narrowSymbol'}):fmt(v,u==='BTC'?8:2)+' '+(u==='BTC'?'₿':'GMT')):'–';
+const money=v=>cash(v*factor,unit);
+const usd=v=>cash(v,'USD');
 function refresh(){
   P=portfolio(data,tf); I=income(data);
   for(const [k,map] of Object.entries(rates)){
@@ -61,13 +116,13 @@ function render(){
   factor=unit==='USD'?1:unit==='EUR'?latest.EUR.v:1/latest[unit].v;
   const currencies={USD:'USD'};
   for(const k of ['EUR','BTC','GMT'])if(latest[k].v)currencies[k]=k;
-  document.querySelector('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('');
-  $('actions').innerHTML=btn('privacy',icon(hidden?'off':'eye',20),'plain',hidden?'Werte anzeigen':'Werte ausblenden')+
-    `<label class="curr"><select aria-label="Anzeigewährung" id="currency">${options(currencies,unit)}</select>${icon('down',15)}</label>`;
-  $('screen').innerHTML=`<div class="title"><h1>${page==='home'?'Meine Farm':tabs[page]}</h1>
+  $('sections').innerHTML=Object.entries(tabs).map(([k,v])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('');
+  $('actions').innerHTML=btn('privacy',icon(hidden?'off':'eye',20),'plain',hidden?L.show:L.hide)+
+    `<label class="curr"><select aria-label="${tr('Display currency')}" id="currency">${options(currencies,unit)}</select>${icon('down',15)}</label>`;
+  $('screen').innerHTML=`<div class="title"><h1>${page==='home'?tr('My Farm'):tabs[page]}</h1>
     ${btn('import',demo?'Demo':Object.keys(data).length+' CSV','badge')}<div class="spacer"></div>${importBtn()}</div>`+
     ({home:home,miners:miners,income:earnings,lab:lab,data:explorer})[page]();
-  $('footer').innerHTML=`<span>${icon('lock',14)} CSVs bleiben in diesem Tab</span>${btn('info',loading?'Preisquellen laden …':date?'Preismatrix · '+short(date):'Preismatrix fehlt','link')}`;
+  $('footer').innerHTML=`<span>${icon('lock',14)} ${L.local}</span>${btn('info',loading?L.loading:date?L.matrix+' · '+short(date):L.matrix+' · '+L.missing,'link')}`;
   if($('plot'))draw();
   if(page==='lab')calculate();
   if(page==='miners')listMiners();
@@ -76,42 +131,42 @@ function render(){
 function home(){
   const partial=P.valued.length<P.items.length;
   const waiting=matrixPending&&P.btc.length>0;
-  const delta=P.matched.length?`<div class="delta"><b class="private ${color(P.diff)}">${sign(P.diff)}${money(P.diff)} ${P.cost>0?'('+sign(P.diff)+fmt(P.diff/P.cost*100,1)+' %)':''}</b><span>ggü. Kosten${P.matched.length<P.items.length?' · '+P.matched.length+' Miner':''}</span></div>`:
-    `<div class="delta">${btn('import','Käufe & Upgrades ergänzen '+icon('right',14),'link')}</div>`;
+  const delta=P.matched.length?`<div class="delta"><b class="private ${color(P.diff)}">${sign(P.diff)}${money(P.diff)} ${P.cost>0?'('+sign(P.diff)+fmt(P.diff/P.cost*100,1)+' %)':''}</b><span>${'Δ '+L.cost}${P.matched.length<P.items.length?' · '+P.matched.length+' '+L.miners:''}</span></div>`:
+    `<div class="delta">${btn('import',L.buy+' + '+L.upgrades+' '+icon('right',14),'link')}</div>`;
   return `<div class="grid dashboard">
   <article class="hero">
-    <div class="row">${waiting?'Preismatrix wird geladen …':partial?'Farmwert · Teilwert':'Farmwert · Schätzung'} ${info()}</div>
+    <div class="row">${waiting?L.matrix+' · '+L.loading:partial?L.partial:L.estimated} ${info()}</div>
     <div class="amount private ${unit==='BTC'?'long':''}">${waiting?'…':money(P.total)}</div>
-    ${waiting?'':P.items.length?delta:btn('import','Current Miners laden','soft')}
+    ${waiting?'':P.items.length?delta:btn('import',L.importCSV+' · Current Miners','soft')}
     <div class="stats">
-      ${metric(icon('speed')+'Hashrate',qty(P.th)+' TH')}
-      ${metric(icon('miners')+'Miner',P.items.length)}
-      ${metric(icon('chip')+'AI-Power',qty(P.tf)+' TF')}
+      ${metric(icon('speed')+tr('Hashrate'),qty(P.th)+' TH')}
+      ${metric(icon('miners')+L.miners,P.items.length)}
+      ${metric(icon('chip')+'AI · '+L.power,qty(P.tf)+' TF')}
     </div>
   </article>
   ${efficiency()}
   ${graph()}
-  <article class="top"><div class="between"><h2>Top-Miner</h2><a href="#miners" class="link">Alle Miner ${icon('right',16)}</a></div>
-    <small>Nach Referenzwert</small>
-    ${waiting?'<p>Referenzwerte werden berechnet …</p>':P.valued.length?[...P.valued].sort((a,b)=>b.ref-a.ref).slice(0,4).map(minerRow).join(''):empty('Für die Rangliste fehlen bewertete Miner.','info','Bewertung prüfen')}
+  <article class="top"><div class="between"><h2>${L.best}</h2><a href="#miners" class="link">${L.allMiners} ${icon('right',16)}</a></div>
+    <small>${L.value+" ↓"}</small>
+    ${waiting?'<p>'+L.loading+'</p>':P.valued.length?[...P.valued].sort((a,b)=>b.ref-a.ref).slice(0,4).map(minerRow).join(''):empty(L.empty,'info',L.sources)}
   </article></div>
   ${warnings()}
-  <div class="strip"><div><h2>Kostenvergleich</h2><small>${P.matched.length} von ${P.items.length} Minern zugeordnet</small></div>
-    ${metric('Kauf + Upgrades',money(P.cost))}${metric('Referenzwert',money(P.diff+P.cost))}
-    ${metric('Differenz',`<span class="${color(P.diff)}">${sign(P.diff)}${money(P.diff)}</span>`)}
-    ${btn('info',icon('info'),'soft','Berechnung anzeigen')}</div>`;
+  <div class="strip"><div><h2>${L.comparison}</h2><small>${L.matched+' · '+P.matched.length+' / '+P.items.length}</small></div>
+    ${metric(L.buy+' + '+L.upgrades,money(P.cost))}${metric(L.value,money(P.diff+P.cost))}
+    ${metric(L.difference,`<span class="${color(P.diff)}">${sign(P.diff)}${money(P.diff)}</span>`)}
+    ${btn('info',icon('info'),'soft',L.sources)}</div>`;
 }
 function warnings(){
   const problems=[];
   const miss=P.items.length-P.valued.length;
-  if(miss&&!matrixPending)problems.push(miss+' Miner ohne Referenzwert');
-  if(P.ai.length&&!(tf>0))problems.push('USD/TF ergänzen');
-  if(P.btc.length+P.ai.length<P.items.length)problems.push('Leistung oder Effizienz fehlt');
-  if(notes.length)problems.push('Importhinweise vorhanden');
+  if(miss&&!matrixPending)problems.push(miss+' · '+L.value+' · '+L.missing);
+  if(P.ai.length&&!(tf>0))problems.push(L.missing+' · USD/TF');
+  if(P.btc.length+P.ai.length<P.items.length)problems.push(L.missing+' · TH / W/TH');
+  if(notes.length)problems.push(L.notes);
   return problems.length?btn('info',esc(problems.join(' · '))+' '+icon('next'),'notice'):'';
 }
 function efficiency(){
-  if(!P.th)return `<article class="eff"><h2>Energieeffizienz</h2>${empty('Current Miners mit TH und W/TH laden.')}</article>`;
+  if(!P.th)return `<article class="eff"><h2>${tr('Efficiency')}</h2>${empty(L.importCSV+' · Current Miners (TH, W/TH)')}</article>`;
   let start=0,arcs='',legend='';
   groups.forEach((g,i)=>{
     const th=sum(P.btc.filter(m=>group(m.w)===i),m=>m.h);
@@ -121,10 +176,10 @@ function efficiency(){
     start+=share;
     legend+=btn('group-'+i,`<i style="background:${palette[i]}"></i>${g}<b class="private">${qty(share,1)} %</b>`,'legend');
   });
-  return `<article class="eff"><div class="between"><h2>Energieeffizienz</h2>${info()}</div>
+  return `<article class="eff"><div class="between"><h2>${tr('Efficiency')}</h2>${info()}</div>
     <div class="donut"><div class="ring"><svg viewBox="0 0 120 120" stroke-width="11" fill="none">${arcs}</svg>
       <div class="private"><strong>${fmt(P.w)}</strong><small>Ø W/TH</small></div></div><div>${legend}</div></div>
-    <small class="center">Verteilung nach Hashrate</small></article>`;
+    <small class="center">${L.distribution}</small></article>`;
 }
 function rig(m){
   const c=m.ai?'#fd85b9':palette[group(m.w)]||palette[0];
@@ -158,28 +213,28 @@ function graph(){
   points=period&&!capital?series.filter(([d])=>Date.parse(d)>=start):series;
   const total=capital?balance:sum(points,p=>p[1]);
   const switchable=costs.size&&I.series.length;
-  const header=`<div class="between"><h2>${capital?'Investitionen':'Mining-Erträge'}</h2>
-    ${switchable?btn('chart',icon('lab',17)+(capital?' Erträge':' Kosten'),'link'):''}</div>`;
+  const header=`<div class="between"><h2>${capital?L.invest:L.income}</h2>
+    ${switchable?btn('chart',icon('lab',17)+(capital?' '+L.income:' '+L.cost),'link'):''}</div>`;
   if(!last&&route()==='home'&&P.valued.length){
     const map=new Map();
     for(const m of P.valued){
-      const key=m.collection||(m.ai?'AI-Miner':'Weitere Miner');
+      const key=m.collection||(m.ai?'AI · '+L.miners : L.other);
       map.set(key,(map.get(key)||0)+m.ref);
     }
     const parts=[...map].sort((a,b)=>b[1]-a[1]);
-    if(parts.length>5)parts.splice(4,Infinity,['Übrige Sammlungen',sum(parts.slice(4),p=>p[1])]);
-    return `<article class="chart"><div class="between"><h2>Wert nach Sammlung</h2>${info()}</div>
+    if(parts.length>5)parts.splice(4,Infinity,[L.other,sum(parts.slice(4),p=>p[1])]);
+    return `<article class="chart"><div class="between"><h2>${L.collection}</h2>${info()}</div>
       ${parts.map(([k,v],i)=>`<div class="share"><div class="between"><span>${esc(k)}</span><b class="private">${money(v)}</b></div>
         <div class="track private"><div style="background:${palette[i]};width:${v/P.total*100}%"></div></div></div>`).join('')}
-      <p>Anteilig am bewerteten Bestand. ${btn('import','Verlaufsdaten laden','link')}</p></article>`;
+      <p>${L.value} ${btn('import',L.history,'link')}</p></article>`;
   }
-  if(!last)return `<article class="chart">${header}${empty('Lade die Income-Summary oder die Detail-CSV für den Verlauf deiner BTC-Erträge.')} </article>`;
+  if(!last)return `<article class="chart">${header}${empty(L.importCSV+' · Income Summary / Income Detail')} </article>`;
 
   return `<article class="chart">${header}<div class="chartTools">
     <strong class="private">${capital?money(total/factor):fmt(total,0)+' <em>sat</em>'}</strong>
-    ${capital?'':`<div class="segments">${[7,30,90,0].map(n=>btn('period-'+n,n?n+'T':'Alle',n===period?'selected':'')).join('')}</div>`}
-    </div><small>${capital?'Kumulierte Kosten · zugeordneter Bestand':'Ø '+qty(total/points.length,0)+' sat je erfasstem Tag'} · ${short(points[0][0])} – ${short(last)}</small>
-    <div id="plot" tabindex="0" role="slider" aria-label="Diagramm, mit Pfeiltasten erkunden" aria-valuemin="1" aria-valuemax="${points.length}"></div>
+    ${capital?'':`<div class="segments" role="group" aria-label="${L.days}">${[7,30,90,0].map(n=>btn('period-'+n,n?daysFormat.format(n):L.all,n===period?'selected':'',n?new Intl.NumberFormat(locale,{style:'unit',unit:'day',unitDisplay:'long'}).format(n):L.all)).join('')}</div>`}
+    </div><small>${capital?L.cumulative+' · '+L.matched:'Ø '+qty(total/points.length,0)+' sat / '+tr('Day')} · ${short(points[0][0])} – ${short(last)}</small>
+    <div id="plot" tabindex="0" role="slider" aria-label="${L.chart}" aria-valuemin="1" aria-valuemax="${points.length}"></div>
   </article>`;
 }
 function draw(){
@@ -199,7 +254,7 @@ function draw(){
   const ticks=Math.min(width<420?4:6,dates.length);
   for(let j=0;j<ticks;j++){
     const i=Math.round((dates.length-1)*j/Math.max(1,ticks-1));
-    grid+=`<text y="${height-4}" x="${X(i)}" text-anchor="${j===ticks-1?'end':j?'middle':'start'}">${short(points[i][0]).slice(0,6)}</text>`;
+    grid+=`<text y="${height-4}" x="${X(i)}" text-anchor="${j===ticks-1?'end':j?'middle':'start'}">${short(points[i][0],axis).replace(/[\u200e\u200f]/g,'')}</text>`;
   }
   for(let i=0;i<points.length;i++){
     const x=X(i),y=Y(values[i]);
@@ -246,18 +301,18 @@ function warsPanel(){
   const skipped=data.wars.length-rows.length;
   const visible=allWeeks?rows:rows.slice(0,8);
   return `<article style="grid-column:1/-1">
-    <div class="between"><h2>Miner Wars</h2>${btn('source-wars','Rohdaten '+icon('right',16),'link')}</div>
+    <div class="between"><h2>Miner Wars</h2>${btn('source-wars',L.raw+' '+icon('right',16),'link')}</div>
     ${rows.length?`<div class="summary">
-      ${metric('Wochen im Export',rows.length)}
-      ${metric('Total Reward',paid.length?fmt(sum(paid,r=>r.sat)/1e8,8)+' BTC':'–')}
-      ${metric('Wochen mit 0 sat',paid.filter(r=>r.sat===0).length)}
+      ${metric(L.weeks,rows.length)}
+      ${metric(L.total,paid.length?fmt(sum(paid,r=>r.sat)/1e8,8)+' BTC':'–')}
+      ${metric(L.weeks+' · 0 sat',paid.filter(r=>r.sat===0).length)}
     </div>
-    <small>Ende der Woche · Total Reward laut Export, ohne persönliche GMT-Rewards und Spells</small>
-    ${visible.map(r=>pair(esc(short(r.end))+(r.protected?'<small class="amber">Reward Protection</small>':''),valid(r.sat)?qty(r.sat,4)+' sat':'–')).join('')}
-    ${rows.length>8?btn('weeks',allWeeks?'Weniger anzeigen':'Alle '+rows.length+' Wochen anzeigen','link'):''}
-    ${paid.length<rows.length?'<p>Zeilen ohne lesbaren BTC-Betrag sind aus der Summe ausgenommen.</p>':''}`:
-    '<p>CSV erkannt. Keine auswertbaren Wochen vorhanden.</p>'}
-    ${skipped?'<p class="amber">'+rowCount(skipped)+' wegen des Status ausgelassen.</p>':''}
+    <small>${L.warsNote}</small>
+    ${visible.map(r=>pair(esc(short(r.end))+(r.protected?'<small class="amber">'+L.protection+'</small>':''),valid(r.sat)?qty(r.sat,4)+' sat':'–')).join('')}
+    ${rows.length>8?btn('weeks',allWeeks?L.less:L.all+' · '+rows.length+' '+L.weeks,'link'):''}
+    ${paid.length<rows.length?'<p>'+L.ignored+'</p>':''}`:
+    '<p>'+L.empty+'</p>'}
+    ${skipped?'<p class="amber">'+L.skipped+' · '+skipped+'</p>':''}
     </article>`;
 }
 function earnings(){
@@ -265,46 +320,46 @@ function earnings(){
   if(data.wars&&!I.series.length&&!I.byMiner.size)return panel;
   const ranked=[...I.byMiner].sort((a,b)=>b[1]-a[1]);
   return `<div class="grid">${panel}${graph()}
-    <article><h2>Mining im Export</h2>${I.series.length?`
-      ${pair('Erfasste Tage',I.series.length)}
-      ${pair('Ertrag gesamt',fmt(sum(I.series,p=>p[1])/1e8,8)+' BTC')}
-      ${pair('Letzter Tag',fmt(I.series.at(-1)[1],0)+' sat')}
-      <p>${label(I.main)} · BTC-Wert laut Export. Offene Tage bleiben Lücken. Externe Wartung in GMT ist nicht abgezogen.</p>
-      ${I.skipped?'Unlesbare Zeilen · '+I.skipped:''}`:empty('Income-CSV fehlt.')}</article>
-    ${data.wars?'':`<article><h2>Miner Wars</h2>${empty('Miner-Wars-CSV für die Wochenübersicht ergänzen.')}</article>`}
-    <article><h2>Erträge je Miner</h2>${ranked.length?`<p>Top 8 • gesamte Detaildatei</p>${ranked.slice(0,8).map(([id,v])=>pair('#'+esc(id),fmt(v,0)+' sat')).join('')}${btn('source-detail','Alle Details','link')}`:empty('Income-Detail für die Zuordnung laden.')}</article>
+    <article><h2>${L.income+" · BTC"}</h2>${I.series.length?`
+      ${pair(L.days,I.series.length)}
+      ${pair(L.total,fmt(sum(I.series,p=>p[1])/1e8,8)+' BTC')}
+      ${pair(L.last,fmt(I.series.at(-1)[1],0)+' sat')}
+      <p>${label(I.main)} · ${L.incomeNote}</p>
+      ${I.skipped?L.skipped+' · '+I.skipped:''}`:empty(L.missing+' · Income CSV')}</article>
+    ${data.wars?'':`<article><h2>Miner Wars</h2>${empty(L.importCSV+' · Miner Wars')}</article>`}
+    <article><h2>${L.perMiner}</h2>${ranked.length?`<p>${L.details+" · TOP 8"}</p>${ranked.slice(0,8).map(([id,v])=>pair('#'+esc(id),fmt(v,0)+' sat')).join('')}${btn('source-detail',L.details,'link')}`:empty(L.importCSV+' · Income Detail')}</article>
     </div>`;
 }
 function miners(){
-  return `<article><div class="between"><h2>Bestand · ${P.items.length}</h2>${btn('report',icon('download')+' Bericht','link')}</div>
-    <div class="tools"><label>${icon('search')}<input type="search" id="search" aria-label="Miner suchen" placeholder="Name, Sammlung oder ID" value="${esc(search)}"></label>
-    <select aria-label="Leistung filtern" id="filter">${options({all:'Alle Miner',btc:'BTC-Miner',ai:'AI-Miner',...Object.fromEntries(groups.map((g,i)=>[i,g+'/TH']))},filter)}</select>
-    <select aria-label="Sortieren" id="sort">${options({ref:'Wert ↓',h:'Leistung ↓',w:'W/TH ↓',diff:'Differenz ↓',cost:'Kosten ↓'},sort)}</select></div>
-    <small>Referenzwert und Differenz zu Kauf + Upgrades · Antippen für Details</small>
+  return `<article><div class="between"><h2>${L.miners+" ·"} ${P.items.length}</h2>${btn('report',icon('download')+' '+L.report,'link')}</div>
+    <div class="tools"><label>${icon('search')}<input type="search" id="search" aria-label="${L.search}" placeholder="${L.search}" value="${esc(search)}"></label>
+    <select aria-label="${L.power}" id="filter">${options({all:L.allMiners,btc:'BTC · '+L.miners,ai:'AI · '+L.miners,...Object.fromEntries(groups.map((g,i)=>[i,g+'/TH']))},filter)}</select>
+    <select aria-label="${L.sort}" id="sort">${options({ref:L.value+' ↓',h:L.power+' ↓',w:'W/TH ↓',diff:L.difference+' ↓',cost:L.cost+' ↓'},sort)}</select></div>
+    <small>${L.value+' · Δ ('+L.buy+' + '+L.upgrades+')'}</small>
     <div id="list"></div></article>${warnings()}`;
 }
 function listMiners(){
   const list=P.items.filter(m=>(filter==='all'||(filter==='ai'?m.ai:filter==='btc'?!m.ai:!m.ai&&String(group(m.w))===filter))&&
       [m.id,m.name,m.collection].join(' ').toLowerCase().includes(search.toLowerCase()))
     .sort((a,b)=>(valid(b[sort])?b[sort]:-Infinity)-(valid(a[sort])?a[sort]:-Infinity));
-  $('list').innerHTML=list.length?list.map(minerRow).join(''):empty('Keine passenden Miner.',P.items.length?'resetFilter':'import',P.items.length?'Filter löschen':'Bestand laden');
+  $('list').innerHTML=list.length?list.map(minerRow).join(''):empty(L.noResults,P.items.length?'resetFilter':'import',P.items.length?L.clear:L.importCSV);
 }
 function detail(m){
-  openModal('Miner #'+esc(m.id),`<div class="row">${rig(m)}<h2>${esc(m.name)}</h2></div>
-    ${pair('Leistung',qty(m.h)+(m.ai?' TF':' TH'))}
-    ${m.ai?'':pair('Effizienz',qty(m.w)+' W/TH')}
-    ${pair('Referenzwert',money(m.ref))}
-    ${pair('Kauf · '+esc(short(m.purchase?.Date)),money(m.buy))}
-    ${pair('Upgrades · '+m.ups.length,money(m.up))}
-    ${pair('Differenz',money(m.diff),color(m.diff))}
-    ${pair('Detailerträge',fmt(I.byMiner.get(m.id),0)+' sat')}
-    <p>${m.ambiguous?'Verkauf oder mehrere Käufe zur selben ID. Kostenzuordnung offen.':!valid(m.cost)?'Für die Kosten sind ein eindeutiger Kauf, die Upgrade-Datei und ggf. Tageskurse nötig.':'Alle zugeordneten erfolgreichen Upgrades sind berücksichtigt.'}</p>
-    ${m.ai?btn('info','Preis pro TF eingeben','soft'):btn('simulate-'+P.items.indexOf(m),'Verkauf simulieren '+icon('right'),'primary')}`);
+  openModal(L.miners+' #'+esc(m.id),`<div class="row">${rig(m)}<h2>${esc(m.name)}</h2></div>
+    ${pair(L.power,qty(m.h)+(m.ai?' TF':' TH'))}
+    ${m.ai?'':pair(tr('Efficiency'),qty(m.w)+' W/TH')}
+    ${pair(L.value,money(m.ref))}
+    ${pair(L.buy+' · '+esc(short(m.purchase?.Date)),money(m.buy))}
+    ${pair(L.upgrades+' · '+m.ups.length,money(m.up))}
+    ${pair(L.difference,money(m.diff),color(m.diff))}
+    ${pair(L.perMiner,fmt(I.byMiner.get(m.id),0)+' sat')}
+    <p>${m.ambiguous?L.ambiguous:L.basis}</p>
+    ${m.ai?btn('info',L.price+' · USD/TF','soft'):btn('simulate-'+P.items.indexOf(m),L.sale+' '+icon('right'),'primary')}`);
 }
 function report(){
-  const rows=[['ID','Miner','TH','W/TH','TF','Kauf USD','Upgrades USD','Referenz USD','Differenz USD','Preismatrix','USD pro TF','Daten'],
-    ...P.items.map(m=>[m.id,m.name,m.ai?'':m.h,m.w,m.ai?m.h:'',m.buy,m.up,m.ref,m.diff,date,tf,demo?'Demo':'Import'])];
-  const cell=v=>'"'+(typeof v==='number'?(valid(v)?String(+v.toFixed(8)).replace('.',','):''):String(v).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""'))+'"';
+  const rows=[['ID','Miner','TH','W/TH','TF',L.buy+' USD',L.upgrades+' USD',L.value+' USD',L.difference+' USD',L.matrix,'USD/TF',L.data],
+    ...P.items.map(m=>[m.id,m.name,m.ai?'':m.h,m.w,m.ai?m.h:'',m.buy,m.up,m.ref,m.diff,date,tf,demo?'Demo':'CSV'])];
+  const cell=v=>'"'+(typeof v==='number'?(valid(v)?String(+v.toFixed(8)).replace('.',decimal):''):String(v).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""'))+'"';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   a.download='HashFarm-'+(demo?'Demo-':'')+day(Date.now())+'.csv';a.click();
@@ -312,19 +367,18 @@ function report(){
 }
 const defaults={btc:90000,sat:47,power:0.05,fee:0.0089,discount:6,sale:0,commission:5};
 let sim={...defaults},selection='';
-const fields={btc:'BTC-Kurs · USD',sat:'sat / TH pro Tag',power:'Strom · USD/kWh',fee:'Service · USD/TH/Tag',discount:'Rabatt auf beides · %',sale:'Angebot gesamt · USD',commission:'Gebühr · %'};
-const field=k=>`<label>${fields[k]}<input id="p-${k}" inputmode="decimal" value="${esc(String(sim[k]).replace('.',','))}"></label>`;
+const field=k=>`<label>${fields[k]}<input id="p-${k}" inputmode="decimal" value="${esc(String(sim[k]).replace(/[.,]/,decimal))}"></label>`;
 function lab(){
-  if(!P.th)return `<article>${empty('Für die Simulation braucht es einen Bestand mit TH und W/TH.')}</article>`;
+  if(!P.th)return `<article>${empty(L.importCSV+' · Current Miners (TH, W/TH)')}</article>`;
   return `<div class="grid">
-    <article><div class="between"><h2>Solo-Mining</h2>${btn('defaults','Zurücksetzen','link')}</div>
-      <p>Die Startwerte sind Beispiele. Die Rechnung in USD umfasst nur BTC-Miner mit bekannter Leistung und Effizienz.</p>
-      ${latest.BTC.v?btn('useBtc','BTC-Kurs vom '+short(latest.BTC.d)+' übernehmen · '+usd(latest.BTC.v),'link'):''}
+    <article><div class="between"><h2>${'Solo · BTC'}</h2>${btn('defaults',tr('Reset calculator'),'link')}</div>
+      <p>${L.scenario}</p>
+      ${latest.BTC.v?btn('useBtc',tr('Daily price')+' BTC · '+short(latest.BTC.d)+' · '+L.apply+' · '+usd(latest.BTC.v),'link'):''}
       <div class="inputs">${Object.keys(fields).slice(0,5).map(field).join('')}</div>
-      <h3>Verkauf durchspielen</h3>
-      <select id="saleMiner" aria-label="Miner auswählen">${options({'':'Ohne Verkauf',...Object.fromEntries(P.btc.map(m=>['id'+m.id,m.name+' #'+m.id+' · '+qty(m.h)+' TH']))},selection)}</select>
+      <h3>${L.sale}</h3>
+      <select id="saleMiner" aria-label="${L.choose}">${options({'':L.noSale,...Object.fromEntries(P.btc.map(m=>['id'+m.id,m.name+' #'+m.id+' · '+qty(m.h)+' TH']))},selection)}</select>
       ${selection?`<div class="inputs">${field('sale')}${field('commission')}</div>`:''}
-      <p>Prüfe die VIP-Anrechnung separat. Im Standardexport fehlt EligiblePower.</p>
+      <p>${L.vip}</p>
     </article>
     <article id="result" aria-live="polite"></article>
   </div>`;
@@ -333,30 +387,30 @@ function calculate(){
   const p=Object.fromEntries(Object.keys(fields).map(k=>[k,number(sim[k])]));
   const m=P.btc.find(m=>'id'+m.id===selection);
   if(Object.keys(p).some(k=>(m||!['sale','commission'].includes(k))&&!(p[k]>=0))||!p.btc||!p.sat||p.discount>100||p.commission>100){
-    $('result').textContent='Zahlen und Prozentwerte prüfen. BTC-Kurs und sat/TH müssen positiv sein.';return;
+    $('result').textContent=L.positive;return;
   }
   const base=model(P.th,P.w,p);
   const h=P.th-(m?.h||0),w=h>1e-8?(P.watts-(m?m.h*m.w:0))/h:0;
   const r=model(h,w,p),proceeds=p.sale*(1-p.commission/100);
-  $('result').innerHTML=`<h2>${m?'Nach dem Verkauf':'Modellrechnung'}</h2>
-    <div class="big private ${color(r.net)}">${usd(r.net)} <em>/ Tag</em></div>
-    ${pair('Leistung',qty(h)+' TH')+pair('Effizienz',h>1e-8?fmt(w)+' W/TH':'–')}
-    ${pair('Brutto pro Tag',qty(r.sat,0)+' sat · '+usd(r.gross))}
-    ${pair('Strom pro Tag',usd(r.energy))+pair('Service pro Tag',usd(r.service))}
-    ${pair('Betriebsergebnis für 30 Tage',usd(r.net*30))+pair('Kostendeckung je BTC',valid(r.be)?usd(r.be):'–')}
-    ${m?`<h3>Effekt des Verkaufs</h3>
-      ${pair('Bisher',fmt(P.w)+' W/TH · '+usd(base.net)+'/Tag')}
-      ${pair('Differenz pro Tag',sign(r.net-base.net)+fmt(r.net-base.net,4)+' $',color(r.net-base.net))}
-      ${pair('Erlös nach Gebühr',usd(proceeds))}
-      ${pair('Erlös abzüglich Kosten',valid(m.cost)?usd(proceeds-m.cost):'–')}`:''}
-    <p>Bei konstanten Konditionen. Betriebsergebnis vor Anschaffungskosten, Steuern und sonstigen Gebühren. Kein tatsächlicher Auszahlungsbetrag.</p>`;
+  $('result').innerHTML=`<h2>${m?L.after:tr('Simulation')}</h2>
+    <div class="big private ${color(r.net)}">${usd(r.net)} <em>${'/ '+tr('Day')}</em></div>
+    ${pair(L.power,qty(h)+' TH')+pair(tr('Efficiency'),h>1e-8?fmt(w)+' W/TH':'–')}
+    ${pair(tr('Gross rewards')+' / '+tr('Day'),qty(r.sat,0)+' sat · '+usd(r.gross))}
+    ${pair(tr('Electricity')+' / '+tr('Day'),usd(r.energy))+pair(tr('Service')+' / '+tr('Day'),usd(r.service))}
+    ${pair(tr('Net profit')+' · 30 × '+tr('Day'),usd(r.net*30))+pair(L.breakEven+' / BTC',valid(r.be)?usd(r.be):'–')}
+    ${m?`<h3>${L.sale}</h3>
+      ${pair(L.before,fmt(P.w)+' W/TH · '+usd(base.net)+'/'+tr('Day'))}
+      ${pair(L.difference+' / '+tr('Day'),sign(r.net-base.net)+fmt(r.net-base.net,4)+' $',color(r.net-base.net))}
+      ${pair(L.proceeds,usd(proceeds))}
+      ${pair(L.proceeds+' − '+L.cost,valid(m.cost)?usd(proceeds-m.cost):'–')}`:''}
+    <p>${L.risk}</p>`;
 }
 function explorer(){
-  return `<article><div class="between"><h2>Meine Exporte</h2>${btn('import','Verwalten','link')}</div>
-    <p>${demo?'Beispieldaten · Beim ersten Import wird die gesamte Demo ersetzt.':'Nur in diesem Tab · Beim Neuladen werden die Importe verworfen.'}</p>
-    ${source?`<div class="tools"><select id="source" aria-label="Datenquelle">${options(Object.fromEntries(Object.keys(data).map(k=>[k,label(k)+' ('+data[k].length+')'])),source)}</select>
-      <label>${icon('search')}<input type="search" id="query" aria-label="Zeilen durchsuchen" placeholder="Alle Spalten durchsuchen" value="${esc(query)}"></label></div>
-      <div id="records"></div>`:empty('Bitte mindestens eine Exportdatei auswählen.')}
+  return `<article><div class="between"><h2>${L.exports}</h2>${btn('import',L.manage,'link')}</div>
+    <p>${demo?'Demo · '+L.replace:L.local+' · '+L.reload}</p>
+    ${source?`<div class="tools"><select id="source" aria-label="${L.source}">${options(Object.fromEntries(Object.keys(data).map(k=>[k,label(k)+' ('+data[k].length+')'])),source)}</select>
+      <label>${icon('search')}<input type="search" id="query" aria-label="${L.query}" placeholder="${L.query}" value="${esc(query)}"></label></div>
+      <div id="records"></div>`:empty(L.pick)}
     </article>`;
 }
 function listRecords(){
@@ -371,65 +425,65 @@ function listRecords(){
     totals.set(asset,(totals.get(asset)||0)+value);
   }
   const sales=source==='sales'?rows.filter(success).map(r=>convert(r,'You Get')).filter(valid):[];
-  $('records').innerHTML=`<div class="summary private">${[...totals].map(([k,v])=>metric(esc(config[0])+' · '+esc(k),qty(v,8))).join('')}
-    ${sales.length?metric('Netto · '+sales.length+' Verkäufe mit Kurs',usd(sum(sales))):''}</div>
-    <small>${rowCount(rows.length)} ${config?'· '+excluded+' ohne passenden Status, Betrag oder Währung aus Summen ausgelassen':''} · Seitlich scrollen</small>
+  $('records').innerHTML=`<div class="summary private">${[...totals].map(([k,v])=>metric(L.total+' · '+esc(k),qty(v,8))).join('')}
+    ${sales.length?metric(L.proceeds+' · '+L.sales+' ('+sales.length+')',usd(sum(sales))):''}</div>
+    <small>${rowCount(rows.length)} ${config?'· '+excluded+' · '+L.ignored:''} · ${L.scroll}</small>
     <div class="scroll private"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>
     ${rows.slice(0,limit).map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    ${rows.length>limit?btn('more','Weitere Zeilen','soft'):''}`;
+    ${rows.length>limit?btn('more',L.more,'soft'):''}`;
 }
 function openModal(title,body){
-  $('modal').innerHTML=`<div class="between"><h2 id="modalTitle">${title}</h2>${btn('close',icon('x'),'soft','Schließen')}</div>${body}`;
+  $('modal').innerHTML=`<div class="between"><h2 id="modalTitle">${title}</h2>${btn('close',icon('x'),'soft',tr('Close'))}</div>${body}`;
   $('modal').showModal();$('modal').scrollTop=0;
 }
 function sources(){
   const ok=P.matched.length;
   const statuses=['buys','ups','sales','wars'].filter(k=>data[k]).map(k=>{
     const missed=data[k].filter(r=>!(k==='wars'?warsIncluded(r):success(r))).length;
-    return missed?label(k)+' · '+missed+' Zeilen ohne bestätigten Status ausgelassen.':'';
+    return missed?label(k)+' · '+L.skipped+' ('+missed+') · Status':'';
   }).filter(Boolean);
-  openModal('Bewertung & Quellen',`<p>${demo?'Demo mit fiktiven Daten. ':''}${P.valued.length} von ${P.items.length} Minern bewertet. Der Farmwert ist ein geschätzter Referenzwert. Verkaufspreise können abweichen. Wallet und Erträge zählen separat.</p>
-    <label>AI-Referenzpreis · USD je TF<input id="tf" inputmode="decimal" value="${tf||''}" placeholder="Preis eintragen"></label>
-    ${btn('tf','Übernehmen','primary')}
-    <h3>Preise und Kurse</h3>
-    ${pair('Preismatrix',date?short(date):'Fehlt')}
-    ${Object.entries(latest).map(([k,r])=>pair(k+' · '+short(r.d),r.v?qty(r.v,6)+(k==='EUR'?' €/USD':' $'):'Fehlt')).join('')}
-    <p>TH × Staffelpreis aus der HashFarm-Preismatrix. Zwischenstufen sind interpoliert, Werte über 20 W/TH und unter 1 TH geschätzt. Preise von 0 bleiben offen. Die Effizienz ist nach TH gewichtet. Die Bereiche gelten bis einschließlich der oberen Grenze.</p>
-    <p>${ok} Miner mit vergleichbaren Kosten. Ein eindeutiger Kauf plus erfolgreiche Upgrades je ID. USDT-Kosten haben Vorrang vor GMT. USDT und USDC zählen je als 1 USD. Für BTC und GMT gelten Tageskurse aus dem Repository Tagesgenaue-Preise. Die Anzeige nutzt den letzten verfügbaren Umrechnungskurs.</p>
-    <p>Fehlende Kurse, unklare IDs oder fehlende Upgrade-Dateien lassen die Kosten offen. Im Konsolenexport können Sammelkäufe dem ersten Miner zugeordnet sein. Verkäufe und Kaufpreise bitte im Datenbereich abgleichen.</p>
-    ${[...notes,...statuses].map(n=>`<p class="amber">${esc(n)}</p>`).join('')}
-    <a class="link" href="priceMatrix.js">Preismatrix öffnen ${icon('arrow',15)}</a>`);
+  openModal(L.sources,`<p>${demo?'Demo · ':''}${L.value+' · '+P.valued.length+' / '+P.items.length+'. '+L.estimate}</p>
+    <label>${'AI · '+L.price+' · USD/TF'}<input id="tf" inputmode="decimal" value="${tf?String(tf).replace('.',decimal):''}" placeholder="${L.price}"></label>
+    ${btn('tf',L.apply,'primary')}
+    <h3>${tr('Prices')}</h3>
+    ${pair(L.matrix,date?short(date):L.missing)}
+    ${Object.entries(latest).map(([k,r])=>pair(k+' · '+short(r.d),r.v?qty(r.v,6)+(k==='EUR'?' €/USD':' $'):L.missing)).join('')}
+    <p>${L.valuation}</p>
+    <p>${L.matched} · ${ok}. ${L.basis} 1 USDT ≈ 1 USDC ≈ 1 USD. ${L.rates}</p>
+    <p>${L.caveat}</p>
+    ${[...notes.map(showNote),...statuses].map(n=>`<p class="amber">${esc(n)}</p>`).join('')}
+    <a class="link" href="priceMatrix.js">${L.matrix} ${icon('arrow',15)}</a>`);
 }
 function uploader(){
-  openModal('CSV importieren',`<p>Wähle in „Dateien“ eine oder mehrere CSVs aus dem iPhone-Kurzbefehl oder aus Get them all. Für den Farmwert genügt Current Miners.</p>
-    <a class="link" href="/exports/?lang=de" target="_blank" rel="noopener">Noch keine CSV? Export-Anleitung öffnen ${icon('arrow',15)}</a>
-    <div id="drop">${icon('upload',27)}${btn('pick','Dateien auswählen','primary')}<small>oder CSVs hier ablegen</small></div>
-    <p id="status" role="status">${demo?'Dein erster Import ersetzt die Demo.':'Neue Dateien ersetzen jeweils denselben Exporttyp. Für ein anderes Konto zuerst alle Importe löschen.'} Beim Neuladen werden die Daten verworfen.</p>
-    ${btn('info','AI-Preis & Datenquellen','link')}
-    <h3>${demo?'Unterstützte Dateien':'Importübersicht'}</h3>
-    ${Object.keys(schemas).map(k=>`<div class="pair"><span>${label(k)}</span>${!demo&&data[k]?btn('remove-'+k,rowCount(data[k].length)+' '+icon('x',15),'link','Entfernen · '+label(k)):'<small>–</small>'}</div>`).join('')}
-    ${demo?'':btn('clear','Alle Importe löschen','soft')+' '+btn('demo','Demo laden','soft')}`);
+  openModal(L.importCSV,`<p>${L.intro}</p>
+    <a class="link" href="${toolsUrl()}" target="_blank" rel="noopener">${L.guide} ${icon('arrow',15)}</a>
+    <div id="drop">${icon('upload',27)}${btn('pick',L.pick,'primary')}<small>${L.drop}</small></div>
+    <p id="status" role="status">${demo?L.replace:L.new} ${L.reload}</p>
+    ${btn('info',L.sources,'link')}
+    <h3>${demo?L.supported:L.overview}</h3>
+    ${Object.keys(schemas).map(k=>`<div class="pair"><span>${label(k)}</span>${!demo&&data[k]?btn('remove-'+k,rowCount(data[k].length)+' '+icon('x',15),'link',L.remove+' · '+label(k)):'<small>–</small>'}</div>`).join('')}
+    ${demo?'':btn('clear',L.delete,'soft')+' '+btn('demo',L.demo,'soft')}`);
 }
 let busy=false;
 async function loadFiles(files){
   if(!files.length||busy)return;
   busy=true;
   const current=$('status');
-  current.textContent='Dateien werden geprüft …';
+  current.textContent=L.loading;
   try{
-    const next=await ingest(files,demo?{}:data);
+    const next=await ingest(files,demo?{}:data,{...L,label});
     if(demo){tf=0;sim={...defaults};selection=''}
     demo=false; data=next.data; notes=next.notes;
     search=query='';filter='all';source=Object.keys(next.counts)[0];limit=40;chart='income';
     if(next.counts.farm!==undefined)selection='';
     allWeeks=false;
     refresh();
-    openModal('Import abgeschlossen',`<p>Diese Daten sind jetzt im aktuellen Tab verfügbar.</p>
+    openModal(L.done,`<p>${L.local}</p>
       ${Object.entries(next.counts).map(([k,n])=>pair(label(k),rowCount(n))).join('')}
-      ${notes.map(n=>`<p class="amber">${esc(n)}</p>`).join('')}
-      ${warnings()}${next.counts.wars!==undefined?btn('wars','Miner Wars öffnen','primary'):''}
-      ${P.items.length||next.counts.wars===undefined?btn('show',P.items.length?'Meine Farm öffnen':I.series.length?'Erträge öffnen':'Daten öffnen','primary'):''}`);
-  }catch(e){current.textContent='Import abgebrochen. Bisherige Daten bleiben erhalten. '+e.message;current.className='red'}
+      ${notes.map(n=>`<p class="amber">${esc(showNote(n))}</p>`).join('')}
+      ${warnings()}${next.counts.wars!==undefined?btn('wars','Miner Wars →','primary'):''}
+      ${P.items.length||next.counts.wars===undefined?btn('show',P.items.length?tr('My Farm')+' →':I.series.length?L.income+' →':L.data+' →','primary'):''}`);
+  }catch(e){current.textContent=L.aborted+' '+e.message;current.className='red'}
   finally{busy=false}
 }
 function go(k){
@@ -448,7 +502,7 @@ document.addEventListener('click',e=>{
     case 'close':$('modal').close();break;
     case 'tf':{
       const v=number($('tf').value||0);
-      if(!(v>=0)){$('tf').setCustomValidity('Positiven Preis eingeben');$('tf').reportValidity();return}
+      if(!(v>=0)){$('tf').setCustomValidity(L.price+' ≥ 0');$('tf').reportValidity();return}
       tf=v;$('modal').close();refresh();break;
     }
     case 'period':period=+arg;render();break;
@@ -467,7 +521,7 @@ document.addEventListener('click',e=>{
     case 'remove':delete data[arg];selection='';refresh();uploader();break;
     case 'show':go(P.items.length?'home':I.series.length?'income':'data');break;
     case 'clear':case 'demo':
-      if(Object.keys(data).length&&!confirm('Alle CSVs aus diesem Tab entfernen?'))break;
+      if(Object.keys(data).length&&!confirm(L.confirm))break;
       demo=cmd==='demo';data=demo?example():{};tf=demo?20:0;notes=[];
       search=query=selection='';filter='all';sim={...defaults};refresh();go(demo?'home':'data');break;
   }

@@ -6,25 +6,29 @@
   <meta name="theme-color" content="#0c0d13">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
-  <title>Portfolio · HashFarm</title>
-  <link rel="stylesheet" href="hub/style.css?v=af5eecf">
+  <title>Portfolio Hub · HashFarm</title>
+  <link rel="stylesheet" href="hub/style.css?v=hub20">
   <link rel="preload" href="hub/farm.webp" as="image">
-  <script type="module" src="hub/app.js?v=c56a8523"></script>
+  <link rel="icon" href="/assets/mining/hashfarm.webp">
+  <script src="/scripts/hashfarm-i18n.js?v=prices2"></script>
+  <script src="/scripts/info-labels.js"></script>
+  <script type="module" src="hub/app.js?v=hub20"></script>
 <link rel="stylesheet" href="/scripts/info.css">
 </head>
 <body>
   <header><div class="wrap bar">
-    <a class="brand" href="#home" aria-label="HashFarm Startseite">
-      <svg width="37" height="37" viewBox="0 0 36 36" aria-hidden="true">
-        <path fill="#b69aff" d="M1 10 18 1l17 9-17 9z"/>
-        <path fill="#8d62f8" d="M1 14 18 23l17-9v6l-17 9L1 20z"/>
-        <path fill="#6641dc" d="M1 24 18 33l17-9v3L18 36 1 27z"/>
-        <path fill="#ebe4ff" d="m18 1 17 9-6 3-17-9z"/>
-      </svg>HashFarm</a>
-    <nav></nav>
-    <div id="actions" class="row"></div>
+    <div class="row identity">
+      <button id="menu" class="plain" aria-haspopup="dialog" aria-controls="hubMenu"><svg width="22" height="22" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 4h20M1 11h20M1 18h14"/></svg></button>
+      <a class="brand" href="#home"><img src="/assets/mining/hashfarm.webp" alt="" width="38" height="38">HashFarm</a>
+    </div>
+    <nav id="sections"></nav>
+    <div class="row controls">
+      <div id="actions" class="row"></div>
+      <select id="lang"></select>
+    </div>
   </div></header>
-  <main class="wrap" id="screen"><p>Portfolio wird vorbereitet …</p></main>
+  <dialog id="hubMenu"></dialog>
+  <main class="wrap" id="screen"><p>Portfolio Hub …</p></main>
   <footer class="wrap" id="footer"></footer>
 <!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
   <dialog id="modal" aria-labelledby="modalTitle"></dialog>
