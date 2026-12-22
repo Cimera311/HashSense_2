@@ -63,13 +63,31 @@ input[type=range]{direction:ltr}
 <details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">La mia farm</span><small id=profile></small></summary><div id=edit></div><button class=action id=save><span data-i="Save my Farm">Salva farm</span></button></details></section></header>
 <main><div class="row heading"><h1><span data-i="Mining Calculator">Calcolatore di mining</span></h1><button class=action id=take><span data-i="Take my Farm">Usa farm</span></button></div><div id=message role=status></div>
 <!-- BEGIN body -->
-<div class=result><div class=row><small id=period>Daily net reward</small><div class=tabs id=tabs></div></div><div class=big id=net></div><small id=unit></small></div>
-<div id=controls></div><button id=jump onclick="difficulty()">Difficulty simulation</button><div id=breakdown><h2><span data-i="Reward breakdown">Dettaglio ricompense</span></h2>
-<div class=switch id=currency role=group aria-label="Display currency"><button>USD</button><button>BTC</button><button>SATS</button><button>GMT</button></div>
-<div id=ledger></div>
-<div class="row payline"><label><span data-i="Pay maintenance in">Paga manutenzione in</span></label><div class=switch role=group aria-label="Maintenance payment" id=payment><button>BTC</button><button>GOMINING</button></div></div>
-<div id=wallet></div></div><div class="row links"><button onclick="resetCalc()"><span data-i="Reset calculator">Azzera calcolo</span></button><button onclick="resetMarket()"><span data-i="Reset market">Ripristina prezzi</span></button></div>
-<p><span data-i="Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.">Prototipo con prezzi di esempio. Elettricità a 0,05 USD/kWh e servizio a 0,0089 USD per TH al giorno. Sconto su entrambi. Mesi di 30 giorni.</span></p><!-- END body -->
+<link rel="stylesheet" href="/scripts/mining-view.css?v=1">
+<div class="mining-view">
+  <div class="scenario">
+    <div class="result">
+      <small id="period">Daily net reward</small>
+      <div class="big" id="net"></div>
+      <small id="unit"></small>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <div class="settings">
+      <div id="controls"></div>
+      <button id="jump" onclick="difficulty()"></button>
+    </div>
+  </div>
+  <div id="breakdown">
+    <h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10m7 10V4m7 16v-7"/></svg><span data-i="Reward breakdown">Dettaglio ricompense</span></h2>
+    <div class="switch" id="currency" role="group" aria-label="Display currency"><button>USD</button><button>BTC</button><button>SATS</button><button>GMT</button></div>
+    <div id="ledger"></div>
+    <div class="row payline"><label><span data-i="Pay maintenance in">Paga manutenzione in</span></label><div class="switch" role="group" aria-label="Maintenance payment" id="payment"><button>BTC</button><button>GOMINING</button></div></div>
+    <div id="wallet"></div>
+  </div>
+</div>
+<div class="row links"><button onclick="resetCalc()"><span data-i="Reset calculator">Azzera calcolo</span></button><button onclick="resetMarket()"><span data-i="Reset market">Ripristina prezzi</span></button></div>
+<p><span data-i="Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.">Prototipo con prezzi di esempio. Elettricità a 0,05 USD/kWh e servizio a 0,0089 USD per TH al giorno. Sconto su entrambi. Mesi di 30 giorni.</span></p>
+<!-- END body -->
 <section id="about-calculator"><h2>GoMining · <span data-i="Mining Calculator">Calcolatore di mining</span></h2><p id="localized-description">Calcola ricompense stimate GoMining, elettricità, costi di servizio e profitto netto. Simula prezzi BTC e GMT, difficoltà, efficienza e sconti con valori di esempio modificabili.</p></section><details id="locale-links"><summary><span data-i="Language">Lingua</span></summary><a data-locale="en" lang="en" hreflang="en" href="https://hashfarm.me/en/gomining-calculator/">English</a>
 <a data-locale="de" lang="de" hreflang="de" href="https://hashfarm.me/de/gomining-calculator/">Deutsch</a>
 <a data-locale="es" lang="es" hreflang="es" href="https://hashfarm.me/es/gomining-calculator/">Español</a>
@@ -193,7 +211,7 @@ Array.from(q('presets').children).forEach(b=>b.classList.toggle('on',+b.value===
 function render(){
 paintHeader()
 q('period').textContent=t('Net profit')+' · '+periodName()
-Array.from(q('tabs').children).forEach((el,i)=>{let name=t(['Day','Week','Month','Year'][i]);el.textContent=Array.from(name).slice(0,lang==='hi'?3:2).join('');el.setAttribute('aria-label',name)})
+Array.from(q('tabs').children).forEach((el,i)=>{let name=t(['Day','Week','Month','Year'][i]);el.textContent=name;el.setAttribute('aria-pressed',el.classList.contains('on'))})
 
 let [btc,gmt,sat,th,w,discount,diff]=v
 const result=calculations.calculateMining({hashrateTH:th,efficiencyWPerTH:w,satPerTH:effectiveSat(),btcUsd:btc,gmtUsd:gmt,maintenanceDiscountPct:discount,days})
@@ -203,7 +221,12 @@ q('jump').textContent=t('Difficulty')+' '+pct()+'  ·  '+num(effectiveSat())+' S
 selectMode('currency',currency);selectMode('payment',payment)
 q('net').textContent=formatValue(n);q('net').dataset.mode=currency;q('net').style.color=n<0?'#ffb1ab':'#b0f3db'
 q('unit').textContent=(currency==='USD'?formatValue(n,'SATS'):money(n))+'  ·  '+(currency==='GMT'?formatValue(n,'BTC'):formatValue(n,'GMT'))
-q('ledger').innerHTML=rows([['Electricity',-e],['Service',-s],['Maintenance',-maintenance],['Gross rewards',gross],['Net profit',n]].map(([label,x])=>[label,formatValue(x)]))
+// The bar shows the two costs and any positive remainder. In a loss it spans costs only.
+const parts=[e,s,Math.max(0,n)]
+const bar='<div class="allocation" aria-hidden="true">'+parts.map(part=>'<i style="flex-grow:'+part+'"></i>').join('')+'</div>'
+q('ledger').dataset.loss=String(n<0)
+q('ledger').innerHTML=rows([['Gross rewards',formatValue(gross)]])+bar+
+  rows([['Electricity',-e],['Service',-s],['Maintenance',-maintenance],['Net profit',n]].map(([label,x])=>[label,formatValue(x)]))
 let token=payment==='GOMINING'
 q('wallet').innerHTML='<small>'+t('Wallet estimate')+' · '+periodName()+'</small>'+rows(token?[['BTC received',fixed(wallet.btcReceived,8)+' BTC'],['Maintenance',fixed(-wallet.gmtMaintenance,4)+' GMT']]:[['BTC received',fixed(wallet.btcReceived,8)+' BTC'],['Maintenance cost',fixed(-wallet.btcMaintenance,8)+' BTC']])+'<small>'+(token?t('Maintenance paid separately in GOMINING (GMT). Net profit already includes this cost.'):n<0?t('Costs exceed rewards by')+' '+fixed(wallet.btcShortfall,8)+' BTC'+'.':t('Maintenance already deducted from BTC received.'))+' '+t('Discount')+' '+num(discount)+'%.</small>' 
 }
