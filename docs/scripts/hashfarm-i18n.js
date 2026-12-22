@@ -155,7 +155,15 @@ const packs={
     "Decrease": "Verringern",
     "Increase": "Erhöhen",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Schätzung bei gleicher Blockbelohnung. Bei 0 % gilt der Basiswert.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototyp mit Beispielkursen. Strom 0,05 USD/kWh, Service 0,0089 USD je TH und Tag. Der Rabatt gilt für beides. Ein Monat zählt 30 Tage."
+    "Network estimate": "Netzwerkschätzung",
+    "Fees": "Gebühren",
+    "blocks": "Blöcke",
+    "Rounded up per day. Pool payouts may differ.": "Der automatische Tageswert wird aufgerundet. Die Pool-Auszahlung kann abweichen.",
+    "Prices": "Kurse",
+    "Daily price": "Tageskurs",
+    "Last price": "Letzter Kurs",
+    "Refresh": "Aktualisieren",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Strom 0,05 USD/kWh, Service 0,0089 USD je TH und Tag. Der Rabatt gilt für beides. Ein Monat zählt 30 Tage."
   },
   "es": {
     "Mining Calculator": "Calculadora de minería",
@@ -207,7 +215,15 @@ const packs={
     "Decrease": "Reducir",
     "Increase": "Aumentar",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Estimación con recompensa por bloque constante. Usa 0 % para volver al valor base.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototipo con precios de ejemplo. Electricidad a 0,05 USD/kWh y servicio a 0,0089 USD por TH al día. El descuento se aplica a ambos. Meses de 30 días."
+    "Network estimate": "Estimación de la red",
+    "Fees": "Comisiones",
+    "blocks": "bloques",
+    "Rounded up per day. Pool payouts may differ.": "El valor diario automático se redondea hacia arriba. El pago del pool puede variar.",
+    "Prices": "Precios",
+    "Daily price": "Precio diario",
+    "Last price": "Último precio",
+    "Refresh": "Actualizar",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Electricidad a 0,05 USD/kWh y servicio a 0,0089 USD por TH al día. El descuento se aplica a ambos. Meses de 30 días."
   },
   "it": {
     "Mining Calculator": "Calcolatore di mining",
@@ -259,7 +275,15 @@ const packs={
     "Decrease": "Riduci",
     "Increase": "Aumenta",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Stima a ricompensa per blocco costante. Imposta 0% per il valore di base.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototipo con prezzi di esempio. Elettricità a 0,05 USD/kWh e servizio a 0,0089 USD per TH al giorno. Sconto su entrambi. Mesi di 30 giorni."
+    "Network estimate": "Stima di rete",
+    "Fees": "Commissioni",
+    "blocks": "blocchi",
+    "Rounded up per day. Pool payouts may differ.": "Il valore giornaliero automatico è arrotondato per eccesso. Il pagamento del pool può variare.",
+    "Prices": "Prezzi",
+    "Daily price": "Prezzo giornaliero",
+    "Last price": "Ultimo prezzo",
+    "Refresh": "Aggiorna",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Elettricità a 0,05 USD/kWh e servizio a 0,0089 USD per TH al giorno. Sconto su entrambi. Mesi di 30 giorni."
   },
   "fr": {
     "Mining Calculator": "Calculateur de minage",
@@ -311,7 +335,15 @@ const packs={
     "Decrease": "Réduire",
     "Increase": "Augmenter",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Estimation à récompense de bloc constante. Remettez la difficulté à 0 % pour revenir au taux de base.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototype avec des cours d’exemple. Électricité : 0,05 USD/kWh, service : 0,0089 USD par TH et par jour. La remise s’applique aux deux. Un mois compte 30 jours."
+    "Network estimate": "Estimation du réseau",
+    "Fees": "Frais",
+    "blocks": "blocs",
+    "Rounded up per day. Pool payouts may differ.": "La valeur quotidienne automatique est arrondie au supérieur. Le versement du pool peut différer.",
+    "Prices": "Cours",
+    "Daily price": "Cours du jour",
+    "Last price": "Dernier cours",
+    "Refresh": "Actualiser",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Électricité : 0,05 USD/kWh, service : 0,0089 USD par TH et par jour. La remise s’applique aux deux. Un mois compte 30 jours."
   },
   "pt-BR": {
     "Mining Calculator": "Calculadora de mineração",
@@ -363,7 +395,15 @@ const packs={
     "Decrease": "Diminuir",
     "Increase": "Aumentar",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Estimativa com recompensa de bloco constante. Volte a dificuldade para 0% para usar a taxa base.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Protótipo com preços de exemplo. Eletricidade: 0,05 USD/kWh; serviço: 0,0089 USD por TH ao dia. O desconto vale para ambos. Meses de 30 dias."
+    "Network estimate": "Estimativa da rede",
+    "Fees": "Taxas",
+    "blocks": "blocos",
+    "Rounded up per day. Pool payouts may differ.": "O valor diário automático é arredondado para cima. O pagamento do pool pode variar.",
+    "Prices": "Cotações",
+    "Daily price": "Cotação diária",
+    "Last price": "Último preço",
+    "Refresh": "Atualizar",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Eletricidade: 0,05 USD/kWh; serviço: 0,0089 USD por TH ao dia. O desconto vale para ambos. Meses de 30 dias."
   },
   "ru": {
     "Mining Calculator": "Калькулятор майнинга",
@@ -415,7 +455,15 @@ const packs={
     "Decrease": "Уменьшить",
     "Increase": "Увеличить",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Оценка при неизменной награде за блок. Верните сложность к 0%, чтобы использовать базовую ставку.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Прототип с примерными курсами. Электроэнергия 0,05 USD/кВт·ч, сервис 0,0089 USD за TH в сутки. Скидка действует на обе статьи. Месяц равен 30 дням."
+    "Network estimate": "Оценка сети",
+    "Fees": "Комиссии",
+    "blocks": "блоков",
+    "Rounded up per day. Pool payouts may differ.": "Автоматическая суточная оценка округляется вверх. Выплата пула может отличаться.",
+    "Prices": "Курсы",
+    "Daily price": "Курс за день",
+    "Last price": "Последний курс",
+    "Refresh": "Обновить",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Электроэнергия 0,05 USD/кВт·ч, сервис 0,0089 USD за TH в сутки. Скидка действует на обе статьи. Месяц равен 30 дням."
   },
   "tr": {
     "Mining Calculator": "Madencilik hesaplayıcı",
@@ -467,7 +515,15 @@ const packs={
     "Decrease": "Azalt",
     "Increase": "Artır",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Blok ödülü sabitken tahmin. Temel oranı kullanmak için zorluk değişimini %0 yapın.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Örnek fiyatlı prototip. Elektrik 0,05 USD/kWh, hizmet günlük TH başına 0,0089 USD. İndirim ikisine de uygulanır. Aylar 30 gündür."
+    "Network estimate": "Ağ tahmini",
+    "Fees": "Ücretler",
+    "blocks": "blok",
+    "Rounded up per day. Pool payouts may differ.": "Otomatik günlük değer yukarı yuvarlanır. Havuz ödemesi farklı olabilir.",
+    "Prices": "Fiyatlar",
+    "Daily price": "Günlük fiyat",
+    "Last price": "Son fiyat",
+    "Refresh": "Yenile",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Elektrik 0,05 USD/kWh, hizmet günlük TH başına 0,0089 USD. İndirim ikisine de uygulanır. Aylar 30 gündür."
   },
   "pl": {
     "Mining Calculator": "Kalkulator wydobycia",
@@ -519,7 +575,15 @@ const packs={
     "Decrease": "Zmniejsz",
     "Increase": "Zwiększ",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Szacunek przy stałej nagrodzie za blok. Ustaw zmianę trudności na 0%, aby użyć wartości bazowej.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototyp z przykładowymi kursami. Prąd 0,05 USD/kWh, serwis 0,0089 USD za TH dziennie. Rabat obejmuje oba koszty. Miesiąc to 30 dni."
+    "Network estimate": "Szacunek sieci",
+    "Fees": "Opłaty",
+    "blocks": "bloków",
+    "Rounded up per day. Pool payouts may differ.": "Automatyczna wartość dzienna jest zaokrąglana w górę. Wypłata z puli może się różnić.",
+    "Prices": "Kursy",
+    "Daily price": "Kurs dzienny",
+    "Last price": "Ostatni kurs",
+    "Refresh": "Odśwież",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prąd 0,05 USD/kWh, serwis 0,0089 USD za TH dziennie. Rabat obejmuje oba koszty. Miesiąc to 30 dni."
   },
   "nl": {
     "Mining Calculator": "Miningcalculator",
@@ -571,7 +635,15 @@ const packs={
     "Decrease": "Verlagen",
     "Increase": "Verhogen",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Schatting bij gelijkblijvende blokbeloning. Zet de moeilijkheidswijziging op 0% voor de basiswaarde.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototype met voorbeeldkoersen. Stroom 0,05 USD/kWh, service 0,0089 USD per TH per dag. Korting geldt voor beide. Een maand telt 30 dagen."
+    "Network estimate": "Netwerkschatting",
+    "Fees": "Kosten",
+    "blocks": "blokken",
+    "Rounded up per day. Pool payouts may differ.": "De automatische dagwaarde wordt naar boven afgerond. De pool kan anders uitbetalen.",
+    "Prices": "Koersen",
+    "Daily price": "Dagkoers",
+    "Last price": "Laatste koers",
+    "Refresh": "Vernieuwen",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Stroom 0,05 USD/kWh, service 0,0089 USD per TH per dag. Korting geldt voor beide. Een maand telt 30 dagen."
   },
   "uk": {
     "Mining Calculator": "Калькулятор майнінгу",
@@ -623,7 +695,15 @@ const packs={
     "Decrease": "Зменшити",
     "Increase": "Збільшити",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Оцінка за сталої винагороди за блок. Встановіть зміну складності на 0%, щоб використати базове значення.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Прототип із прикладами курсів. Електроенергія 0,05 USD/кВт·год, сервіс 0,0089 USD за TH на день. Знижка діє на обидві статті. Місяць має 30 днів."
+    "Network estimate": "Оцінка мережі",
+    "Fees": "Комісії",
+    "blocks": "блоків",
+    "Rounded up per day. Pool payouts may differ.": "Автоматичне добове значення округлюється вгору. Виплата пулу може відрізнятися.",
+    "Prices": "Курси",
+    "Daily price": "Курс за день",
+    "Last price": "Останній курс",
+    "Refresh": "Оновити",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Електроенергія 0,05 USD/кВт·год, сервіс 0,0089 USD за TH на день. Знижка діє на обидві статті. Місяць має 30 днів."
   },
   "ro": {
     "Mining Calculator": "Calculator de minerit",
@@ -675,7 +755,15 @@ const packs={
     "Decrease": "Scade",
     "Increase": "Crește",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Estimare cu recompensă de bloc constantă. Setează modificarea dificultății la 0% pentru valoarea de bază.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototip cu cursuri exemplificative. Electricitate 0,05 USD/kWh, serviciu 0,0089 USD pe TH pe zi. Reducerea se aplică ambelor. Luna are 30 de zile."
+    "Network estimate": "Estimare rețea",
+    "Fees": "Comisioane",
+    "blocks": "blocuri",
+    "Rounded up per day. Pool payouts may differ.": "Valoarea zilnică automată este rotunjită în sus. Plata pool-ului poate diferi.",
+    "Prices": "Cursuri",
+    "Daily price": "Curs zilnic",
+    "Last price": "Ultimul curs",
+    "Refresh": "Actualizează",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Electricitate 0,05 USD/kWh, serviciu 0,0089 USD pe TH pe zi. Reducerea se aplică ambelor. Luna are 30 de zile."
   },
   "cs": {
     "Mining Calculator": "Kalkulačka těžby",
@@ -727,7 +815,15 @@ const packs={
     "Decrease": "Snížit",
     "Increase": "Zvýšit",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Odhad při neměnné odměně za blok. Nastavte změnu obtížnosti na 0 % pro základní hodnotu.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototyp se vzorovými kurzy. Elektřina 0,05 USD/kWh, servis 0,0089 USD za TH denně. Sleva platí pro obě položky. Měsíc má 30 dní."
+    "Network estimate": "Odhad sítě",
+    "Fees": "Poplatky",
+    "blocks": "bloků",
+    "Rounded up per day. Pool payouts may differ.": "Automatická denní hodnota se zaokrouhluje nahoru. Výplata z poolu se může lišit.",
+    "Prices": "Kurzy",
+    "Daily price": "Denní kurz",
+    "Last price": "Poslední kurz",
+    "Refresh": "Obnovit",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Elektřina 0,05 USD/kWh, servis 0,0089 USD za TH denně. Sleva platí pro obě položky. Měsíc má 30 dní."
   },
   "id": {
     "Mining Calculator": "Kalkulator mining",
@@ -779,7 +875,15 @@ const packs={
     "Decrease": "Kurangi",
     "Increase": "Tambah",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Estimasi dengan imbalan blok tetap. Atur perubahan kesulitan ke 0% untuk memakai nilai dasar.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Prototipe dengan harga contoh. Listrik 0,05 USD/kWh, layanan 0,0089 USD per TH per hari. Diskon berlaku untuk keduanya. Satu bulan 30 hari."
+    "Network estimate": "Estimasi jaringan",
+    "Fees": "Biaya",
+    "blocks": "blok",
+    "Rounded up per day. Pool payouts may differ.": "Nilai harian otomatis dibulatkan ke atas. Pembayaran pool bisa berbeda.",
+    "Prices": "Harga",
+    "Daily price": "Harga harian",
+    "Last price": "Harga terakhir",
+    "Refresh": "Perbarui",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Listrik 0,05 USD/kWh, layanan 0,0089 USD per TH per hari. Diskon berlaku untuk keduanya. Satu bulan 30 hari."
   },
   "vi": {
     "Mining Calculator": "Máy tính khai thác",
@@ -831,7 +935,15 @@ const packs={
     "Decrease": "Giảm",
     "Increase": "Tăng",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "Ước tính khi phần thưởng khối không đổi. Đặt thay đổi độ khó về 0% để dùng giá trị cơ sở.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Bản thử nghiệm với giá minh họa. Điện 0,05 USD/kWh, dịch vụ 0,0089 USD mỗi TH mỗi ngày. Chiết khấu áp dụng cho cả hai. Một tháng tính 30 ngày."
+    "Network estimate": "Ước tính mạng",
+    "Fees": "Phí",
+    "blocks": "khối",
+    "Rounded up per day. Pool payouts may differ.": "Giá trị tự động mỗi ngày được làm tròn lên. Khoản trả của pool có thể khác.",
+    "Prices": "Giá",
+    "Daily price": "Giá ngày",
+    "Last price": "Giá gần nhất",
+    "Refresh": "Cập nhật",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "Điện 0,05 USD/kWh, dịch vụ 0,0089 USD mỗi TH mỗi ngày. Chiết khấu áp dụng cho cả hai. Một tháng tính 30 ngày."
   },
   "ja": {
     "Mining Calculator": "マイニング計算機",
@@ -883,7 +995,15 @@ const packs={
     "Decrease": "減らす",
     "Increase": "増やす",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "ブロック報酬が一定の場合の推計です。難易度の変化を0%に戻すと基準値を使用します。",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "参考価格を使う試作版です。電気代は0.05 USD/kWh、サービス料は1 THあたり1日0.0089 USD。割引は両方に適用されます。1か月は30日です。"
+    "Network estimate": "ネットワーク推定値",
+    "Fees": "手数料",
+    "blocks": "ブロック",
+    "Rounded up per day. Pool payouts may differ.": "自動計算した日額は切り上げます。実際のプール報酬とは異なる場合があります。",
+    "Prices": "価格",
+    "Daily price": "日次価格",
+    "Last price": "前回の価格",
+    "Refresh": "更新",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "電気代は0.05 USD/kWh、サービス料は1 THあたり1日0.0089 USD。割引は両方に適用されます。1か月は30日です。"
   },
   "ko": {
     "Mining Calculator": "채굴 계산기",
@@ -935,7 +1055,15 @@ const packs={
     "Decrease": "감소",
     "Increase": "증가",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "블록 보상이 일정하다고 가정한 추정치입니다. 난이도 변화를 0%로 설정하면 기준값을 사용합니다.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "예시 가격을 사용하는 프로토타입입니다. 전기료 0.05 USD/kWh, 서비스 비용은 TH당 하루 0.0089 USD입니다. 할인은 두 비용 모두에 적용되며 한 달은 30일입니다."
+    "Network estimate": "네트워크 추정치",
+    "Fees": "수수료",
+    "blocks": "블록",
+    "Rounded up per day. Pool payouts may differ.": "자동 일일 추정치는 올림 처리됩니다. 실제 풀 지급액과 다를 수 있습니다.",
+    "Prices": "시세",
+    "Daily price": "일별 시세",
+    "Last price": "최근 시세",
+    "Refresh": "새로고침",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "전기료 0.05 USD/kWh, 서비스 비용은 TH당 하루 0.0089 USD입니다. 할인은 두 비용 모두에 적용되며 한 달은 30일입니다."
   },
   "zh": {
     "Mining Calculator": "挖矿计算器",
@@ -987,7 +1115,15 @@ const packs={
     "Decrease": "减少",
     "Increase": "增加",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "假设区块奖励不变进行估算。将难度变化重置为 0% 可恢复基准值。",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "使用示例价格的原型。电费为 0.05 USD/kWh，服务费为每 TH 每天 0.0089 USD。折扣适用于两项费用。每月按 30 天计算。"
+    "Network estimate": "网络估算",
+    "Fees": "手续费",
+    "blocks": "个区块",
+    "Rounded up per day. Pool payouts may differ.": "自动计算的每日数值向上取整，实际矿池收益可能不同。",
+    "Prices": "行情",
+    "Daily price": "每日价格",
+    "Last price": "上次价格",
+    "Refresh": "刷新",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "电费为 0.05 USD/kWh，服务费为每 TH 每天 0.0089 USD。折扣适用于两项费用。每月按 30 天计算。"
   },
   "hi": {
     "Mining Calculator": "माइनिंग कैलकुलेटर",
@@ -1039,7 +1175,15 @@ const packs={
     "Decrease": "घटाएँ",
     "Increase": "बढ़ाएँ",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "ब्लॉक रिवॉर्ड समान रहने पर अनुमान। आधार दर के लिए कठिनाई में बदलाव 0% पर रीसेट करें।",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "उदाहरण कीमतों वाला प्रोटोटाइप। बिजली 0.05 USD/kWh, सेवा शुल्क 0.0089 USD प्रति TH प्रति दिन। छूट दोनों पर लागू है। महीना 30 दिन का माना गया है।"
+    "Network estimate": "नेटवर्क अनुमान",
+    "Fees": "शुल्क",
+    "blocks": "ब्लॉक",
+    "Rounded up per day. Pool payouts may differ.": "स्वचालित दैनिक अनुमान को ऊपर की ओर पूर्णांकित किया जाता है। पूल का भुगतान भिन्न हो सकता है।",
+    "Prices": "दरें",
+    "Daily price": "दैनिक दर",
+    "Last price": "पिछली दर",
+    "Refresh": "रीफ़्रेश करें",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "बिजली 0.05 USD/kWh, सेवा शुल्क 0.0089 USD प्रति TH प्रति दिन। छूट दोनों पर लागू है। महीना 30 दिन का माना गया है।"
   },
   "ar": {
     "Mining Calculator": "حاسبة التعدين",
@@ -1091,7 +1235,15 @@ const packs={
     "Decrease": "خفض",
     "Increase": "زيادة",
     "Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.": "تقدير مع ثبات مكافأة الكتلة. أعد تغير الصعوبة إلى 0% لاستخدام القيمة الأساسية.",
-    "Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "نموذج تجريبي بأسعار توضيحية. الكهرباء 0.05 USD/kWh والخدمة 0.0089 USD لكل TH يومياً. ينطبق الخصم على كليهما. الشهر 30 يوماً."
+    "Network estimate": "تقدير الشبكة",
+    "Fees": "الرسوم",
+    "blocks": "كتلة",
+    "Rounded up per day. Pool payouts may differ.": "يُقرّب التقدير اليومي التلقائي إلى الأعلى. قد يختلف العائد من مجمّع التعدين.",
+    "Prices": "الأسعار",
+    "Daily price": "سعر اليوم",
+    "Last price": "آخر سعر",
+    "Refresh": "تحديث",
+    "Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.": "الكهرباء 0.05 USD/kWh والخدمة 0.0089 USD لكل TH يومياً. ينطبق الخصم على كليهما. الشهر 30 يوماً."
   }
 };
 const discountLabels={

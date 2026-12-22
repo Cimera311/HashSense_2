@@ -53,7 +53,6 @@ for(const c of config.calculators){
    .replace('<!-- LOCALIZED_SEO -->',seo)
    .replace('href="/hashsense3.html"','href="/'+lang.toLowerCase()+'/gomining-calculator/"')
    .replace('href="/en/gomining-maintenance-discount-calculator/"','href="/'+lang.toLowerCase()+'/gomining-maintenance-discount-calculator/"')
-   .replace('src="scripts/hashfarm-i18n.js"','src="/scripts/hashfarm-i18n.js"')
    .replace('src="scripts/hashfarm-calculations.js"','src="/scripts/hashfarm-calculations.js"')
    .replace(/<span data-i>([^<]*)<\/span>/g,(_,key)=>'<span data-i="'+esc(key)+'">'+esc(translate(lang,key))+'</span>')
    .replace('<!-- LOCALIZED_CONTENT -->',body);

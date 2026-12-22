@@ -9,6 +9,8 @@ on:
       - 'docs/scripts/hashfarm-i18n.js'
       - 'docs/scripts/hashfarm-calculations.js'
       - 'scripts/test-hashfarm-calculations.mjs'
+      - 'docs/scripts/hashfarm-prices.js'
+      - 'scripts/test-hashfarm-prices.mjs'
       - 'scripts/localized-calculators.json'
       - 'scripts/generate-localized-pages.mjs'
       - '.github/workflows/generate-localized-pages.yml'
@@ -31,6 +33,8 @@ jobs:
           node-version: '22'
       - name: Test shared calculations
         run: node scripts/test-hashfarm-calculations.mjs
+      - name: Test prices and network estimates
+        run: node scripts/test-hashfarm-prices.mjs
       - name: Generate HTML pages and sitemap
         run: node scripts/generate-localized-pages.mjs
       - name: Check footer links and localized pages
