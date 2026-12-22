@@ -242,8 +242,8 @@ input[type=range]{direction:ltr}
 <!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/ko/about/">HashFarm 소개</a><a data-hf="1" href="/imprint.html">법적 정보</a><a data-hf="2" href="/privacy-policy.html">개인정보 처리방침</a><a data-hf="3" href="/terms-of-service.html">이용 약관</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">문의</a></div><div class="hf-note">HashFarm은 독립 프로젝트입니다. 추정치는 투자 조언이 아닙니다. 추천 링크를 통해 수수료를 받을 수 있습니다.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
 <script src="/scripts/info-labels.js"></script>
 <dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><a href="/ko/gomining-calculator/" id="miningLink"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i="Mining Calculator">채굴 계산기</span></a><a href="/ko/gomining-maintenance-discount-calculator/" id="discountLink" aria-current="page"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i="Maintenance Discount Calculator">유지비 할인 계산기</span></a><a id="toolsLink" href="/exports/"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>GoMining Exports</span></a><footer><!-- hf:drawer --><a data-hf="0" href="/ko/about/">HashFarm 소개</a><a data-hf="1" href="/imprint.html">법적 정보</a><a data-hf="2" href="/privacy-policy.html">개인정보 처리방침</a><a data-hf="3" href="/terms-of-service.html">이용 약관</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">문의</a><!-- /hf:drawer --></footer></dialog>
-<script src="/scripts/hashfarm-i18n.js?v=prices1"></script>
-<script src="/scripts/hashfarm-prices.js?v=1"></script>
+<script src="/scripts/hashfarm-i18n.js?v=prices2"></script>
+<script src="/scripts/hashfarm-prices.js?v=2"></script>
 <script src="/scripts/hashfarm-calculations.js"></script>
 <script>
 const i18n=window.HashFarmI18n
@@ -333,7 +333,7 @@ const calculations=window.HashFarmCalculations
 function satBase(){return !manual[2]&&marketFeed?.rates[2] ? marketFeed.rates[2].raw : v[2]}
 function effectiveSat(){
  const result=calculations.calculateEffectiveSatPerTH(satBase(),v[6])
- return !manual[2]&&marketFeed?.rates[2] ? Math.ceil(result) : result
+ return !manual[2]&&marketFeed?.rates[2] ? Math.round(result) : result
 }
 function pct(){return (v[6]>0?'+':'')+num(v[6])+'%'}
 const fields=['vip','service','solo','liquid','locked','target']
@@ -453,7 +453,7 @@ q('market').insertAdjacentHTML('beforeend','<div class="row quote"><small id="pr
 q('refreshPrices').onclick=()=>marketFeed?.refresh()
 if(i===2){
 q('market').querySelector('label').textContent=t('Base')+' SAT/TH'
-q('market').insertAdjacentHTML('beforeend','<details class="network"><summary>'+t('Network estimate')+' · mempool.space</summary><small id="satDetails"></small><p>'+t('Rounded up per day. Pool payouts may differ.')+'</p></details>')
+q('market').insertAdjacentHTML('beforeend','<details class="network"><summary>'+t('Network estimate')+' · mempool.space</summary><small id="satDetails"></small><p>'+t('Daily estimate rounded to the nearest satoshi. Pool payouts may differ.')+'</p></details>')
 q('market').insertAdjacentHTML('beforeend','<div id=extra></div><div class=row id=presets></div><div id=trend></div><p>'+t('Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.')+'</p>')
 control('extra',6)
 for(const n of [-10,-5,0,5,10]){
