@@ -1,27 +1,56 @@
-<div class="result row" aria-live="polite">
- <div><small data-i>Discount</small><div id=total></div></div>
- <div class=split><div id=parts></div><small id=perDay></small></div>
+<link rel="stylesheet" href="/scripts/mining-view.css?v=3">
+<div class="mining-view discount-view">
+  <div class="result" aria-live="polite">
+    <small data-i>Discount</small>
+    <div id="total"></div>
+    <div id="parts"></div>
+    <div class="daily"><span data-i>Maintenance</span><span id="perDay"></span></div>
+  </div>
+  <div class="settings"><div id="controls"></div></div>
+  <div class="panel adjust">
+    <div class="row cap">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h10l9 9-10 10-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i>Base discount</span></h2>
+      <b id="base"></b>
+    </div>
+    <div class="ctrl">
+      <div class="row"><label for="vip">VIP</label><b id="rank"></b></div>
+      <input id="vip" type="range" min="0" max="20" step="1" value="0">
+    </div>
+    <div class="ctrl">
+      <div class="row"><label for="service"><span data-i>Daily Service</span></label><b id="streak"></b></div>
+      <input id="service" type="range" min="0" max="10" step="1" value="0">
+    </div>
+    <div class="ctrl">
+      <div class="row"><label for="solo">Solo Mining</label><b id="soloValue"></b></div>
+      <input id="solo" type="range" min="0" max="5" step="0.01" value="0">
+    </div>
+  </div>
+  <div class="panel funds">
+    <div class="row cap">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8V5H5a3 3 0 0 0 0 6h16v10H5a3 3 0 0 1-3-3V8m19 6h-6v4h6"/></svg>GOMINING</h2>
+      <b id="balance"></b>
+    </div>
+    <div class="balances">
+      <label><span data-i>GMT on Wallet</span><input id="liquid" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+      <label><span data-i>Locked GMT</span><input id="locked" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+    </div>
+    <p id="warning" role="status"></p>
+  </div>
+  <div class="panel plan">
+    <div class="row cap">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 15 6-6"/><circle cx="9" cy="9" r=".7"/><circle cx="15" cy="15" r=".7"/></svg><span data-i>Token discount</span></h2>
+      <b id="token"></b>
+    </div>
+    <div id="tiers"></div>
+    <div class="ctrl goal">
+      <div class="row">
+        <label for="target"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 9-9m-3 3V3m0 4h4"/></svg><span data-i>Token discount</span></label>
+        <b id="goal"></b>
+      </div>
+      <input type="range" id="target" min="1" max="20" value="1" step="1">
+    </div>
+    <div id="card"></div>
+  </div>
 </div>
-<div id=controls></div>
-<div class="row cap"><h2><span data-i>Base discount</span></h2><b id=base></b></div>
-<div class=adjust>
- <div class=row><label for=vip>VIP</label><b id=rank></b></div>
- <input id=vip type=range min=0 max=20 step=1 value=0>
- <div class=row><label for=service><span data-i>Daily Service</span></label><b id=streak></b></div>
- <input id=service type=range min=0 max=10 step=1 value=0>
- <div class=row><label for=solo>Solo Mining</label><b id=soloValue></b></div>
- <input id=solo type=range min=0 max=5 step=0.01 value=0>
-</div>
-<div class="row cap"><h2>GOMINING</h2><b id=balance></b></div>
-<div class=balances>
- <label><span data-i>GMT on Wallet</span><input id=liquid type=number min=0 step=any inputmode=decimal value=0></label>
- <label><span data-i>Locked GMT</span><input id=locked type=number min=0 step=any inputmode=decimal value=0></label>
-</div>
-<p id=warning role=status></p>
-<div class="row cap"><h2><span data-i>Token discount</span></h2><b id=token></b></div>
-<div id=tiers></div>
-<div class=row><label for=target><span data-i>Token discount</span></label><b id=goal></b></div>
-<input type=range id=target min=1 max=20 value=1 step=1>
-<div id=card></div>
 <div class="row links"><button onclick="resetCalc()"><span data-i>Reset calculator</span></button><button onclick="resetMarket()"><span data-i>Reset market</span></button></div>
 <p><span data-i>Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.</span></p>
