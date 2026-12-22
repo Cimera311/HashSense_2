@@ -46,7 +46,7 @@ nav strong::before,#drawer strong::before {
 #status {
   position: absolute; inset-block-start: 34px; transform: translateY(-50%);
   inset-inline-end: 125px; color: #edbe84; font-size: 12px;
-  max-width: 54%; text-align: end; line-height: 1.25; overflow-wrap: anywhere;
+  max-width: calc(50% - 215px); text-align: end; line-height: 1.25; overflow-wrap: anywhere;
 }
 #status::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; vertical-align:2px; margin-inline-end:7px; background:currentColor }
 #prices {
@@ -233,6 +233,8 @@ main { padding-bottom: 0 }
 }
 @media (max-width: 1030px) {
   :root { --edge: 19px }
+  nav strong { margin-inline: 0 auto }
+  #status { max-width: calc(100% - 360px) }
   header>section { column-gap: 12px }
   #prices button,#prices button:last-child,[dir=rtl] #prices button:last-child { gap: 2px 8px; padding-inline: 12px }
   #prices button:first-child { padding-inline-start: 0 }
@@ -255,7 +257,7 @@ main { padding-bottom: 0 }
   nav { height: 60px; gap: 10px }
   nav strong { font-size: 21px }
   nav strong::before { width: 29px; height: 29px; margin-inline-end: 8px }
-  #status { inset-block-start: 30px; max-width: 36%; font-size: 11px }
+  #status { inset-block-start: 30px; max-width: calc(100% - 335px); font-size: 11px }
   #prices { padding-block: 11px }
   .heading { margin: 19px 0 16px }
   .mining-view { grid-template-columns: minmax(0,1fr); gap: 15px }
