@@ -64,7 +64,8 @@ for(const c of config.calculators){
  console.log(c.slug+': '+languages.length+' pages, indexable='+c.indexable);
 }
 // Keep independent tools and guides. Aliases, prototypes and old variants are not sitemap targets.
-const standalone=['','HashSense.html','GoBoxMatrix.html','reinvest-calculator.html','HelpingSkripts.html',
+const standalone=['','HashSense.html','GoBoxMatrix.html','reinvest-calculator.html','reinvest-calculator_enh.html',
+ 'reinvest-calculator_enh_mw.html','HelpingSkripts.html',
  'checkminer.html','minercheck.html','support.html','gomining-promocode.html','how-to-copy-paste-miners.html'];
 const calculators=config.calculators.filter(c=>c.indexable).flatMap(c=>languages.map(l=>config.origin+'/'+l.toLowerCase()+'/'+c.slug+'/'));
 sitemap(docs,config.origin,[

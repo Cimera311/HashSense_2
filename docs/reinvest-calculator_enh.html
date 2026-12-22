@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GoMining Reinvestment Calculator - HashFarm</title>
+    <title>GoMining Reinvestment Calculator with Dynamic Discount · Beta | HashFarm</title>
     <script src="vendor/tailwind.js"></script>
     <script src="priceMatrix.js"></script>
     <script src="src/scripts/skript.js"></script>
@@ -17,165 +17,18 @@
     <script defer data-domain="hashfarm.me" src="https://plausible.io/js/script.js"></script>
 
     <!-- Open Graph Meta -->
-    <meta property="og:title" content="GoMining Reinvestment Calculator – HashFarm">
-    <meta property="og:description" content="Calculate GoMining reinvestment strategies with 5% bonus and optimize your Bitcoin mining growth.">
+    <meta property="og:title" content="GoMining Reinvestment Calculator with Dynamic Discount · Beta | HashFarm">
+    <meta property="og:description" content="Compare automatic, manual and controlled reinvestment with dynamic GMT discounts, weekly Greedy growth, BTC accumulation and a detailed timeline.">
     <meta property="og:image" content="https://hashfarm.me/assets/preview.png">
-    <meta property="og:url" content="https://hashfarm.me/reinvest-calculator.html">
+    <meta property="og:url" content="https://hashfarm.me/reinvest-calculator_enh.html">
     <meta property="og:type" content="website">
 
-    <meta name="description" content="Advanced GoMining reinvestment calculator with 5% auto-reinvest bonus. Compare strategies: Auto, Manual, Controlled Auto, and BTC accumulation. Optimize your Bitcoin mining growth with detailed projections and charts.">
+    <meta name="description" content="Compare automatic, manual and controlled reinvestment with dynamic GMT discounts, weekly Greedy growth, BTC accumulation and a detailed timeline.">
     <meta name="keywords" content="GoMining calculator, Bitcoin mining reinvestment, GMT token, crypto mining strategy, BTC accumulation, mining profitability, reinvestment bonus, mining calculator">
 
-    <link rel="canonical" href="https://hashfarm.me/reinvest-calculator.html">
+    <link rel="canonical" href="https://hashfarm.me/reinvest-calculator_enh.html">
 
-    <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "GoMining Reinvestment Calculator",
-    "description": "Calculate and optimize GoMining reinvestment strategies with multiple approaches including automatic 5% bonus reinvestment, manual control, and BTC accumulation phases.",
-    "url": "https://hashfarm.me/reinvest-calculator.html",
-    "applicationCategory": "FinanceApplication",
-    "operatingSystem": "Any",
-    "browserRequirements": "Requires JavaScript. Requires HTML5.",
-    "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-    },
-    "featureList": [
-        "Auto Reinvestment with 5% Bonus",
-        "GoMining Calculator",
-        "Manual Reinvestment Strategy",
-        "Controlled Auto Strategy",
-        "BTC Accumulation Phase",
-        "Greedy Miner Support",
-        "Interactive Charts",
-        "Detailed Timeline Projections",
-        "Real-time Bitcoin Price Integration",
-        "GMT Token Price Calculator",
-        "Multi-phase Cycle Planning"
-    ],
-    "screenshot": "https://hashfarm.me/assets/reinvest-calculator-screenshot.png",
-    "provider": {
-        "@type": "Organization",
-        "name": "HashFarm",
-        "url": "https://hashfarm.me"
-    },
-    "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.8",
-        "ratingCount": "127"
-    }
-    }
-    </script>
-
-    <!-- Zusätzlich: BreadcrumbList für bessere Navigation -->
-    <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-        {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://hashfarm.me/"
-        },
-        {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Tools",
-        "item": "https://hashfarm.me/#tools"
-        },
-        {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "Reinvestment Calculator",
-        "item": "https://hashfarm.me/reinvest-calculator.html"
-        }
-    ]
-    }
-    </script>
-
-    <!-- FAQ Schema für häufige Fragen (erweitert SEO Content Section) -->
-    <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-        {
-        "@type": "Question",
-        "name": "What is the 5% reinvestment bonus in GoMining?",
-        "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "GoMining offers a 5% bonus when you automatically reinvest your daily mining rewards into additional TH (terahash) power. This bonus applies only to the Auto TH Reinvest strategy where rewards are converted directly into more mining power."
-        }
-        },
-        {
-        "@type": "Question",
-        "name": "How does the BTC accumulation strategy work?",
-        "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "In BTC accumulation mode, you receive your full mining rewards as Bitcoin (BTC) while paying maintenance costs from your GMT wallet. This requires maintaining a sufficient GMT balance from previous saving phases or external sources."
-        }
-        },
-        {
-        "@type": "Question",
-        "name": "What is the Controlled Auto strategy?",
-        "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The Controlled Auto strategy alternates between automatic TH reinvestment (with 5% bonus) and GMT saving phases. You can customize how many days to allocate to each phase, creating a balanced approach between growth and maintenance cost management."
-        }
-        },
-        {
-        "@type": "Question",
-        "name": "What does Greedy Miner mean?",
-        "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The Greedy Miner is a special GoMining feature that provides automatic weekly TH growth (typically 0.12% every Tuesday) without any additional cost. This calculator can factor in this growth to show more accurate long-term projections."
-        }
-        }
-    ]
-    }
-    </script>
-
-    <!-- HowTo Schema für Verwendung -->
-    <script type="application/ld+json">
-    {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    "name": "How to Calculate GoMining Reinvestment Strategy",
-    "description": "Step-by-step guide to using the GoMining Reinvestment Calculator",
-    "step": [
-        {
-        "@type": "HowToStep",
-        "name": "Enter Starting Parameters",
-        "text": "Input your current GMT wallet balance, total farm TH, average efficiency, and target miner specifications."
-        },
-        {
-        "@type": "HowToStep",
-        "name": "Select Strategy",
-        "text": "Choose between Auto Reinvest (5% bonus), Manual, Controlled Auto, or Controlled Auto + BTC strategies based on your goals."
-        },
-        {
-        "@type": "HowToStep",
-        "name": "Configure Strategy Settings",
-        "text": "Adjust the number of days for reinvestment, BTC accumulation, and GMT saving phases according to your preference."
-        },
-        {
-        "@type": "HowToStep",
-        "name": "Set Calculation Period",
-        "text": "Choose your calculation timeframe in days, weeks, months, or years to see long-term projections."
-        },
-        {
-        "@type": "HowToStep",
-        "name": "Calculate and Review",
-        "text": "Click Calculate to see detailed results including growth charts, final TH amount, GMT balance, and BTC accumulation."
-        }
-    ]
-    }
-    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "GoMining Reinvestment Calculator with Dynamic Discount · Beta", "description": "Compare automatic, manual and controlled reinvestment with dynamic GMT discounts, weekly Greedy growth, BTC accumulation and a detailed timeline.", "url": "https://hashfarm.me/reinvest-calculator_enh.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "en"}</script>
     <meta name="author" content="HashFarm">
     <meta name="robots" content="index, follow">
     <!-- Favicons -->
@@ -328,30 +181,33 @@
         */
     </style>
 <link rel="stylesheet" href="/scripts/info.css">
+<link id="reinvest-theme" rel="stylesheet" href="/scripts/reinvest-view.css?v=1">
+<script defer src="/scripts/reinvest-view.js?v=1"></script>
 </head>
-<body class="bg-gray-900 text-white min-h-screen">
+<body id="ri-page" class="bg-gray-900 text-white min-h-screen">
 
     <!-- Header with Price Cards -->
     <header class="bg-gray-800 p-4">
         <div class="max-w-7xl mx-auto">
             <!-- Header with Burger Button -->
             <div class="flex items-center justify-between mb-4">
-                <button onclick="toggleSidebar()" 
+                <button id="ri-open" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" onclick="toggleSidebar()" 
                         class="bg-gray-700 hover:bg-gray-600 p-2 rounded-lg transition-colors duration-200">
                     <span class="material-icons text-white">menu</span>
                 </button>
-                <h1 class="text-xl font-bold text-white">GoMining Reinvestment Calculator</h1>
-                <div class="w-10"></div> <!-- Spacer for centering -->
+                <a class="ri-brand" hidden href="/"><img src="/assets/mining/hashfarm.webp" width="38" height="38" alt="">HashFarm</a>
+                <h1 class="text-xl font-bold text-white">Reinvestment Calculator · Beta</h1>
+                <button id="ri-view" class="text-sm px-2 py-2 rounded-lg bg-gray-700" type="button" hidden>Classic view</button>
             </div>
             
             <!-- Price Cards Grid -->
-            <div class="grid gap-4 md:grid-cols-3 mb-4">
+            <div class="ri-market grid gap-4 md:grid-cols-3 mb-4">
                 <!-- BTC Price Card -->
                 <div class="bg-gray-700 rounded-xl p-4 shadow-lg">
                     <h2 class="text-sm font-semibold mb-3 text-gray-300">CURRENT BITCOIN PRICE</h2>
                     <div class="flex items-center gap-3">
                         <img src="bitcoin-910307_1280.webp" alt="BTC" class="w-10 h-10">
-                        <select id="bitcoin-price-dropdown" onchange="updateBTCPrice();" 
+                        <select id="bitcoin-price-dropdown" aria-label="Bitcoin price in USD" onchange="updateBTCPrice();" 
                                 class="flex-1 bg-gray-600 border border-gray-500 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
                             <option value="10000">10,000 $</option>
                             <option value="20000">20,000 $</option>
@@ -383,7 +239,7 @@
                     <h2 class="text-sm font-semibold mb-3 text-gray-300">CURRENT GMT PRICE</h2>
                     <div class="flex items-center gap-3">
                         <img src="GoMining_Logo.webp" alt="GMT" class="w-10 h-10">
-                        <input type="number" id="gmt-token-price" placeholder="0.4269" step="0.0001" value="0.4269"
+                        <input type="number" id="gmt-token-price" aria-label="GMT price in USD" placeholder="0.4269" step="0.0001" value="0.4269"
                                class="flex-1 bg-gray-600 border border-gray-500 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
                     </div>
                 </div>
@@ -393,7 +249,7 @@
                     <h2 class="text-sm font-semibold mb-3 text-gray-300">SAT PER TH</h2>
                     <div class="flex items-center gap-3">
                         <img src="sats-ordinals-sats-logo.png" alt="⚡" class="w-10 h-10">
-                        <input type="number" id="sat-TH" value="50" min="0" step="1"
+                        <input type="number" id="sat-TH" aria-label="Satoshis per TH" value="50" min="0" step="1"
                                class="flex-1 bg-gray-600 border border-gray-500 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
                     </div>
                 </div>
@@ -402,9 +258,9 @@
     </header>
 
     <!-- Sidebar -->
-    <aside class="sidebar fixed left-0 top-0 w-64 h-full bg-gray-800 z-40 shadow-xl" id="sidebar">
+    <aside class="sidebar fixed left-0 top-0 w-64 h-full bg-gray-800 z-40 shadow-xl" id="sidebar" aria-label="Navigation">
         <div class="p-4">
-            <h2 class="text-xl font-bold mb-6 text-purple-400">HashFarm</h2>
+            <button type="button" id="ri-close" aria-label="Close menu" onclick="closeSidebar()" class="float-right text-2xl px-3">×</button><h2 class="text-xl font-bold mb-6 text-purple-400">HashFarm</h2>
             <nav class="space-y-2">
                 <!-- Home Button -->
                 <a href="index.html" 
@@ -417,8 +273,11 @@
                     <span class="text-white">Portfolio Hub</span>
                 </a>
 
+                <a href="/en/gomining-maintenance-discount-calculator/" class="flex items-center gap-3 p-3"><span class="material-icons">sell</span>Maintenance Discount</a>
+                <a href="/exports/en.html" class="flex items-center gap-3 p-3"><span class="material-icons">download</span>Export tools</a>
+                <a href="/HashSense.html" class="flex items-center gap-3 p-3"><span class="material-icons">dashboard</span>Classic Dashboard</a>
                 <!-- Mining Calculator -->
-                <a href="HashSense.html" 
+                <a href="/en/gomining-calculator/" 
                    class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 text-left">
                     <span class="material-icons">calculate</span>
                     <span>Mining Calculator</span>
@@ -426,11 +285,12 @@
 
                 <!-- Reinvestment Calculator (Active) -->
                 <a href="reinvest-calculator.html" 
-                   class="w-full flex items-center gap-3 p-3 rounded-lg transition-colors duration-200 bg-purple-600 text-left">
+                   class="w-full flex items-center gap-3 p-3 rounded-lg transition-colors duration-200 hover:bg-gray-700 text-left">
                     <span class="material-icons">trending_up</span>
-                    <span>Reinvestment Calculator</span>
+                    <span>Reinvest Classic</span>
                 </a>
 
+                <a class="flex items-center gap-3 p-3" aria-current="page" href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a class="flex items-center gap-3 p-3" href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a>
                 <!-- Support -->
                 <a href="support.html" 
                    class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 text-left">
@@ -441,11 +301,17 @@
         </div>
     </aside>
 
+    <div class="ri-intro" hidden>
+      <div class="ri-row"><h2>Reinvestment Calculator</h2><button id="ri-load" type="button" hidden>Load my farm</button></div>
+      <nav aria-label="Calculator version"><a href="/reinvest-calculator_enh.html" aria-current="page">Beta · Dynamic discount</a><a href="/reinvest-calculator_enh_mw.html">Alpha · Miner Wars</a></nav>
+      <div id="ri-message" role="status"></div>
+      <div class="ri-jumps"><a href="#parameters">Farm</a><a href="#discounts">Discount</a><a href="#strategy">Strategy</a><a href="#results-section" hidden id="ri-results">Results</a></div>
+    </div>
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto p-4 space-y-6">
 <section class="bg-gray-800 rounded-xl shadow-lg overflow-hidden">
     <button onclick="toggleSeoContent()" class="w-full p-4 flex items-center justify-between hover:bg-gray-750 transition-colors">
-        <h1 class="text-2xl font-bold text-purple-400">About This GoMining Calculator</h1>
+        <span class="text-2xl font-bold text-purple-400">About this calculator</span>
         <span id="seo-toggle-icon" class="material-icons text-purple-400">expand_more</span>
     </button>
     
@@ -488,7 +354,7 @@
     </div>
 </section>
         <!-- Input Parameters Section -->
-        <section class="bg-gray-800 rounded-xl p-6 shadow-lg">
+        <section id="parameters" class="bg-gray-800 rounded-xl p-6 shadow-lg">
             <h2 class="text-2xl font-bold mb-6 text-purple-400">Starting Parameters</h2>
             
             <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
@@ -556,7 +422,7 @@
             </div>
 
             <!-- Base Discount Breakdown Section -->
-            <div class="mt-6 p-4 bg-gradient-to-r from-yellow-900/20 to-orange-900/20 rounded-lg border border-yellow-600/30">
+            <div id="discounts" class="mt-6 p-4 bg-gradient-to-r from-yellow-900/20 to-orange-900/20 rounded-lg border border-yellow-600/30">
                 <h3 class="text-lg font-bold mb-4 text-yellow-400">Base Discount Components</h3>
                 <div class="grid gap-6 md:grid-cols-3">
                     <!-- VIP Level Discount -->
@@ -656,7 +522,7 @@
                     </div>
                     <div class="flex-1">
                         <label for="dynamic-discount-enabled" class="text-sm font-medium text-purple-300 cursor-pointer">
-                            🎯 Dynamic Discount Calculation
+                            Dynamic maintenance discount
                         </label>
                         <div class="text-xs text-gray-400 mt-1">
                             Calculate daily discount based on changing GMT wallet + locked GMT balance. When disabled, uses static base discount only.
@@ -672,7 +538,7 @@
                     <div class="flex gap-2">
                         <input type="number" id="calculation-period" value="365" min="1" step="1"
                             class="flex-1 bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
-                        <select id="chart-period" onchange="updatePeriodLabel()" class="bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
+                        <select id="chart-period" aria-label="Period unit" onchange="updatePeriodLabel()" class="bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white">
                             <option value="daily">Days</option>
                             <option value="weekly">Weeks</option>
                             <option value="monthly">Months</option>
@@ -691,7 +557,7 @@
                 </div>
                 <div class="flex-1">
                     <label for="greedy-miner-enabled" class="text-sm font-medium text-gray-300 cursor-pointer">
-                        I am greedy and I have a greedy! 🤑
+                        Greedy miners
                     </label>
                     <div class="text-xs text-gray-400 mt-1">
                         Enable automatic 0.12% TH growth every Tuesday
@@ -708,7 +574,7 @@
                         <div class="flex items-center gap-3">
                             <span class="text-sm text-gray-400">Target Miner is NOT the Greedy</span>
                             <label class="toggle-switch">
-                                <input type="checkbox" id="target-is-greedy-toggle" onchange="updateGreedyConfig()">
+                                <input type="checkbox" id="target-is-greedy-toggle" aria-label="Use Greedy as target" onchange="updateGreedyConfig()">
                                 <span class="toggle-slider" style="background-color: #059669;"></span>
                             </label>
                             <span class="text-sm text-gray-400">Target Miner IS the Greedy</span>
@@ -732,10 +598,10 @@
                 <!-- Separate Greedy TH Input (shown when target is NOT greedy) -->
                 <div id="separate-greedy-section" class="p-3 bg-gray-800 rounded-lg">
                     <div class="space-y-2">
-                        <label class="text-sm font-medium text-gray-300">The Total TH of all my Greedys -- yes there are some really greedy miners out there</label>
+                        <label class="text-sm font-medium text-gray-300">Combined Greedy hashrate (TH) and efficiency (W/TH)</label>
                         <input type="number" id="greedy-miner-th" value="10.00000000" min="1" step="0.00000001" 
                             class="w-full bg-gray-600 border border-gray-500 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
-                       <input type="number" id="greedy-miner-efficiency" value="20.00" min="12.00" step="0.01" 
+                       <input type="number" id="greedy-miner-efficiency" aria-label="Greedy efficiency in W/TH" value="20.00" min="12.00" step="0.01" 
                             class="w-full bg-gray-600 border border-gray-500 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-500">
                         <div class="text-xs text-gray-400">
                             TH and W/TH amount of your separate greedy miner (grows by 0.12% every Tuesday)
@@ -754,13 +620,13 @@
         </section>
 
         <!-- Reinvestment Strategy Selection -->
-        <section class="bg-gray-800 rounded-xl p-6 shadow-lg">
+        <section id="strategy" class="bg-gray-800 rounded-xl p-6 shadow-lg">
             <h2 class="text-2xl font-bold mb-6 text-purple-400">Reinvestment Strategy</h2>
 
             <div class="grid gap-4 md:grid-cols-4 lg:grid-cols-4">
                 <!-- Automatic Reinvestment -->
                 <div class="strategy-card bg-gray-700 rounded-lg p-4 border-2 border-transparent" 
-                     onclick="selectStrategy('auto')">
+                     data-strategy="auto" onclick="selectStrategy('auto')">
                     <div class="flex items-center gap-3 mb-3">
                         <span class="material-icons text-green-400">autorenew</span>
                         <h3 class="font-bold">Automatic Reinvest</h3>
@@ -771,7 +637,7 @@
 
                 <!-- Manual Reinvestment -->
                 <div class="strategy-card bg-gray-700 rounded-lg p-4 border-2 border-transparent" 
-                     onclick="selectStrategy('manual')">
+                     data-strategy="manual" onclick="selectStrategy('manual')">
                     <div class="flex items-center gap-3 mb-3">
                         <span class="material-icons text-blue-400">build</span>
                         <h3 class="font-bold">Manual Reinvest</h3>
@@ -782,7 +648,7 @@
 
                 <!-- Controlled Auto Reinvestment -->
                 <div class="strategy-card bg-gray-700 rounded-lg p-4 border-2 border-transparent selected" 
-                     onclick="selectStrategy('controlled')">
+                     data-strategy="controlled" onclick="selectStrategy('controlled')">
                     <div class="flex items-center gap-3 mb-3">
                         <span class="material-icons text-purple-400">tune</span>
                         <h3 class="font-bold">Controlled Auto</h3>
@@ -793,7 +659,7 @@
             
                         <!-- Controlled Auto v2 Reinvestment -->
                 <div class="strategy-card bg-gray-700 rounded-lg p-4 border-2 border-transparent" 
-                    onclick="selectStrategy('controlledv2')">
+                    data-strategy="controlledv2" onclick="selectStrategy('controlledv2')">
                     <div class="flex items-center gap-3 mb-3">
                         <span class="material-icons text-orange-400">schedule</span>
                         <h3 class="font-bold">Controlled Auto + BTC</h3>
@@ -1052,12 +918,13 @@
         function selectStrategy(strategy) {
             currentStrategy = strategy;
             
-            // Update visual selection
+            // The mode switch can also select a strategy without a card click.
             document.querySelectorAll('.strategy-card').forEach(card => {
-                card.classList.remove('selected');
+                const active = card.dataset.strategy === strategy;
+                card.classList.toggle('selected', active);
+                card.setAttribute('aria-pressed', String(active));
             });
-            event.target.closest('.strategy-card').classList.add('selected');
-            
+
             // Show/hide controlled settings
             const controlledSettings = document.getElementById('controlled-settings');
             const controlledV2Settings = document.getElementById('controlledv2-settings');
@@ -1066,20 +933,20 @@
             if (strategy === 'controlled') {
                 controlledSettings.style.display = 'block';
                 controlledV2Settings.style.display = 'none';
-                greedySettings.style.display = 'none';
+                if (greedySettings) greedySettings.style.display = 'none';
             } else if (strategy === 'controlledv2') {
                 controlledSettings.style.display = 'none';
                 controlledV2Settings.style.display = 'block';
-                greedySettings.style.display = 'none';
+                if (greedySettings) greedySettings.style.display = 'none';
             } else if (strategy === 'greedy') {
                 controlledSettings.style.display = 'none';
                 controlledV2Settings.style.display = 'none';
-                greedySettings.style.display = 'block';
+                if (greedySettings) greedySettings.style.display = 'block';
                 updateGreedyPreview();
             } else {
                 controlledSettings.style.display = 'none';
                 controlledV2Settings.style.display = 'none';
-                greedySettings.style.display = 'none';
+                if (greedySettings) greedySettings.style.display = 'none';
             }
             
             // Update table header visibility for BTC column
@@ -1098,6 +965,7 @@
             const overlay = document.getElementById('sidebar-overlay');
             
             sidebar.classList.toggle('open');
+            document.getElementById('ri-open').setAttribute('aria-expanded',sidebar.classList.contains('open'));
             overlay.classList.toggle('hidden');
         }
 
@@ -1106,6 +974,7 @@
             const overlay = document.getElementById('sidebar-overlay');
             
             sidebar.classList.remove('open');
+            document.getElementById('ri-open').setAttribute('aria-expanded','false');
             overlay.classList.add('hidden');
         }
 

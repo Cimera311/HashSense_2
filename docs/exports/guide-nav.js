@@ -37,6 +37,7 @@
     drawer.innerHTML = `<div><strong class="brand">${brand}</strong><button aria-label="${de?'Schließen':'Close'}">×</button></div>
       <a href="${calc}">${icon('M5 2h14v20H5ZM8 7h8M8 12h1m2 0h2m2 0h1M8 17h1m2 0h2m2 0h1')}${de?'Mining-Rechner':'Mining Calculator'}</a>
       <a href="/${lang}/gomining-maintenance-discount-calculator/">${icon('M3 3h9l10 10-9 9L3 12ZM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0')}${de?'Wartungsrabatt-Rechner':'Maintenance Discount Calculator'}</a>
+      <a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a>
       <a aria-current="${guide?'location':'page'}" href="${tools}">${icon('M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6')}${title}</a>
       <a href="/${lang}/gomining-portfolio/">${icon('M3 7H21V21H3ZM8 7V3h8v4M3 13h18M12 11v4')}Portfolio Hub</a>
       <footer>${links}</footer>`;
