@@ -55,33 +55,99 @@ input[type=range]{direction:ltr}
 .payline label,.links button{overflow-wrap:anywhere}
 [dir=rtl] #prices button:last-child{padding-left:0;padding-inline-start:8px}
 [dir=rtl] #ledger span,[dir=rtl] #wallet span,[dir=rtl] #net,[dir=rtl] #unit{text-align:right}
-#locale-links a{color:#c6aeff;display:inline-block;padding:8px;min-height:44px;font-size:14px}#locale-links{margin-top:20px}#about-calculator{margin-top:20px}#drawer>a{font-size:16px;gap:12px;padding:10px;font-weight:600}#drawer>a svg{flex-shrink:0}#drawer>a[aria-current]{background:#302942;color:#d4beff;border-radius:10px}.heading h1{flex:1;overflow-wrap:anywhere}
-.heading button{max-width:45%;white-space:normal}
-#total{font-weight:650;font-size:30px;color:#a6f2d5}
-.split{text-align:end;font-size:14px;overflow-wrap:anywhere}
-.split small{display:block;margin-top:5px}
-.cap{margin:19px 0 11px}
-.cap h2{font-size:17px;margin:0}
-.cap b,#goal{color:#cbb6ff}
-.adjust,#card{background:#1b1e2c;border:1px solid #303448;border-radius:14px;padding:14px}
-.adjust b{font-size:15px;text-align:end}
-.adjust input:not(:last-child){margin-bottom:10px}
-.balances,#tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.balances label{display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}
-.balances input[type=number]{background:#242735;border-radius:9px;width:100%;margin-top:7px;min-height:44px;font-size:17px;color:white;text-align:start;padding:9px}
-#warning{color:#ffcb98;margin:8px 0}
-#warning:empty{display:none}
-#tiers{grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px}
-#tiers button{background:#252939;border-radius:9px;font-size:15px}
-#tiers button[aria-pressed=true]{background:#c9b4ff;color:#181527;font-weight:650}
-#card{margin-top:5px;overflow-wrap:anywhere}
-#card .row{padding-block:7px;flex-wrap:wrap}
-#card b{font-size:16px;text-align:end}
-#card .row>div{text-align:end;margin-inline-start:auto}
-#card small{display:block;margin-top:3px;font-size:13px}
-#card h3{margin:9px 0 0;padding-top:12px;border-top:1px solid #393d51;font-size:14px;color:#b9bdcf;font-weight:500}
-#card h3~.row b{color:#9eeace}
-#card .row:nth-child(2) b{font-size:20px;color:#d1bbff}
+#locale-links a{color:#c6aeff;display:inline-block;padding:8px;min-height:44px;font-size:14px}#locale-links{margin-top:20px}#about-calculator{margin-top:20px}#drawer>a{font-size:16px;gap:12px;padding:10px;font-weight:600}#drawer>a svg{flex-shrink:0}#drawer>a[aria-current]{background:#302942;color:#d4beff;border-radius:10px}/* The header, farm controls and original GoMining artwork use the mining calculator theme. */
+.heading h1 { flex: 1; hyphens: auto; overflow-wrap: anywhere }
+.heading button { max-width: 42%; white-space: normal }
+.mining-view.discount-view {
+  grid-template-areas: "reward funds" "hardware plan" "base plan";
+  grid-template-rows: auto auto 1fr;
+  overflow-wrap: anywhere;
+}
+.discount-view .result { grid-area: reward; align-content: center; min-height: 194px }
+.discount-view .result>small { color: #e1dcf6; font-weight: 550 }
+#total { font-size: clamp(36px,4.2vw,48px); line-height: 1.12; font-weight: 680; color: var(--mint); letter-spacing: -1.6px; margin-block: 4px 6px }
+#parts { max-width: 53%; color: #f2eefe; font-size: 14px }
+.daily {
+  margin-top: 16px; max-width: 52%; display: grid; gap: 2px;
+  font-size: 12px; color: #c6b8eb; line-height: 1.35;
+}
+#perDay { font-weight: 600; color: #faf8ff; font-size: 14px }
+.discount-view .settings { grid-area: hardware }
+.discount-view #controls { grid-template-rows: repeat(2,1fr) }
+.discount-view .ctrl:last-child,.discount-view .goal { border-bottom: 0 }
+.discount-view .panel {
+  border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line);
+  padding: var(--edge); min-width: 0; display: flex; flex-direction: column;
+}
+.discount-view .cap { flex-wrap: wrap; margin-bottom: 16px }
+.discount-view .cap h2 { font-size: 19px; line-height: 1.25; letter-spacing: -.4px; margin: 0; display: flex; gap: 9px; align-items: center }
+.discount-view svg { width: 21px; height: 21px; fill: none; stroke: var(--violet); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none }
+.discount-view .cap b { color: var(--mint); background: #19302f; font-size: 15px; padding: 4px 10px; border-radius: 9px; margin-inline-start: auto }
+.discount-view .adjust { grid-area: base; padding-block: 18px 10px }
+.adjust .cap { margin-bottom: 4px }
+.adjust .ctrl { flex: 1; padding-block: 10px 6px }
+.adjust .ctrl:nth-child(3) { --tone: var(--mint) }
+.adjust .ctrl:nth-child(4) { --tone: var(--peach) }
+.discount-view .panel .ctrl label { max-width: 65%; font-size: 14px }
+.discount-view .panel .ctrl b { color: var(--tone); text-align: end; font-size: 14px; margin-inline-start: auto }
+.discount-view .funds { grid-area: funds; justify-content: center }
+.funds .cap { margin-bottom: 20px }
+.funds #balance { background: #29233f; color: #d3bbff }
+.balances { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+.balances label { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; color: #d3d5e5 }
+.balances input[type=number] {
+  width: 100%; padding: 10px 12px; font-size: 17px; font-weight: 550; min-height: 46px; text-align: start;
+  border-radius: 11px; background: #10111a; border: 1px solid #37394c; color: #f7f7ff;
+}
+#warning { color: #ffcb98; margin: 10px 0 0; font-size: 13px }
+#warning:empty { display: none }
+.discount-view .plan { grid-area: plan }
+#tiers { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border-radius: 12px; background: #10111a; padding: 3px; gap: 3px; border: 1px solid #2a2c3b }
+#tiers button { color: #c3c6d9; min-height: 40px; font-size: 14px; font-weight: 600; border-radius: 8px }
+#tiers button:hover { background: #2b2c40; color: #fff }
+#tiers button[aria-pressed=true] { background: #b89afe; color: #1b112f }
+.plan .goal { padding: 22px 0 10px }
+.goal svg { width: 18px; height: 18px }
+#card { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly }
+#card .row { padding: 12px 0; flex-wrap: wrap; align-items: center }
+#card .row>div { text-align: end; margin-inline-start: auto; min-width: 0 }
+#card b { color: #f5f4ff; font-size: 17px }
+#card small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px }
+#card .row:nth-child(2) { border-radius: 12px; background: #28223e; padding: 12px 15px }
+#card .row:nth-child(2) label,#card .row:nth-child(2) b { color: #d8c6ff; font-weight: 600 }
+#card .row:nth-child(2) b { font-size: 19px }
+#card h3 { margin: 18px 0 4px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600 }
+#card h3~.row b { color: var(--mint) }
+#card .row:last-child { padding-bottom: 0 }
+@media (max-width: 840px) {
+  .mining-view.discount-view {
+    grid-template-areas: "reward" "hardware" "base" "funds" "plan";
+    grid-template-rows: auto;
+  }
+  .discount-view :is(input,button) { scroll-margin-block-start: 225px }
+  .discount-view .result { min-height: 174px }
+  .discount-view .cap h2 { font-size: 17px }
+  .discount-view .panel { padding-block: 16px }
+  .discount-view .adjust { padding-bottom: 5px }
+  .funds .cap { margin-bottom: 13px }
+  .balances { gap: 9px }
+  .balances label { font-size: 13px }
+  #card .row { padding-block: 9px }
+}
+@media (max-width: 480px), (min-width: 841px) and (max-width: 1000px) {
+  .discount-view .result { min-height: 156px }
+  .discount-view .result::after { top: 39% }
+  .daily { max-width: 100%; display: flex; flex-wrap: wrap; column-gap: 7px; align-items: baseline; margin-top: 20px }
+  #parts { max-width: 51%; font-size: 12px }
+  #perDay { font-size: 13px }
+  #tiers button { font-size: 13px }
+  .discount-view .panel .ctrl b { font-size: 13px }
+}
+@media (max-width: 374px) {
+  #tiers button { font-size: 12px }
+  .goal svg { display: none }
+  .heading #take { max-width: 35% }
+}
 </style>
 <link rel="stylesheet" href="/scripts/info.css">
 </head><body>
@@ -89,31 +155,60 @@ input[type=range]{direction:ltr}
 <div class=markets id=prices></div><div id=market></div><small id=status></small>
 <details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">Ma ferme</span><small id=profile></small></summary><div id=edit></div><button class=action id=save><span data-i="Save my Farm">Enregistrer ma ferme</span></button></details></section></header>
 <main><div class="row heading"><h1><span data-i="Maintenance Discount Calculator">Calculateur de remise sur les frais</span></h1><button class=action id=take><span data-i="Take my Farm">Utiliser ma ferme</span></button></div><div id=message role=status></div>
-<div class="result row" aria-live="polite">
- <div><small data-i>Discount</small><div id=total></div></div>
- <div class=split><div id=parts></div><small id=perDay></small></div>
+<link rel="stylesheet" href="/scripts/mining-view.css?v=3">
+<div class="mining-view discount-view">
+  <div class="result" aria-live="polite">
+    <small data-i>Discount</small>
+    <div id="total"></div>
+    <div id="parts"></div>
+    <div class="daily"><span data-i="Maintenance">Maintenance</span><span id="perDay"></span></div>
+  </div>
+  <div class="settings"><div id="controls"></div></div>
+  <div class="panel adjust">
+    <div class="row cap">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h10l9 9-10 10-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i="Base discount">Remise de base</span></h2>
+      <b id="base"></b>
+    </div>
+    <div class="ctrl">
+      <div class="row"><label for="vip">VIP</label><b id="rank"></b></div>
+      <input id="vip" type="range" min="0" max="20" step="1" value="0">
+    </div>
+    <div class="ctrl">
+      <div class="row"><label for="service"><span data-i="Daily Service">Service quotidien</span></label><b id="streak"></b></div>
+      <input id="service" type="range" min="0" max="10" step="1" value="0">
+    </div>
+    <div class="ctrl">
+      <div class="row"><label for="solo">Solo Mining</label><b id="soloValue"></b></div>
+      <input id="solo" type="range" min="0" max="5" step="0.01" value="0">
+    </div>
+  </div>
+  <div class="panel funds">
+    <div class="row cap">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8V5H5a3 3 0 0 0 0 6h16v10H5a3 3 0 0 1-3-3V8m19 6h-6v4h6"/></svg>GOMINING</h2>
+      <b id="balance"></b>
+    </div>
+    <div class="balances">
+      <label><span data-i="GMT on Wallet">GMT disponibles</span><input id="liquid" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+      <label><span data-i="Locked GMT">GMT verrouillés</span><input id="locked" type="number" min="0" step="any" inputmode="decimal" value="0"></label>
+    </div>
+    <p id="warning" role="status"></p>
+  </div>
+  <div class="panel plan">
+    <div class="row cap">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 15 6-6"/><circle cx="9" cy="9" r=".7"/><circle cx="15" cy="15" r=".7"/></svg><span data-i="Token discount">Remise en jetons</span></h2>
+      <b id="token"></b>
+    </div>
+    <div id="tiers"></div>
+    <div class="ctrl goal">
+      <div class="row">
+        <label for="target"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 9-9m-3 3V3m0 4h4"/></svg><span data-i="Token discount">Remise en jetons</span></label>
+        <b id="goal"></b>
+      </div>
+      <input type="range" id="target" min="1" max="20" value="1" step="1">
+    </div>
+    <div id="card"></div>
+  </div>
 </div>
-<div id=controls></div>
-<div class="row cap"><h2><span data-i="Base discount">Remise de base</span></h2><b id=base></b></div>
-<div class=adjust>
- <div class=row><label for=vip>VIP</label><b id=rank></b></div>
- <input id=vip type=range min=0 max=20 step=1 value=0>
- <div class=row><label for=service><span data-i="Daily Service">Service quotidien</span></label><b id=streak></b></div>
- <input id=service type=range min=0 max=10 step=1 value=0>
- <div class=row><label for=solo>Solo Mining</label><b id=soloValue></b></div>
- <input id=solo type=range min=0 max=5 step=0.01 value=0>
-</div>
-<div class="row cap"><h2>GOMINING</h2><b id=balance></b></div>
-<div class=balances>
- <label><span data-i="GMT on Wallet">GMT disponibles</span><input id=liquid type=number min=0 step=any inputmode=decimal value=0></label>
- <label><span data-i="Locked GMT">GMT verrouillés</span><input id=locked type=number min=0 step=any inputmode=decimal value=0></label>
-</div>
-<p id=warning role=status></p>
-<div class="row cap"><h2><span data-i="Token discount">Remise en jetons</span></h2><b id=token></b></div>
-<div id=tiers></div>
-<div class=row><label for=target><span data-i="Token discount">Remise en jetons</span></label><b id=goal></b></div>
-<input type=range id=target min=1 max=20 value=1 step=1>
-<div id=card></div>
 <div class="row links"><button onclick="resetCalc()"><span data-i="Reset calculator">Réinitialiser le calcul</span></button><button onclick="resetMarket()"><span data-i="Reset market">Réinitialiser les cours</span></button></div>
 <p><span data-i="Interactive prototype · Example prices only. Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.">Prototype avec des cours d’exemple. Électricité : 0,05 USD/kWh, service : 0,0089 USD par TH et par jour. La remise s’applique aux deux. Un mois compte 30 jours.</span></p>
 
