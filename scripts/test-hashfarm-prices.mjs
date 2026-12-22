@@ -10,13 +10,13 @@ const block={height:981180,difficulty:134676186573113.9,timestamp:now,extras:{to
 const stats={startBlock:981037,endBlock:981180,totalFee:String(144*2464000)};
 const estimate=networkEstimate([block],stats);
 assert.equal(estimate.count,144);
-assert.equal(estimate.value,48);
+assert.equal(estimate.value,47);
 assert.equal(estimate.average,2464000);
 assert.equal(networkEstimate([block],null).value,47);
 assert.equal(networkEstimate([block],{...stats,totalFee:'N/A'}).count,1);
 assert.equal(networkEstimate([{...block,difficulty:0}],stats),null);
 assert.equal(networkEstimate([{...block,timestamp:now-86400}],stats),null);
-assert.equal(networkEstimate([{...block,height:1050000,extras:{}}],null).value,24);
+assert.equal(networkEstimate([{...block,height:1050000,extras:{}}],null).value,23);
 const unchanged=networkEstimate([{...block,extras:{totalFees:0}}],null);
 assert.ok(Math.abs(unchanged.raw-46.67809164051183)<1e-8);
 const calls=[];
@@ -34,7 +34,7 @@ const feed=create(()=>{});
 await feed.refresh();
 assert.equal(feed.rates[0].value,46002);
 assert.equal(feed.rates[1].value,.3223);
-assert.equal(feed.rates[2].value,48);
+assert.equal(feed.rates[2].value,47);
 assert.equal(calls.length,4);
 env.fetch=async url=>{
  if(!url.includes('githubusercontent'))throw Error('offline');
@@ -55,11 +55,22 @@ const html=read('docs/hashsense3.html');
 vm.runInContext(read('docs/scripts/hashfarm-calculations.js'),env);
 const logic=html.slice(html.indexOf('function satBase()'),html.indexOf('function pct()'));
 assert.ok(logic.includes('effectiveSat()'));
-env.marketFeed=feed;env.v=[46002,.3223,48,1000,15,20,10];env.manual=[false,false,false];
+env.marketFeed=feed;env.v=[46002,.3223,47,1000,15,20,10];env.manual=[false,false,false];
 vm.runInContext('const calculations=globalThis.HashFarmCalculations;'+logic,env);
 assert.equal(env.effectiveSat(),43);
 env.v[6]=0;
-assert.equal(env.effectiveSat(),48);
+assert.equal(env.effectiveSat(),47);
+for(const [raw,expected] of [[47,47],[47.0459,47],[47.49999,47],[47.5,48],[47.99,48]]){
+ env.marketFeed.rates[2].raw=raw;
+ assert.equal(env.effectiveSat(),expected);
+}
+env.marketFeed.rates[2].raw=47.49;
+env.v[6]=10;
+assert.equal(env.effectiveSat(),43);
+// Rounding 47.5 before the adjustment would incorrectly produce 44.
+env.marketFeed.rates[2].raw=47.5;
+assert.equal(env.effectiveSat(),43);
+env.v[6]=0;
 env.manual[2]=true;env.v[2]=45.5;
 assert.equal(env.effectiveSat(),45.5);
-console.log('Prices, daily fallback, stale data, fee windows, halving, ceiling and manual overrides passed.');
+console.log('Prices, daily fallback, stale data, fee windows, halving, nearest-satoshi rounding and manual overrides passed.');

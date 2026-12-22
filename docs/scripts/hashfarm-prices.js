@@ -90,7 +90,7 @@
     const raw=(subsidy+average)*86400*1e12/(tip.difficulty*2**32);
     if(!(raw>0 && Number.isFinite(raw)))return null;
     return {source:'mempool.space', at:Date.now(), height:tip.height, difficulty:tip.difficulty,
-      count, average, raw, value:Math.ceil(raw)};
+      count, average, raw, value:Math.round(raw)};
   }
 
   async function loadNetwork() {
