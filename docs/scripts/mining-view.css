@@ -1,4 +1,4 @@
-/* Loaded by the mining view only. Keep the discount calculator's layout independent. */
+/* Shared theme for the mining and maintenance discount calculators. */
 :root {
   color-scheme: dark;
   --bg: #0c0d14;
@@ -123,42 +123,23 @@ h1 { font-size: clamp(24px,3vw,31px); letter-spacing: -1.05px; line-height: 1.16
   padding: var(--edge); min-width: 0;
 }
 .result {
-  position: relative; z-index: auto; top: auto; overflow: hidden; isolation: isolate;
-  padding-block: 20px; border-color: #50417a; box-shadow: none;
-  --light-x: 78%;
-  background: radial-gradient(ellipse 42% 85% at var(--light-x) 52%,#6645bc 0%,#362570 40%,transparent 84%),
-    linear-gradient(160deg,#201944,#110e28 85%);
+  position: relative; z-index: auto; top: auto; padding-block: 20px;
+  background: linear-gradient(115deg,#2c2350,#211b3a 62%,#211e36);
+  border-color: #514476; box-shadow: none;
 }
-[dir=rtl] .result { --light-x: 22% }
-.result::before,.result::after {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-}
-.result::before {
-  inset: 62% -35% -35%;
-  background: linear-gradient(90deg,#ac98ff44 1px,transparent 1px) center/34px 100%,
-    linear-gradient(#ac98ff44 1px,transparent 1px) center/100% 25px;
-  transform-origin: 50% 0;
-  transform: perspective(145px) rotateX(60deg);
-  -webkit-mask-image: radial-gradient(ellipse 32% 65% at var(--light-x) 45%,black,transparent);
-  mask-image: radial-gradient(ellipse 32% 65% at var(--light-x) 45%,black,transparent);
-}
-/* Original GoMining GM and Whale renders, with their own reflections. */
-.result::after {
-  inset-inline-end: 0; top: 50%; transform: translateY(-50%);
-  width: min(52%,310px); aspect-ratio: 1.53;
-  background: url("/assets/mining/gm.webp") left bottom/52% auto no-repeat,
-    url("/assets/mining/whale.webp") right 45%/76% auto no-repeat;
-}
-[dir=rtl] .result::after { background-position: right bottom,left 45% }
+.scenario .result { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px }
+.scenario .result #period { flex: 1 1 125px; overflow-wrap: anywhere }
+.scenario .result .tabs { order: 1; margin-block: 0; margin-inline-start: auto }
+.scenario .result #net,.scenario .result #unit { order: 2; width: 100%; min-width: 0 }
 #period { font-weight: 550; color: #e1dcf6 }
 #net,#net[data-mode=BTC] {
   line-height: 1.13; font-size: clamp(34px,4.2vw,48px); font-weight: 680;
-  letter-spacing: -1.7px; margin: 5px 0 6px; text-shadow: 0 2px 14px #131022;
+  letter-spacing: -1.7px; margin: 5px 0 6px;
 }
 #net[data-mode=BTC],#net[data-mode=GMT] { font-size: clamp(24px,3vw,37px); letter-spacing: -.9px }
-#unit { display: block; font-size: 14px; font-weight: 500; color: #f2eefe; text-shadow: 0 1px 5px #09071f }
+#unit { display: block; font-size: 14px; font-weight: 500; color: #f2eefe }
 .tabs,.switch { display: flex; background: #10111a; border: 1px solid #2a2c3b; border-radius: 12px; padding: 3px; gap: 3px }
-.tabs { margin-top: 18px; width: fit-content; max-width: 100%; background: #0e0d20d9; border-color: #ffffff28; flex-wrap: wrap }
+.tabs { width: fit-content; max-width: 100%; background: #0e0d20d9; border-color: #ffffff28; flex-wrap: wrap }
 .tabs button,.switch button {
   min-height: 35px; color: #b8bcd0; border-radius: 8px; font-size: 13px; padding-inline: 13px;
   font-weight: 600; min-width: 0; overflow-wrap: anywhere;
@@ -282,7 +263,6 @@ main { padding-bottom: 0 }
   .scenario { gap: 15px }
   #net { font-size: 38px }
   #net[data-mode=BTC],#net[data-mode=GMT] { font-size: 32px }
-  .result { min-height: 180px }
   #breakdown h2 { font-size: 18px }
   #ledger .row:last-child { margin-top: 4px }
   #edit { display: block }
@@ -290,10 +270,9 @@ main { padding-bottom: 0 }
   #edit .step { margin-inline-start: auto }
   #edit .ctrl label { max-width: 40% }
 }
-@media (max-width: 480px), (min-width: 841px) and (max-width: 1000px) {
-  .result::after { top: 35%; width: min(53%,215px) }
-  .result:has(#net:is([data-mode=BTC],[data-mode=GMT]))::after { width: 42%; opacity: .76 }
-  #net,#unit { text-shadow: 0 1px 5px #09071f,0 1px 12px #09071f }
+@media (max-width: 530px), (min-width: 841px) and (max-width: 1030px) {
+  .scenario .result .tabs { order: 3; width: 100%; margin-top: 14px }
+  .scenario .tabs button { flex: 1 1 0; padding-inline: 3px; min-height: 38px }
 }
 @media (max-width: 610px) {
   header>section { grid-template-areas: "nav" "prices" "status" "market" "farm" }
@@ -321,7 +300,6 @@ main { padding-bottom: 0 }
   header>section,main { width: calc(100% - 28px) }
   :root { --edge: 16px }
   .result { min-height: 0; padding-block: 16px }
-  .tabs { margin-top: 15px }
   .tabs button,.switch button { padding-inline: 10px; min-height: 37px; font-size: 13px }
   #net { font-size: 34px }
   #net[data-mode=BTC],#net[data-mode=GMT] { font-size: 27px }
