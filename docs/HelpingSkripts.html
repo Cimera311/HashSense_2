@@ -30,6 +30,7 @@
       </div>
     </div>
     <nav id="sidebar" class="max-w-5xl mx-auto mt-3" hidden>
+      <a id="openMining" class="inline-block p-2 rounded bg-gray-700 hover:bg-purple-600" href="/de/gomining-calculator/">Mining-Rechner</a>
       <a id="openPortfolio" class="inline-block p-2 rounded bg-gray-700 hover:bg-purple-600" href="/portfolio-hub.html?lang=de">Portfolio Hub</a>
     </nav>
   </header>
@@ -576,6 +577,9 @@ globalThis.cancelExport = false;
     const sidebar = document.getElementById('sidebar');
     function setPortfolioLanguage(language) {
       document.documentElement.lang = language;
+      const mining = document.getElementById('openMining');
+      mining.href = '/' + language + '/gomining-calculator/';
+      mining.textContent = language === 'de' ? 'Mining-Rechner' : 'Mining Calculator';
       document.getElementById('openPortfolio').href = '/portfolio-hub.html?lang=' + language;
       toggle.setAttribute('aria-label', language === 'de' ? 'Menü' : 'Menu');
     }

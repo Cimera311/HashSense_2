@@ -76,9 +76,9 @@ function applyLanguage(code){
   $('hubMenu').innerHTML=`<div class="between"><b class="brand"><img width="38" height="38" src="/assets/mining/hashfarm.webp" alt="">HashFarm</b>
     <button id="closeMenu" class="plain" aria-label="${tr('Close')}">${icon('x',22)}</button></div>
     <a href="${base}gomining-calculator/">${icon('lab')}${tr('Mining Calculator')}</a>
+    <a href="#home" aria-current="page">${icon('home')}Portfolio Hub</a>
     <a href="${base}gomining-maintenance-discount-calculator/">${icon('bolt')}${tr('Maintenance Discount Calculator')}</a>
     <a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a>
-    <a href="#home" aria-current="page">${icon('home')}Portfolio Hub</a>
     <a href="${toolsUrl()}">${icon('download')}GoMining · ${L.exports}</a>
     <div class="legal">${info.links.map(([u,text])=>`<a href="${u}">${esc(text)}</a>`).join('')}</div>`;
   $('closeMenu').onclick=()=>$('hubMenu').close();
