@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../vendor/fonts/material-icons.css">
     
     <!-- Favicons -->
-    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="/assets/mining/hashfarm.webp">
     
     <!-- Prism.js für Code-Highlighting -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
@@ -58,7 +58,7 @@
     </div>
 
     <!-- Header -->
-    <div id="header-container"></div>
+    <div id="header-container" data-guide="miners"></div>
 
     <!-- Main Content -->
     <div class="container mx-auto px-4 py-8 max-w-6xl">
@@ -184,11 +184,11 @@ fetch('../src/scripts/console_scripts/gomining-miners-exportall_purchase_upgrade
                         <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
                             <div class="flex items-center justify-between mb-2">
                                 <h4 class="font-bold text-lg" data-i18n="step4.test.title">🧪 Test (empfohlen zuerst!)</h4>
-                                <button onclick="copyCode('testMinerExport()')" class="text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                <button onclick="copyCode('testAllExports()')" class="text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
                                     <span data-i18n="btn.copy">Kopieren</span>
                                 </button>
                             </div>
-                            <pre class="language-javascript"><code>testMinerExport()</code></pre>
+                            <pre class="language-javascript"><code>testAllExports()</code></pre>
                             <p class="text-sm text-gray-500 mt-2" data-i18n="step4.test.desc">Lädt nur 10 Einträge pro Kategorie zum Testen</p>
                         </div>
 
@@ -238,14 +238,14 @@ fetch('../src/scripts/console_scripts/gomining-miners-exportall_purchase_upgrade
                             </div>
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <pre class="language-javascript flex-1"><code>exportMinerYear(2026)       // Ganzes Jahr</code></pre>
-                                    <button onclick="copyCode('exportMinerYear(2026)')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                    <pre class="language-javascript flex-1"><code>exportYear(2026); exportMinerHistory()       // Ganzes Jahr</code></pre>
+                                    <button onclick="copyCode('exportYear(2026); exportMinerHistory()')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
                                         <span data-i18n="btn.copy">Kopieren</span>
                                     </button>
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <pre class="language-javascript flex-1"><code>exportMinerMonth(2026, 4)   // Einzelner Monat</code></pre>
-                                    <button onclick="copyCode('exportMinerMonth(2026, 4)')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
+                                    <pre class="language-javascript flex-1"><code>exportMonth(2026, 4); exportMinerHistory()   // Einzelner Monat</code></pre>
+                                    <button onclick="copyCode('exportMonth(2026, 4); exportMinerHistory()')" class="ml-2 text-sm bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded transition-colors">
                                         <span data-i18n="btn.copy">Kopieren</span>
                                     </button>
                                 </div>
@@ -313,7 +313,7 @@ fetch('../src/scripts/console_scripts/gomining-miners-exportall_purchase_upgrade
                 <!-- Custom Date Range -->
                 <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
                     <h3 class="text-xl font-bold mb-3" data-i18n="advanced.daterange.title">Benutzerdefinierter Zeitraum</h3>
-                    <pre class="language-javascript"><code>setMinerDateRange("2025-01-01", "2025-12-31")
+                    <pre class="language-javascript"><code>setDateRange("2025-01-01T00:00:00Z", "2025-12-31T23:59:59Z")
 exportMinerHistory()</code></pre>
                 </div>
 
@@ -327,14 +327,14 @@ exportMinerHistory()</code></pre>
                 <!-- Batch Size -->
                 <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
                     <h3 class="text-xl font-bold mb-3" data-i18n="advanced.batch.title">Batch-Größe anpassen</h3>
-                    <pre class="language-javascript"><code>minerExportConfig.batchSize = 100
+                    <pre class="language-javascript"><code>minersExportConfig.batchSize = 100
 exportMinerHistory()</code></pre>
                 </div>
 
                 <!-- Delay -->
                 <div class="bg-gray-900 rounded-lg p-6 border border-gray-700">
                     <h3 class="text-xl font-bold mb-3" data-i18n="advanced.delay.title">Wartezeit ändern</h3>
-                    <pre class="language-javascript"><code>minerExportConfig.delayMs = 200
+                    <pre class="language-javascript"><code>minersExportConfig.delayMs = 200
 exportMinerHistory()</code></pre>
                 </div>
             </div>
@@ -442,7 +442,7 @@ exportMinerHistory()</code></pre>
 <!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/de/about/">Über HashFarm</a><a data-hf="1" href="/de/imprint.html">Impressum</a><a data-hf="2" href="/de/privacy-policy.html">Datenschutz</a><a data-hf="3" href="/de/terms-of-service.html">Nutzungsbedingungen</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Kontakt</a></div><div class="hf-note">HashFarm ist ein unabhängiges Community-Projekt. Die Schätzungen sind keine Anlageberatung. Über Empfehlungslinks können wir Provisionen erhalten.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
 
     <!-- Scripts -->
-    <script src="header.js"></script>
+    <script src="guide-nav.js"></script>
     <script src="../src/scripts/footer-component.js"></script>
     
     <script>
@@ -494,7 +494,7 @@ exportMinerHistory()</code></pre>
             }
         };
 
-        let currentLang = localStorage.getItem('lang') || 'de';
+        let currentLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : new URLSearchParams(location.search).get('lang') === 'de' ? 'de' : localStorage.getItem('lang') || 'de';
 
         function applyTranslations() {
             document.querySelectorAll('[data-i18n]').forEach(element => {

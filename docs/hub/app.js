@@ -402,6 +402,7 @@ function sources(){
 }
 function uploader(){
   openModal('CSV importieren',`<p>Wähle in „Dateien“ eine oder mehrere CSVs aus dem iPhone-Kurzbefehl oder aus Get them all. Für den Farmwert genügt Current Miners.</p>
+    <a class="link" href="/exports/?lang=de" target="_blank" rel="noopener">Noch keine CSV? Export-Anleitung öffnen ${icon('arrow',15)}</a>
     <div id="drop">${icon('upload',27)}${btn('pick','Dateien auswählen','primary')}<small>oder CSVs hier ablegen</small></div>
     <p id="status" role="status">${demo?'Dein erster Import ersetzt die Demo.':'Neue Dateien ersetzen jeweils denselben Exporttyp. Für ein anderes Konto zuerst alle Importe löschen.'} Beim Neuladen werden die Daten verworfen.</p>
     ${btn('info','AI-Preis & Datenquellen','link')}
@@ -492,5 +493,10 @@ document.addEventListener('change',e=>{
 window.onhashchange=()=>{$('modal').close();render();window.scrollTo(0,0)};
 window.onresize=()=>{if($('plot'))draw()};
 refresh();
+if(location.hash==='#import'){
+  history.replaceState(null,'','#data');
+  render();
+  uploader();
+}
 loadMatrix().catch(()=>{}).finally(()=>{matrixPending=false; refresh()});
 Promise.allSettled([loadRates('BTC'),loadRates('GMT')]).then(()=>{loading=false;refresh()});

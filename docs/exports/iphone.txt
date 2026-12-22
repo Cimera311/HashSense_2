@@ -1,0 +1,136 @@
+// HashFarm Export · Safari · Run JavaScript on Webpage
+(function () {
+  'use strict';
+  const de = 'HF_LANGUAGE' === 'de';
+  const t = (a,b) => de ? a : b;
+  const done = message => {
+    if (typeof completion === 'function') completion(message);
+  };
+  if (location.origin !== 'https://app.gomining.com' || window !== window.top) {
+    done('Open https://app.gomining.com in Safari.');
+    return;
+  }
+  const old = document.getElementById('hashfarm-export-menu');
+  if (old) { old.scrollIntoView({block:'nearest'}); done('HashFarm'); return; }
+  if (globalThis.gmExport?.status?.().running) { done('Export in progress'); return; }
+  try {
+    /* GET_THEM_ALL */
+    const api = globalThis.gmExport;
+    const host = document.createElement('div');
+    host.id = 'hashfarm-export-menu';
+    host.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#080912bd;display:grid;place-items:center;padding:12px';
+    const root = host.attachShadow({mode:'closed'});
+    const style = document.createElement('style');
+    style.textContent = `
+      *{box-sizing:border-box}section{font:16px/1.4 -apple-system,system-ui,sans-serif;color:#f8f8ff;background:#161821;
+        padding:16px;border:1px solid #474956;border-top:3px solid #a1f7cd;border-radius:12px;max-height:88vh;max-height:88dvh;
+        width:min(440px,90vw);overflow:auto;overscroll-behavior:contain}
+      header,nav,label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      header{justify-content:space-between;font-size:19px}
+      button,label{min-height:44px;color:inherit;font:inherit;cursor:pointer}
+      label{border-bottom:1px solid #393d49}
+      input{accent-color:#a1f7cd;width:20px;height:20px}
+      button{border:0;background:#292d39;padding:9px 12px;border-radius:7px;font-size:15px}
+      button:disabled{opacity:.55}
+      nav{margin:10px 0}
+      .run{background:#a1f7cd;color:#101419;font-weight:650;flex:1}
+      .file{display:block;width:100%;margin-top:7px;text-align:left;overflow-wrap:anywhere;color:#a1f7cd}
+      p{font-size:14px;color:#cdd4e4;white-space:pre-line}
+    `;
+    root.append(style);
+    const el = (parent,tag,text='') => {
+      const node = document.createElement(tag);
+      node.textContent = text; parent.append(node); return node;
+    };
+    const btn = (parent,label,fn) => {
+      const b = el(parent,'button',label);
+      b.addEventListener('click',fn); return b;
+    };
+    const panel = el(root,'section');
+    panel.setAttribute('role','dialog');
+    panel.setAttribute('aria-label','HashFarm Export');
+    const header = el(panel,'header');
+    el(header,'strong','HashFarm Export');
+    let timer, busy = false;
+    btn(header,t('Schließen','Close'),()=>{
+      if ((busy || api.status().files.length) && !confirm(t('Menü schließen? Ungesicherte Dateien gehen beim nächsten Lauf verloren.','Close menu? Unsaved downloads are lost on the next run.'))) return;
+      clearInterval(timer);
+      if (busy) api.stop();
+      host.remove();
+    });
+    const data = [
+      ['balances','Wallet-Guthaben','Wallet balances'],
+      ['miners','Meine Miner','My miners'],
+      ['income','Mining-Erträge','Mining income'],
+      ['wars','Miner Wars','Miner Wars'],
+      ['referrals','Referral-Erträge','Referral rewards'],
+      ['referralUsers','Geworbene Nutzer','Referred users'],
+      ['transactions','Transaktionen','Transactions'],
+      ['cards','Karten','Cards']
+    ];
+    const select = el(panel,'nav');
+    const checks = data.map(([id,d,e])=>{
+      const label = el(panel,'label');
+      const check = el(label,'input');
+      check.type = 'checkbox'; check.value = id;
+      label.append(t(d,e)); return check;
+    });
+    const choose = fn => checks.forEach(c=>{ c.checked=fn(c.value); });
+    btn(select,t('Alle wählen','Select all'),()=>choose(()=>true));
+    btn(select,'Portfolio',()=>choose(id=>['miners','income','wars'].includes(id)));
+    btn(select,t('Keine','None'),()=>choose(()=>false));
+    const actions = el(panel,'nav');
+    const start = btn(actions,t('Auswahl laden','Load selection'),run);
+    start.className = 'run';
+    const pause = btn(actions,'Pause',()=>{ if(api.status().paused) api.resume(); else api.pause(); update(); });
+    const stop = btn(actions,t('Stopp','Stop'),()=>api.stop());
+    pause.hidden = stop.hidden = true;
+    const status = el(panel,'p',t('Wähle mindestens einen Bereich.','Choose at least one category.'));
+    status.setAttribute('role','status');
+    const downloads = el(panel,'div');
+    function update(){
+      const s = api.status();
+      const current = data.find(([id])=>id===s.current);
+      pause.textContent = s.paused ? t('Weiter','Resume') : 'Pause';
+      status.textContent = s.paused ? (s.pauseReason==='Anmeldung'?t('Bitte Anmeldung prüfen.','Check your sign-in.'):'Pause') :
+        t('Lädt … ','Loading … ')+(current?t(current[1],current[2]):'');
+    }
+    async function run(){
+      const modules = checks.filter(c=>c.checked).map(c=>c.value);
+      if (busy) return;
+      if (!modules.length) {status.textContent=t('Wähle mindestens einen Bereich.','Choose at least one category.');return;}
+      if (downloads.childElementCount && !confirm(t('Gespeichert? Die bisherige Dateiliste wird ersetzt.','Saved your files? This will replace the previous list.'))) return;
+      downloads.replaceChildren();
+      busy = true;
+      const inputs = [...checks,...select.children,start];
+      inputs.forEach(c=>c.disabled=true);
+      pause.hidden = stop.hidden = false;
+      timer = setInterval(update,500);
+      try {
+        const job = api.all({modules,download:false});
+        update();
+        const result = await job;
+        const problems = result.results.filter(r=>r.error || !r.files).map(r=>{
+          const item = data.find(([id])=>id===r.module); return t(item[1],item[2]);
+        });
+        status.textContent = (result.stopped?t('Gestoppt. ','Stopped. '):'')+
+          result.files.length+t(' Dateien. Zum Sichern einzeln antippen.',' files. Tap each to save.')+
+          (problems.length?t('\nLeer oder fehlgeschlagen: ','\nEmpty or failed: ')+problems.join(', '):'');
+        for (const file of result.files) {
+          btn(downloads,'↓ '+file.name,()=>api.download(file.name)).className='file';
+        }
+        status.scrollIntoView({block:'nearest'});
+      } catch {
+        status.textContent = t('Anmeldung und Verbindung prüfen, dann erneut versuchen.','Check your sign-in and connection, then retry.');
+      } finally {
+        clearInterval(timer); busy = false;
+        inputs.forEach(c=>c.disabled=false);
+        pause.hidden = stop.hidden = true;
+      }
+    }
+    document.body.append(host);
+    done('HashFarm Export');
+  } catch {
+    done(t('Menü konnte nicht geöffnet werden.','Unable to open menu.'));
+  }
+})();
