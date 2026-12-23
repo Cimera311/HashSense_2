@@ -1,0 +1,47 @@
+/* Keep the same navigation even when Classic view disables the Reinvest theme. */
+#sidebar.sidebar{position:fixed;inset:0 auto 0 0;z-index:60;display:flex;flex-direction:column;gap:10px;width:min(310px,88vw);height:100vh;height:100dvh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;background:#1b1d2b;padding:20px 20px max(16px,env(safe-area-inset-bottom));font:16px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Arial,sans-serif;color:white}
+body:has(#sidebar.open),body:has(#drawer[open]){overflow:hidden}
+#sidebar-overlay{background:#050611ae}
+#sidebar .ri-menu-top,#sidebar strong,#sidebar a{display:flex;align-items:center}
+#sidebar .ri-menu-top{justify-content:space-between}
+#sidebar strong{gap:6px;letter-spacing:-.9px;font-size:23px}
+#sidebar #ri-close{width:42px;height:44px;background:transparent;color:inherit;font-size:26px;padding:0;cursor:pointer}
+#sidebar nav{display:grid;gap:10px}
+#sidebar nav a,#sidebar a{color:#e2def5;min-height:44px;text-decoration:none}
+#sidebar nav a{gap:12px;padding:10px;border-radius:10px;font-weight:600;line-height:1.4}
+#sidebar svg{flex:none}
+#sidebar nav a[aria-current],#sidebar a[aria-current]{background:#302942;color:#d4beff}
+#sidebar nav a:hover,#sidebar #ri-close:hover{background:#353149}
+#sidebar .ri-legal{margin-top:auto;border-top:1px solid #393d51;padding-top:10px;font-size:14px}
+#sidebar .ri-legal a,#sidebar summary{color:#b6bad0;cursor:pointer}
+#sidebar summary{padding:12px 0}
+#sidebar details a{padding-left:12px;border-radius:8px}
+.community .switch{background:#1c1e2b;color:white;border:1px solid #36394b;padding:9px 13px;border-radius:10px;font-size:14px}
+.community main{padding-block:26px 8px;max-width:1000px}
+.community-grid{display:grid;grid-template-columns:1.23fr 1fr;gap:16px}
+.community-grid section{padding:clamp(20px,3vw,34px);border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);min-width:0;overflow-wrap:anywhere}
+.community-grid .lead{background:radial-gradient(ellipse at 100% 0%,#44326988,transparent 65%),linear-gradient(130deg,#241e3d,#191a29);border-color:#44395e}
+.community-grid h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.045em;text-wrap:balance}
+.community-grid .eyebrow{font-weight:650;font-size:13px;color:#d0bbff;margin-bottom:12px}
+.community-grid p,.community-grid li{font-size:15px;line-height:1.55;color:#d0d2df;margin-top:12px}
+.community-grid small{display:block;color:#b9bbcf;margin-top:14px;font-size:13px;line-height:1.5}
+.community .copy{display:flex;gap:10px;justify-content:space-between;align-items:center;background:#10111a;border:1px solid #413c54;border-radius:12px;padding:6px 6px 6px 14px;margin-top:18px}
+.community .copy code{font:14px/1.5 var(--mono);user-select:all;min-width:0;overflow-wrap:anywhere}
+.community .lead code{font-size:25px;letter-spacing:.04em}
+.community .copy button,.community .secondary,.community .cta{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;font-weight:650;padding:10px 14px;color:#e3d9ff;background:#312949;flex:none}
+.community .secondary,.community .cta{margin-top:18px;min-height:46px}
+.community button[hidden]{display:none}
+.community .cta{background:#be9fff;color:#130f1f;text-decoration:none}
+.community .cta:hover{background:#d2bbff}
+.community-grid label{display:block;color:#c6c8da;margin-block:22px 8px;font-size:14px}
+.community-grid input{padding:12px 14px;background:#0f111b;border:1px solid #43455e;border-radius:10px;width:100%;font-size:18px}
+.community-grid output{display:block;color:var(--mint);letter-spacing:-.04em;font-size:clamp(32px,5vw,46px);margin-top:16px;font-weight:700}
+.community-grid ol{padding-left:22px;margin-bottom:0}
+.community-grid li{padding-left:5px}
+.community-grid li::marker{font-weight:700;color:var(--violet)}
+.community-grid details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.community-grid summary{font-weight:600;padding-block:6px}
+.community .more{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;font-size:15px}
+#notice:not(:empty){position:fixed;inset:auto 12px max(20px,env(safe-area-inset-bottom));width:fit-content;max-width:90%;margin:auto;background:#dafff1;color:#12271e;padding:12px 18px;border-radius:10px;box-shadow:0 6px 20px #0005}
+@media(max-width:840px){.community-grid{grid-template-columns:1fr;gap:12px}.community main{padding-top:16px}.community .cta{width:100%}}
+@media(max-width:380px){.community .copy{flex-wrap:wrap}.community .switch{padding-inline:8px}}

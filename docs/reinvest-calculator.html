@@ -357,6 +357,8 @@
         */
     </style>
 <link rel="stylesheet" href="/scripts/info.css">
+<link rel="stylesheet" href="/scripts/community.css">
+<script defer src="/scripts/community.js"></script>
 </head>
 <body class="bg-gray-900 text-white min-h-screen">
 
@@ -365,7 +367,7 @@
         <div class="max-w-7xl mx-auto">
             <!-- Header with Burger Button -->
             <div class="flex items-center justify-between mb-4">
-                <button onclick="toggleSidebar()" 
+                <button id="ri-open" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" onclick="toggleSidebar()" 
                         class="bg-gray-700 hover:bg-gray-600 p-2 rounded-lg transition-colors duration-200">
                     <span class="material-icons text-white">menu</span>
                 </button>
@@ -431,45 +433,11 @@
     </header>
 
     <!-- Sidebar -->
-    <aside class="sidebar fixed left-0 top-0 w-64 h-full bg-gray-800 z-40 shadow-xl" id="sidebar">
-        <div class="p-4">
-            <h2 class="text-xl font-bold mb-6 text-purple-400">HashFarm</h2>
-            <nav class="space-y-2">
-                <!-- Home Button -->
-                <a href="index.html" 
-                   class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 text-left">
-                    <span class="material-icons">home</span>
-                    <span>Home</span>
-                </a>
-                <a href="/portfolio-hub.html" class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 text-left">
-                    <span class="material-icons text-purple-400">work_outline</span>
-                    <span class="text-white">Portfolio Hub</span>
-                </a>
-
-                <!-- Mining Calculator -->
-                <a href="HashSense.html" 
-                   class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 text-left">
-                    <span class="material-icons">calculate</span>
-                    <span>Mining Calculator</span>
-                </a>
-
-                <!-- Reinvestment Calculator (Active) -->
-                <a href="reinvest-calculator.html" 
-                   class="w-full flex items-center gap-3 p-3 rounded-lg transition-colors duration-200 bg-purple-600 text-left">
-                    <span class="material-icons">trending_up</span>
-                    <span>Reinvestment Calculator</span>
-                </a>
-
-                <a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a>
-                <!-- Support -->
-                <a href="support.html" 
-                   class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 text-left">
-                    <span class="material-icons">support</span>
-                    <span>Support</span>
-                </a>
-            </nav>
-        </div>
-    </aside>
+    <aside class="sidebar" id="sidebar" aria-label="Navigation" inert>
+    <div class="ri-menu-top"><strong><img src="/assets/mining/hashfarm.webp" width="44" height="44" alt="">HashFarm</strong><button type="button" id="ri-close" aria-label="Close menu" onclick="closeSidebar()">×</button></div>
+    <nav><a href="/en/gomining-calculator/"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span>Mining Calculator</span></a><a href="/en/gomining-portfolio/"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7H21V21H3ZM8 7V3h8v4M3 13h18M12 11v4"/></svg><span>Portfolio Hub</span></a><a href="/en/gomining-maintenance-discount-calculator/"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg><span>Maintenance Discount Calculator</span></a><a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a><a href="/exports/en.html"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>GoMining Exports</span></a><a href="/support.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg><span>Support Us</span></a><a href="/gomining-promocode.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM9 5v3m0 3v2m0 3v3"/></svg><span>Promo Codes</span></a></nav>
+    <div class="ri-legal"><details open><summary>Classic tools</summary><a href="/HashSense.html">Classic Dashboard</a><a href="/reinvest-calculator.html" aria-current="page">Reinvest Classic</a></details><a href="/en/about/">About HashFarm</a><a href="/imprint.html">Legal notice</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms-of-service.html">Terms of Service</a><a href="mailto:HashFarmme@gmail.com">Contact</a></div>
+  </aside>
 
     <!-- Main Content -->
     <main class="max-w-7xl mx-auto p-4 space-y-6">
@@ -1063,6 +1031,7 @@
             const overlay = document.getElementById('sidebar-overlay');
             
             sidebar.classList.toggle('open');
+            document.getElementById('ri-open').setAttribute('aria-expanded',sidebar.classList.contains('open'));
             overlay.classList.toggle('hidden');
         }
 
@@ -1071,6 +1040,7 @@
             const overlay = document.getElementById('sidebar-overlay');
             
             sidebar.classList.remove('open');
+            document.getElementById('ri-open').setAttribute('aria-expanded','false');
             overlay.classList.add('hidden');
         }
 

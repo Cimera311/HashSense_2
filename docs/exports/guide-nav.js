@@ -40,6 +40,8 @@
       <a href="/${lang}/gomining-maintenance-discount-calculator/">${icon('M3 3h9l10 10-9 9L3 12ZM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0')}${de?'Wartungsrabatt-Rechner':'Maintenance Discount Calculator'}</a>
       <a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a>
       <a aria-current="${guide?'location':'page'}" href="${tools}">${icon('M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6')}${title}</a>
+    <a href="${de?'/de/':'/'}support.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg>${de?'Unterstützen':'Support Us'}</a>
+    <a href="${de?'/de/':'/'}gomining-promocode.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM9 5v3m0 3v2m0 3v3"/></svg>${de?'Promo-Codes':'Promo Codes'}</a>
       <footer>${links}</footer>`;
     drawer.querySelector('button').onclick = () => drawer.close();
     if (guide) {
