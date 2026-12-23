@@ -147,7 +147,7 @@ function renderTree(focus=false){
 }
 function setup(){
  const apple='https://support.apple.com/'+t('de-de','en-us')+'/guide/shortcuts/';
- return '<p><b>HashFarm Hub · Get Them All V0.7.2</b></p><p>'+t('Schon eingerichtet? Ersetze nur den Code in „JavaScript auf Webseite ausführen“. Schließe erst das alte Menü in Safari. Für Minerbilder genügt „Laden“ neben „Current Miners“.','Already set up? Replace just the code in Run JavaScript on Webpage. Close the previous Safari menu first. For miner images tap Load beside Current Miners.')+'</p>'+
+ return '<p><b>HashFarm Hub · Get Them All V0.7.3</b></p><p>'+t('Schon eingerichtet? Ersetze nur den Code in „JavaScript auf Webseite ausführen“. Schließe erst das alte Menü in Safari. Tippe auf „Laden“ neben „Sales“ für Verkäufe oder neben „Current Miners“ für Minerbilder.','Already set up? Replace just the code in Run JavaScript on Webpage. Close the previous Safari menu first. Tap Load next to Sales for sales history or Current Miners for miner images.')+'</p>'+
  '<div class="options">'+copyBtn('setup',t('iPhone-Code kopieren','Copy iPhone code'))+viewBtn('setup')+'</div>'+
  steps([
   t('<b>Skripte erlauben</b><p>Suche in den iPhone-Einstellungen nach „Kurzbefehle“. Öffne „Erweitert“ und aktiviere „Ausführen von Skripten erlauben“. Prüfe fremden Code immer vor dem Ausführen.</p>','<b>Allow scripts</b><p>Search iPhone Settings for Shortcuts. Under Advanced, enable Allow Running Scripts. Always review code before running it.</p>'),
@@ -264,7 +264,7 @@ async function source(key){
  };
  if(key!=='setup')return text(path);
  const mobile=await text('iphone.txt');
- if(!mobile.includes('GET THEM ALL · V0.7.2')||!mobile.includes('HF_LANGUAGE')||!mobile.includes('Small Image URL'))throw Error('version');
+ if(!mobile.includes('GET THEM ALL · V0.7.3')||!mobile.includes('HF_LANGUAGE')||!mobile.includes('Small Image URL'))throw Error('version');
  return mobile.replace('HF_LANGUAGE',lang);
 }
 function loadSources(){

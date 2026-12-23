@@ -37,7 +37,7 @@
     #msg{overflow-wrap:anywhere}
     </style>
     <strong style="font-size:21px">🌱 HashFarm Hub</strong>
-    <small>GET THEM ALL · V0.7.2</small>
+    <small>GET THEM ALL · V0.7.3</small>
 
     <nav><button id="pick" class="alt">${t("Alle wählen","Select all")}</button><button id="port" class="alt">Portfolio</button><button id="none" class="alt">${t("Keine","None")}</button></nav>
     <div class="bar"><button id="all">${t("Auswahl laden","Load selection")}</button>
@@ -141,7 +141,7 @@
       }finally{clearTimeout(timer);active=null}
       if(res?.status===401){pause(t("HTTP 401 · Bitte Anmeldung im selben Tab prüfen, dann Weiter oder Stopp.","HTTP 401 · Check sign-in in this tab, then Resume or Stop."));continue}
       if(res){
-        if((res.status!==429&&res.status<500)||retry++>=2)fail('HTTP '+res.status);
+        if((res.status!==429&&res.status<500)||retry++>=2)throw Object.assign(new Error('HTTP '+res.status),{status:res.status});
       }
       const delay=Math.max(1500*retry,Number(res?.headers.get('Retry-After')||0)*1000||0);
       show(t('Warte ','Wait ')+Math.ceil(delay/1000)+t(' s · Versuch ',' s · Attempt ')+(retry+1));
@@ -2196,7 +2196,8 @@ return async () => { await globalThis.exportCards(); };
     if(rows.length)save(i,rows);
     show(note.join('\n'));
   }
-  async function fetchList(i,show){
+  async function fetchList(i,show,info){
+    let path=modules[i][2];
     const all=[], seen=new Set(), pages=new Set();
     let target=null;
     for(let page=1;page<=1000;page++){
@@ -2205,7 +2206,21 @@ return async () => { await globalThis.exportCards(); };
       const body={...modules[i][3]};
       if(i)body.pagination={skip:all.length,limit:20};
       show(t('Seite ','Page ')+page+' · '+all.length+(target==null?'':'/'+target)+t(' geladen …',' loaded …'));
-      const res=await request('https://api.gomining.com/api/'+modules[i][2],{method:'POST',body:JSON.stringify(body)},show);
+      const loadPage=()=>request('https://api.gomining.com/api/'+path,{method:'POST',body:JSON.stringify(body)},show);
+      let res;
+      try{res=await loadPage()}
+      catch(e){
+        // Keep a single source across pages. Only retry an unavailable Sales route.
+        if(modules[i][1]!=='sales'||page!==1||e.status!==404)throw e;
+        path='nft-marketplace-order/find-by-user';
+        info.legacy=true;
+        show(t('Sales · HTTP 404 · versuche ältere Adresse …','Sales · HTTP 404 · trying previous address …'));
+        try{res=await loadPage()}
+        catch(second){
+          if(second.status===404)fail(t('Sales · HTTP 404 bei beiden Adressen','Sales · HTTP 404 on both addresses'));
+          throw second;
+        }
+      }
       const r=await res.json();
       const d=r?.data??r;
       const batch=[d?.items,d?.array,d?.list,d].find(Array.isArray);
@@ -2253,10 +2268,11 @@ return async () => { await globalThis.exportCards(); };
       try{
         await gate();
         if(i>=4){await extra(i,show);continue}
-        const list=await fetchList(i,show);
+        const info={};
+        const list=await fetchList(i,show,info);
         await gate();
         if(!box.isConnected)return;
-        format(i,list,s=>show('HTTP 200 · '+s));
+        format(i,list,s=>show('HTTP 200 · '+(info.legacy?t('ältere Adresse · ','previous address · '):'')+s));
       }catch(e){
         clear(i);errors++;
         show('❌ '+(e.name==='AbortError'?t("Zeitlimit","Timeout"):e.name==='Error'?e.message:e.name));

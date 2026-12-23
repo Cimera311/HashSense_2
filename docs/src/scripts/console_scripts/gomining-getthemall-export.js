@@ -171,6 +171,9 @@
             await new Promise(r => setTimeout(r, delay));
             continue;
           }
+          // Let the miner module handle this specific 404 before failing the whole group.
+          if (record.module === 'miners' && response.status === 404 &&
+              url.href === 'https://api.gomining.com/api/nft-marketplace-order/find-by-user-v2') return response;
           if (!response.ok) throw new Error(`HTTP ${response.status} bei ${url.pathname}.`);
           return new Proxy(response, {
             get(target, key) {
@@ -945,7 +948,7 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
         }
         
         try {
-            const response = await fetch(endpoint, {
+            const loadPage = () => fetch(endpoint, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -954,6 +957,14 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
                 body: JSON.stringify(body)
             });
             
+            let response = await loadPage();
+            if (response.status === 404 && type === 'Sales' && page === 1 &&
+                endpoint === 'https://api.gomining.com/api/nft-marketplace-order/find-by-user-v2') {
+                console.warn('Sales · HTTP 404 · trying previous address …');
+                endpoint = 'https://api.gomining.com/api/nft-marketplace-order/find-by-user';
+                response = await loadPage();
+                if (response.status === 404) throw new Error('Sales · HTTP 404 on both addresses');
+            }
             if (!response.ok) {
                 if (response.status === 403) {
                     console.error(`❌ Authentication failed (403 Forbidden)`);

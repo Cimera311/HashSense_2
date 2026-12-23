@@ -40,6 +40,8 @@ class Element {
   get textContent(){return this.text}
   attachShadow(){shadow=new Element('shadow');return shadow}
   appendChild(e){this.children.push(e);e.isConnected=true}
+  setAttribute(k,v){this[k]=v}
+  removeChild(e){e.remove()}
   replaceChildren(){this.children=[]}
   remove(){this.isConnected=false}
   querySelector(sel){return this.refs[sel]}
@@ -56,7 +58,7 @@ const thumb='https://storage.googleapis.com/gmt-public-prod/nft/min/sample.png';
 const world=vm.createContext({
   location:{origin:'https://example.invalid'},document:{cookie:'',body:new Element('body'),
     createElement:t=>new Element(t),getElementById:()=>null},
-  completion:msg=>completed.push(msg),confirm:()=>true,Blob,File,URL:TestURL,AbortController,
+  completion:msg=>completed.push(msg),confirm:()=>true,Blob,File,Headers,URL:TestURL,AbortController,
   localStorage:{getItem:()=>null},sessionStorage:{getItem:()=>null},navigator:{},
   setTimeout:(f,n)=>{if(n<30000)f()},clearTimeout,console:{log(){},warn(){},table(){},error(){}},
   fetch:async (url,init)=>{
@@ -136,6 +138,61 @@ empty=true;
 await rows[0].querySelector('button').click();
 assert.match(status(0),/Keine Einträge/);
 assert.equal(files(0).length,0);
+// A 404 on page one can switch Sales to its original endpoint. Never mix pages.
+const calls=[];
+const sale=skip=>({id:100+skip,nft:{id:11,power:10,energyEfficiency:15},price:5,fee:0.03,
+  currency:'USDT',status:'success',createdAt:'2026-12-21T00:00:00Z'});
+const missing=()=>new Response('',{status:404});
+world.fetch=async (url,init)=>{
+  const {pagination:{skip},filters}=JSON.parse(init.body);
+  assert.deepEqual(filters,{});
+  calls.push([url.split('/').pop(),skip]);
+  if(url.endsWith('/find-by-user-v2'))return missing();
+  return Response.json({data:{count:2,array:[sale(skip)]}});
+};
+const loadSales=()=>rows[3].querySelector('button').click();
+await loadSales();
+assert.deepEqual(calls,[['find-by-user-v2',0],['find-by-user',0],['find-by-user',1]]);
+assert.match(status(3),/ältere Adresse.*2 Zeilen/);
+const salesLink=files(3)[0],salesCSV=await blobs.get(salesLink.href).text();
+const imported=await D.ingest([new File([salesCSV],salesLink.download)],{});
+assert.equal(imported.data.sales.length,2);
+assert.match(salesCSV,/4[.,]85/);
+const existing=files(4)[0];
+calls.length=0;
+world.fetch=async url=>{calls.push(url.split('/').pop());return missing()};
+await loadSales();
+assert.deepEqual(calls,['find-by-user-v2','find-by-user']);
+assert.match(status(3),/404.*beiden/);
+assert.equal(files(3).length,0);
+assert.equal(files(4)[0],existing);
+await rows[1].querySelector('button').click();
+assert.equal(calls.length,3);
+assert.match(status(1),/404/);
+calls.length=0;
+world.fetch=async url=>{
+  calls.push(url.split('/').pop());
+  return calls.length===1?Response.json({data:{count:2,array:[sale(0)]}}):missing();
+};
+await loadSales();
+assert.deepEqual(calls,['find-by-user-v2','find-by-user-v2']);
+assert.equal(files(3).length,0);
+assert.match(status(3),/404/);
 el('close').click();
 assert.equal(blobs.size,0);
 console.log('Mobile: independent inventory, image links, history failure and retry, paging, wallet, six downloads and cleanup OK');
+// The PC bundle must not mark a recoverable 404 as a failed miner export.
+calls.length=0;
+world.fetch=async url=>{
+  calls.push(url.split('/').pop());
+  if(url.endsWith('/find-by-user-v2'))return missing();
+  if(url.endsWith('/find-by-user'))return Response.json({data:[sale(0)]});
+  return Response.json({data:[]});
+};
+vm.runInContext(await run('source("all")'),world);
+const result=await world.gmExport.all({modules:['miners'],download:false});
+assert.equal(result.results[0].error,null);
+assert.deepEqual(calls.slice(-2),['find-by-user-v2','find-by-user']);
+assert.equal(result.files.length,4);
+assert.ok(result.files.some(file=>file.name.includes('gomining-sales-')));
+console.log('Sales: first-page 404 recovery, portfolio import, failure isolation and PC bundle OK');
