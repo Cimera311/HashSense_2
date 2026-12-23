@@ -140,3 +140,40 @@ run('remember(true)');
 assert.ok(run('storageFailed&&P.th===40'));
 assert.equal(values.size,0);
 console.log('Hub → calculators → Hub: tab storage, AI separation, weighted W/TH, saved discount, pageshow, incomplete CSV, reset and quota OK');
+
+// Exercise the market strip with deterministic quotes, including unavailable data.
+const current=Date.now();
+const prices={rates:[
+ {value:46000,at:current,source:'CoinGecko'},
+ {value:.3222,at:current,source:'HashFarm',daily:true},
+ {value:47,raw:46.8,difficulty:1e14,average:10000,count:144,source:'mempool.space',at:current}
+],running:false};
+window.HashFarmPrices={create:()=>prices};
+el('hubQuotes').children=['btc','gmt','sat'].map(el);
+values.set('hfHubFarm','[1010,17.1]');
+let prefs='[250,15,12]';
+const strip=vm.createContext({...D,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history,
+ localStorage:{getItem:k=>k==='hfDemo3'?prefs:null,setItem:(k,v)=>{assert.equal(k,'hfDemo3');prefs=v}}});
+const evaluate=cmd=>vm.runInContext(cmd,strip);
+evaluate(source);
+for(const lang of languages){
+ const html=read(lang.toLowerCase()+'/gomining-portfolio/index.html');
+ for(const part of ['id="hubQuotes"','id="hubFarm"','/scripts/hashfarm-prices.js','https://mempool.space','https://api.coingecko.com'])assert.ok(html.includes(part));
+ strip.langCode=lang;
+ evaluate('applyLanguage(langCode);hidden=false;paintProfile();paintQuotes();farmEditor();quoteDialog(2)');
+ assert.match(el('hubFarm').innerHTML,/CSV.*W\/TH/);
+ assert.match(el('gmt').innerHTML,/GMT \*/);
+ assert.match(el('quoteDetails').innerHTML,/mempool.space/);
+ assert.doesNotMatch(el('quoteDetails').innerHTML,/NaN|undefined/);
+}
+evaluate('hidden=true;paintProfile()');
+assert.doesNotMatch(el('hubFarm').innerHTML,/W\/TH/);
+assert.equal(evaluate('headerFarm().values.join()'),'1010,17.1,12');
+prices.rates[0]=null;
+evaluate('paintQuotes()');
+assert.match(el('btc').innerHTML,/–/);
+['250,5','19','0'].forEach((value,i)=>el('hfValue'+i).value=value);
+evaluate('saveProfile()');
+assert.equal(prefs,'[250.5,19,0]');
+assert.ok(!values.has('hfHubFarm'));
+console.log('Market strip: 20 locales, feed, details, fallback, privacy and shared farm edit OK');

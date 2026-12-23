@@ -125,7 +125,95 @@ function refresh(){
   if(!data[source])source=Object.keys(data)[0];
   render();
 }
+// Display exactly the profile shared with both calculators. Portfolio valuations
+// continue to use transaction-date rates and the actual imported inventory.
+const priceNames=['BTC','GMT','SAT/TH'];
+const feed=window.HashFarmPrices?.create(paintQuotes);
+let sessionProfile=null;
+function headerFarm(){
+  let storedFarm=null,imported=null;
+  try{
+    const f=JSON.parse(localStorage.getItem('hfDemo3'));
+    if(Array.isArray(f)&&f.length===3&&f.every(valid)&&f[0]>0&&f[1]>0&&f[2]>=0&&f[2]<=31)storedFarm=f;
+  }catch{}
+  try{
+    const f=JSON.parse(sessionStorage.getItem('hfHubFarm'));
+    if(Array.isArray(f)&&f.length===2&&f.every(n=>valid(n)&&n>0))imported=f;
+  }catch{}
+  const saved=sessionProfile||storedFarm;
+  if(imported)return {values:[...imported,saved?.[2]??20],tag:'CSV'};
+  return {values:saved||[500,18,20],tag:saved?'':'Demo'};
+}
+function paintProfile(){
+  const {values:[th,w],tag}=headerFarm();
+  $('hubFarm').innerHTML=icon('miners',18)+'<span>'+tr('My Farm')+'</span>'+
+    '<small>'+(tag?tag+' · ':'')+(hidden?'••••':qty(th)+' TH · '+qty(w)+' W/TH')+'</small>'+icon('down',15);
+}
+function farmEditor(){
+  const {values,tag}=headerFarm();
+  const labels=[tr('Hashrate')+' · TH',tr('Efficiency')+' · W/TH',tr('Discount')+' · %'];
+  openModal(tr('My Farm'),`
+    <p>${tr('Mining Calculator')}${tag?' · '+tag:''}</p>
+    <div class="inputs">${values.map((n,i)=>`<label>${labels[i]}<input id="hfValue${i}" value="${String(n).replace('.',decimal)}" inputmode="decimal" autocomplete="off"></label>`).join('')}</div>
+    <div role="status" id="hfSaveNote"></div>
+    ${btn('saveFarm',tr('Save my Farm'),'primary')}
+    <a class="soft link" href="/${lang.toLowerCase()}/gomining-calculator/">${tr('Mining Calculator')} ${icon('arrow',15)}</a>`);
+}
+function saveProfile(){
+  const values=[0,1,2].map(i=>number($('hfValue'+i).value));
+  const bad=values.findIndex((v,i)=>!valid(v)||(i===2?v<0||v>31:v<0.00001||v>1e9));
+  if(bad!==-1){
+    $('hfSaveNote').textContent=bad===2?tr('Discount')+' · 0–31 %':tr(bad?'Efficiency':'Hashrate')+' · '+qty(0.00001,5)+' – '+qty(1e9);
+    $('hfValue'+bad).focus();return;
+  }
+  sessionProfile=values;
+  let note=tr('Saved for this session only.');
+  try{
+    localStorage.setItem('hfDemo3',JSON.stringify(values));
+    sessionProfile=null;
+    note=tr('Farm saved on this device.');
+  }catch{}
+  try{sessionStorage.removeItem('hfHubFarm')}catch{}
+  paintProfile();
+  $('hfSaveNote').textContent=note;
+}
+function quoteInfo(i){
+  const r=feed?.rates[i];
+  if(!r)return {value:feed?.running?'…':'–',stamp:feed?.running?L.loading:L.missing,flag:''};
+  const old=Date.now()-r.at>900000;
+  const flag=r.daily?tr('Daily price'):old?tr('Last price'):'';
+  const date=new Date(r.at);
+  const time=r.daily?date.toLocaleDateString(locale,{timeZone:'UTC'}):date.toLocaleString(locale);
+  const stamp=[flag||(i===2?tr('Network estimate'):tr('Prices')),r.source,time].join(' · ');
+  return {value:(i<2?'$':'')+qty(r.value,4),stamp,flag};
+}
+function paintQuotes(){
+  const buttons=$('hubQuotes').children;
+  priceNames.forEach((name,i)=>{
+    const b=buttons?.[i];
+    if(!b)return;
+    const {value,stamp,flag}=quoteInfo(i);
+    b.innerHTML='<small>'+name+(flag?' *':'')+'</small><b dir="ltr">'+value+'</b>';
+    b.title=stamp;
+    b.setAttribute('aria-label',name+' '+value+' · '+stamp);
+  });
+  const panel=$('quoteDetails');
+  if(panel&&$('modal').open&&panel.dataset?.index!==undefined)quoteDetails(+panel.dataset.index);
+}
+function quoteDetails(i){
+  const r=feed?.rates[i],{value,stamp}=quoteInfo(i);
+  $('quoteDetails').innerHTML='<strong dir="ltr">'+value+'</strong><p>'+esc(stamp)+'</p>'+
+    (r&&i===2?`<p>${tr('Difficulty')} · ${qty(r.difficulty/1e12,3)} T<br>${tr('Fees')} · Ø ${qty(r.average/1e8,8)} BTC · ${r.count} ${tr('blocks')}<br>${qty(r.raw,4)} → ${value} SAT/TH</p>`:'');
+  $('refreshQuotes').disabled=!feed||feed.running;
+  $('refreshQuotes').textContent=tr('Refresh')+(feed?.running?' …':'');
+}
+function quoteDialog(i){
+  openModal(priceNames[i],`<div id="quoteDetails" data-index="${i}"></div><button id="refreshQuotes" class="soft" data-do="refreshQuotes"></button>`);
+  quoteDetails(i);
+}
+
 function render(){
+  paintProfile();paintQuotes();
   const page=route();
   factor=unit==='USD'?1:unit==='EUR'?latest.EUR.v:1/latest[unit].v;
   const currencies={USD:'USD'};
@@ -606,6 +694,11 @@ document.addEventListener('click',e=>{
   if(!action||busy)return;
   const [cmd,arg]=action.split('-');
   switch(cmd){
+    case 'quote':quoteDialog(+arg);break;
+    case 'refreshQuotes':feed?.refresh();break;
+    case 'farmProfile':if(hidden)openModal(tr('My Farm'),btn('revealFarm',L.show,'primary'));else farmEditor();break;
+    case 'revealFarm':hidden=false;document.body.classList.toggle('hidden',false);if(!demo)remember();render();farmEditor();break;
+    case 'saveFarm':saveProfile();break;
     case 'privacy':hidden=!hidden;if(!demo)remember();document.body.classList.toggle('hidden',hidden);render();break;
     case 'info':sources();break;
     case 'import':uploader();break;
@@ -664,14 +757,18 @@ document.addEventListener('change',e=>{
 restoreImports();
 // Back/forward cache may hold an older copy after another Hub visit in this tab.
 window.addEventListener('pageshow',event=>{
-  if(!event.persisted||storageFailed)return;
+  if(!event.persisted)return;
+  paintProfile();paintQuotes();
+  if(storageFailed)return;
   try{
     if(sessionStorage.getItem(hubKey)!==snapshot)location.reload();
   }catch{}
 });
+window.addEventListener('storage',e=>{if(!e.key||e.key==='hfDemo3')paintProfile()});
 window.onhashchange=()=>{$('modal').close();render();window.scrollTo(0,0)};
 window.onresize=()=>{if($('plot'))draw()};
 refresh();
+feed?.start();
 if(location.hash==='#import'){
   history.replaceState(null,'','#data');
   render();
