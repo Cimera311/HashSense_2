@@ -30,7 +30,7 @@ header>section {
   grid-template-areas: "nav nav" "prices farm" "market market";
   align-items: start;
 }
-nav { grid-area: nav; height: 68px; gap: 16px; border-bottom: 1px solid var(--line) }
+nav { grid-area: nav; height: 56px; gap: 16px; border-bottom: 1px solid var(--line) }
 nav button { width: 36px; border-radius: 9px; color: #bec3d6 }
 nav button svg { width: 22px; transform: scale(.88); overflow: visible }
 nav strong,#drawer strong { display: flex; align-items: center; font-size: 23px; letter-spacing: -.9px }
@@ -44,14 +44,14 @@ nav strong::before,#drawer strong::before {
   border-radius: 10px; height: 39px; font-size: 14px; padding-inline: 10px 4px; cursor: pointer;
 }
 #status {
-  position: absolute; inset-block-start: 34px; transform: translateY(-50%);
+  position: absolute; inset-block-start: 28px; transform: translateY(-50%);
   inset-inline-end: 125px; color: #edbe84; font-size: 12px;
   max-width: calc(50% - 215px); text-align: end; line-height: 1.25; overflow-wrap: anywhere;
 }
 #status::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; vertical-align:2px; margin-inline-end:7px; background:currentColor }
 #prices {
   grid-area: prices; grid-template-columns: 1fr 1fr 1.35fr;
-  border: 0; padding: 14px 0; align-items: center;
+  border: 0; padding: 8px 0; align-items: center;
 }
 #prices button,#prices button:last-child,[dir=rtl] #prices button:last-child {
   --tone: var(--peach);
@@ -89,7 +89,7 @@ nav strong::before,#drawer strong::before {
 #market:not(:empty),#farm[open] {
   background: var(--panel); padding: 0 20px 14px; border: 1px solid #35364a; border-radius: 15px; margin-block: 0 15px;
 }
-#farm { grid-area: farm; margin-top: 14px; min-width: 0 }
+#farm { grid-area: farm; margin-top: 8px; min-width: 0 }
 #farm summary {
   background: #1c1e2c; padding: 10px 15px; min-height: 48px;
   border: 1px solid #35364a; border-radius: 12px; font-size: 14px; font-weight: 600;
@@ -147,7 +147,7 @@ h1 { font-size: clamp(24px,3vw,31px); letter-spacing: -1.05px; line-height: 1.16
 .tabs button.on,.switch button.on { background: #b89afe; color: #1b112f!important }
 .settings { padding-block: 0 8px; flex: 1; display: flex; flex-direction: column }
 #controls { display: grid; grid-template-rows: repeat(3,1fr); flex: 1 }
-.ctrl { --tone: var(--violet); padding: 13px 0 8px; border-color: var(--line); display:flex; flex-direction: column; justify-content: center }
+.ctrl { --tone: var(--violet); padding: 6px 0 5px; border-color: var(--line); display:flex; flex-direction: column; justify-content: center }
 #controls .ctrl:nth-child(2) { --tone: var(--mint) }
 #controls .ctrl:nth-child(3) { --tone: var(--peach) }
 .ctrl label { color: #eeeff9; font-size: 15px; font-weight: 550; display: flex; align-items: center; gap: 9px }
@@ -249,15 +249,15 @@ main { padding-bottom: 0 }
   :root { --radius: 17px }
   header>section,main { width: min(94%,650px) }
   header>section { grid-template-columns: minmax(0,1fr); grid-template-areas: "nav" "prices" "market" "farm" }
-  #farm,#farm[open] { margin: 0 0 12px; grid-row: auto }
+  #farm,#farm[open] { margin: 0 0 6px; grid-row: auto }
   header>section:has(#farm[open]) #market { grid-row: 3 }
   #farm summary { min-height: 43px; padding-block: 9px }
   #farm summary:after { margin-inline-start: 8px }
-  nav { height: 60px; gap: 10px }
+  nav { height: 50px; gap: 10px }
   nav strong { font-size: 21px }
   nav strong::before { width: 38px; height: 38px; margin-inline-end: 5px }
-  #status { inset-block-start: 30px; max-width: calc(100% - 335px); font-size: 11px }
-  #prices { padding-block: 11px }
+  #status { inset-block-start: 25px; max-width: calc(100% - 335px); font-size: 11px }
+  #prices { padding-block: 6px }
   .heading { margin: 19px 0 16px }
   .mining-view { grid-template-columns: minmax(0,1fr); gap: 15px }
   .scenario { gap: 15px }
@@ -276,9 +276,9 @@ main { padding-bottom: 0 }
 }
 @media (max-width: 610px) {
   header>section { grid-template-areas: "nav" "prices" "status" "market" "farm" }
-  #status { grid-area: status; position: static; transform: none; max-width: none; text-align: start; margin: 0 0 10px }
+  #status { grid-area: status; position: static; transform: none; max-width: none; text-align: start; margin: 0 0 5px }
   header>section:has(#farm[open]) #market { grid-row: 4 }
-  #prices { grid-template-columns: 1fr 1.02fr 1.15fr; padding: 13px 0 8px }
+  #prices { grid-template-columns: 1fr 1.02fr 1.15fr; padding: 6px 0 5px }
   #prices button,#prices button:last-child,[dir=rtl] #prices button:last-child {
     grid-template-columns: minmax(0,1fr); grid-template-rows: 18px auto;
     font-size: 16px; padding: 0 10px; align-self: start; gap: 4px; min-height: 43px;

@@ -5,7 +5,9 @@ import vm from 'node:vm';
 import * as D from '../docs/hub/data.js';
 import {messages} from '../docs/hub/messages.js';
 const read=p=>fs.readFileSync(new URL('../docs/'+p,import.meta.url),'utf8');
-const window={};
+const values=new Map(), listeners={};
+const sessionStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+const window={addEventListener:(k,fn)=>listeners[k]=fn};
 for(const file of ['hashfarm-i18n','info-labels'])vm.runInNewContext(read('scripts/'+file+'.js'),{window});
 const {meta}=window.HashFarmI18n;
 const languages=Object.keys(meta);
@@ -16,9 +18,9 @@ const el=id=>{
  if(!elements.has(id))elements.set(id,{style:{},setAttribute(){},querySelector:el,showModal(){},close(){},clientWidth:360,clientHeight:180});
  return elements.get(id);
 };
-const context=vm.createContext({...D,window,messages,navigator:{languages:['de']},URL,URLSearchParams,history:{replaceState(){}},
+const context=vm.createContext({...D,window,messages,sessionStorage,navigator:{languages:['de']},URL,URLSearchParams,history:{replaceState(){}},
  location:{search:'?lang=de',hash:'#home',href:'https://hashfarm.me/portfolio-hub.html'},
- document:{getElementById:el,documentElement:{},querySelector:el,querySelectorAll:()=>[],addEventListener(){}}});
+ document:{body:{classList:{toggle(){}}},getElementById:el,documentElement:{},querySelector:el,querySelectorAll:()=>[],addEventListener(){}}});
 const run=cmd=>vm.runInContext(cmd,context);
 run(source);
 const csv=text=>new File([text],'test.csv');
@@ -99,3 +101,42 @@ for(const name of ['getthemall-export','miners-exportall_purchase_upgrades_sales
  }
 }
 console.log('Inventory images OK: both exporters, quoted names, old collections, IDs, fallback and privacy');
+
+// Same-tab navigation creates fresh JS contexts, sharing only browser storage.
+const inventory='Miner ID;Miner Name;Hashrate;Energy Efficiency;Unit;Status\n1;First;10;12;TH;active\n2;Second;30;20;TH;active\n3;AI Box;2;;TF;active';
+context.files=[csv(inventory),context.files[1]];
+run('demo=true;hidden=true;photosEnabled=true');
+await run('loadFiles(files)');
+assert.equal(values.get('hfHubFarm'),'[40,18]');
+const localStorage={hfDemo3:'[600,15,0]'};
+for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculator']){
+ const html=read('de/'+slug+'/index.html');
+ const part=html.slice(html.indexOf('function readFarm()'),html.indexOf('function control('));
+ let back;
+ const result=vm.runInNewContext(part+';JSON.stringify(saved)',{localStorage,sessionStorage,window:{addEventListener(k,f){back=f}}});
+ assert.equal(result,'[40,18,0]');
+ assert.ok(back);
+ assert.equal(localStorage.hfDemo3,'[600,15,0]');
+}
+const returning=vm.createContext({...D,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history});
+const rerun=cmd=>vm.runInContext(cmd,returning);
+rerun(source+'\nrefresh()');
+assert.ok(rerun('!demo&&P.th===40&&P.w===18&&P.tf===2&&data.wars.length===1&&hidden&&photosEnabled'));
+let reloads=0;
+returning.location.reload=()=>reloads++;
+listeners.pageshow({persisted:true});
+assert.equal(reloads,0);
+context.files=[csv(inventory.replace('30;20','30;'))];
+await run('loadFiles(files)');
+assert.equal(values.has('hfHubFarm'),false);
+listeners.pageshow({persisted:true});
+assert.equal(reloads,1);
+run('data={};demo=false;remember()');
+assert.equal(values.size,0);
+context.files=[csv(inventory)];
+await run('loadFiles(files)');
+sessionStorage.setItem=()=>{throw Error('quota')};
+run('remember(true)');
+assert.ok(run('storageFailed&&P.th===40'));
+assert.equal(values.size,0);
+console.log('Hub → calculators → Hub: tab storage, AI separation, weighted W/TH, saved discount, pageshow, incomplete CSV, reset and quota OK');

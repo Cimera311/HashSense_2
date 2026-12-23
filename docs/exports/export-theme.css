@@ -17,7 +17,7 @@ svg,img{flex:none;vertical-align:middle}
 .frame{width:min(1120px,93%);margin:auto}
 #bar{background:#11131c;border-bottom:1px solid var(--line)}
 #bar nav,#drawer>div,.brand{display:flex;align-items:center}
-#bar nav{height:68px;justify-content:space-between;gap:16px}
+#bar nav{height:56px;justify-content:space-between;gap:16px}
 #bar button,#drawer button{text-align:center;width:36px;border-radius:9px;color:#bec3d6}
 #bar button svg{transform:scale(.88);overflow:visible}
 .brand{font-size:23px;font-weight:700;letter-spacing:-.9px;gap:6px;color:#f7f7ff}
@@ -42,7 +42,7 @@ h2{font-size:20px;letter-spacing:-.5px;line-height:1.25}
 @media(max-width:840px){
  :root{--edge:18px;--radius:16px}
  .frame{width:min(94%,650px)}
- #bar nav{height:60px;gap:10px}
+ #bar nav{height:50px;gap:10px}
  #bar .brand{font-size:21px;gap:5px}
  #bar .brand img{width:38px;height:38px}
 }

@@ -5,7 +5,7 @@ body#ri-page :is(a,button,input,select,.strategy-card):focus-visible{outline:2px
 body#ri-page [hidden]{display:none!important}
 body#ri-page :is(main,header>div,.ri-intro){width:min(1120px,93%);max-width:none;margin-inline:auto;padding:0}
 body#ri-page header{background:#11131c;border-bottom:1px solid var(--line);padding:0}
-body#ri-page header>div>div:first-child{display:grid;grid-template-columns:1fr auto 1fr;height:68px;margin:0;border-bottom:1px solid var(--line)}
+body#ri-page header>div>div:first-child{display:grid;grid-template-columns:1fr auto 1fr;height:56px;margin:0;border-bottom:1px solid var(--line)}
 body#ri-page header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ri-brand{display:flex;align-items:center;font-size:23px;letter-spacing:-.9px;gap:6px;font-weight:700}
 #ri-open{justify-self:start;display:grid;place-items:center;background:transparent;color:var(--sub);padding:8px 8px 8px 0}
@@ -19,7 +19,7 @@ body#ri-page header h1{position:absolute;width:1px;height:1px;overflow:hidden;cl
 #sidebar nav :is(svg,.material-icons){font-size:20px;flex-shrink:0}
 #sidebar-overlay{background:#050611ae}
 body#ri-page:has(#sidebar.open){overflow:hidden}
-body#ri-page header .ri-market{display:grid;grid-template-columns:1.2fr 1fr 1fr;margin:0;padding:14px 0;gap:0}
+body#ri-page header .ri-market{display:grid;grid-template-columns:1.2fr 1fr 1fr;margin:0;padding:8px 0;gap:0}
 .ri-market>div{background:transparent;padding:0 24px;border-radius:0;box-shadow:none;min-width:0}
 .ri-market>div:first-child{padding-left:0}
 .ri-market>div:last-child{padding-right:0}
@@ -90,7 +90,7 @@ body#ri-page main section.text-center button:hover{background:#cbb4ff}
  #parameters:has(#mode)>div:nth-child(3),#parameters:has(#mode)>div:nth-child(4){grid-column:auto}
 }
 @media(max-width:760px){
- body#ri-page header>div>div:first-child{height:60px}
+ body#ri-page header>div>div:first-child{height:50px}
  .ri-brand{font-size:18px;gap:3px}
  .ri-brand img{width:30px;height:30px}
  #ri-view,#ri-load{font-size:13px;padding:8px}

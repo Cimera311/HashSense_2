@@ -23,7 +23,7 @@ const paths={
   arrow:'M5 19 19 5M6 5h13v13',minus:'M5 12h14'
 };
 const icon=(key,s=18)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
-import {messages} from './messages.js?v=photos1';
+import {messages} from './messages.js?v=session1';
 const {meta,translate,detect}=window.HashFarmI18n;
 const stored=()=>{try{return localStorage.getItem('hfLanguage')}catch{return null}};
 const langSelect=$('lang');
@@ -136,7 +136,7 @@ function render(){
   $('screen').innerHTML=`<div class="title"><h1>${page==='home'?tr('My Farm'):tabs[page]}</h1>
     ${btn('import',demo?'Demo':Object.keys(data).length+' CSV','badge')}<div class="spacer"></div>${importBtn()}</div>`+
     ({home:home,miners:miners,income:earnings,lab:lab,data:explorer})[page]();
-  $('footer').innerHTML=`<span>${icon('lock',14)} ${L.local}</span>${btn('info',loading?L.loading:date?L.matrix+' · '+short(date):L.matrix+' · '+L.missing,'link')}`;
+  $('footer').innerHTML=`<span>${icon('lock',14)} ${storageFailed?tabHint():L.local}</span>${btn('info',loading?L.loading:date?L.matrix+' · '+short(date):L.matrix+' · '+L.missing,'link')}`;
   if($('plot'))draw();
   if(page==='lab')calculate();
   if(page==='miners')listMiners();
@@ -282,6 +282,7 @@ function graph(){
   </article>`;
 }
 function draw(){
+  if(!points.length)return;
   const el=$('plot'),width=el.clientWidth,height=el.clientHeight;
   const values=points.map(p=>p[1]),dates=points.map(p=>Date.parse(p[0]));
   const lo=Math.min(...values),hi=Math.max(...values),pad=(hi-lo||Math.abs(hi)||1)*.12;
@@ -452,7 +453,7 @@ function calculate(){
 }
 function explorer(){
   return `<article><div class="between"><h2>${L.exports}</h2>${btn('import',L.manage,'link')}</div>
-    <p>${demo?'Demo · '+L.replace:L.local+' · '+L.reload}</p>
+    <p>${demo?'Demo · '+L.replace:L.local+' · '+tabHint()}</p>
     ${source?`<div class="tools"><select id="source" aria-label="${L.source}">${options(Object.fromEntries(Object.keys(data).map(k=>[k,label(k)+' ('+data[k].length+')'])),source)}</select>
       <label>${icon('search')}<input type="search" id="query" aria-label="${L.query}" placeholder="${L.query}" value="${esc(query)}"></label></div>
       <div id="records"></div>`:empty(L.pick)}
@@ -504,12 +505,73 @@ function uploader(){
     <a class="link" href="${toolsUrl()}" target="_blank" rel="noopener">${L.guide} ${icon('arrow',15)}</a>
     <div id="drop">${icon('upload',27)}${btn('pick',L.pick,'primary')}<small>${L.drop}</small></div>
     ${photoSetting()}
-    <p id="status" role="status">${demo?L.replace:L.new} ${L.reload}</p>
+    <p id="status" role="status">${demo?L.replace:L.new} ${tabHint()}</p>
     ${btn('info',L.sources,'link')}
     <h3>${demo?L.supported:L.overview}</h3>
     ${Object.keys(schemas).map(k=>`<div class="pair"><span>${label(k)}</span>${!demo&&data[k]?btn('remove-'+k,rowCount(data[k].length)+' '+icon('x',15),'link',L.remove+' · '+label(k)):'<small>–</small>'}</div>`).join('')}
     ${demo?'':btn('clear',L.delete,'soft')+' '+btn('demo',L.demo,'soft')}`);
 }
+// Keep CSV rows in this tab only. Store each table's column names just once.
+const hubKey='hfHubTables1', farmKey='hfHubFarm';
+let storageFailed=false, snapshot=null;
+function remember(syncFarm=false){
+  let synced=false;
+  try{
+    if(demo||!Object.keys(data).length){
+      snapshot=null;sessionStorage.removeItem(hubKey);
+      sessionStorage.removeItem(farmKey);
+    }else{
+      const tables={};
+      for(const [k,rows] of Object.entries(data)){
+        const fields=Object.keys(rows[0]||{});
+        tables[k]=[fields,rows.map(r=>fields.map(f=>r[f]))];
+      }
+      const raw=JSON.stringify({tables,notes,tf,hidden,photosEnabled});
+      sessionStorage.setItem(hubKey,raw);
+      snapshot=raw;
+      if(syncFarm){
+        const p=portfolio(data,tf);
+        const complete=p.btc.length>0&&p.items.every(m=>m.ai||m.h>0&&m.w>0);
+        if(complete&&[p.th,p.w].every(valid)){
+          sessionStorage.setItem(farmKey,JSON.stringify([+p.th.toFixed(8),+p.w.toFixed(8)]));
+          synced=true;
+        }else sessionStorage.removeItem(farmKey);
+      }
+    }
+    storageFailed=false;
+    return synced;
+  }catch{
+    // Do not silently restore a previous account or partial import after quota errors.
+    storageFailed=true;
+    try{sessionStorage.removeItem(hubKey);sessionStorage.removeItem(farmKey)}catch{}
+  }
+}
+function restoreImports(){
+  try{
+    const raw=sessionStorage.getItem(hubKey);
+    if(!raw)return;
+    const state=JSON.parse(raw), restored={};
+    for(const [k,[fields,rows]] of Object.entries(state.tables)){
+      if(!Object.hasOwn(schemas,k)||!Array.isArray(fields)||!Array.isArray(rows))throw Error();
+      restored[k]=rows.map(values=>{
+        if(!Array.isArray(values)||values.length!==fields.length||!values.every(v=>typeof v==='string'))throw Error();
+        const r=Object.create(null);
+        fields.forEach((f,i)=>{r[f]=values[i]});
+        return r;
+      });
+    }
+    if(!Object.keys(restored).length)return;
+    snapshot=raw;data=restored;demo=false;tf=valid(state.tf)?state.tf:0;
+    notes=Array.isArray(state.notes)?state.notes:[];
+    hidden=state.hidden===true;photosEnabled=state.photosEnabled===true;
+    document.body.classList.toggle('hidden',hidden);
+  }catch{
+    storageFailed=true;
+    try{sessionStorage.removeItem(hubKey);sessionStorage.removeItem(farmKey)}catch{}
+  }
+}
+const tabHint=()=>storageFailed?'⚠ '+L.noStore:L.reload;
+
 let busy=false;
 async function loadFiles(files){
   if(!files.length||busy)return;
@@ -523,9 +585,11 @@ async function loadFiles(files){
     search=query='';filter='all';source=Object.keys(next.counts)[0];limit=40;chart='income';
     if(next.counts.farm!==undefined)selection='';
     allWeeks=false;
+    const synced=remember(['farm','ai','buys'].some(k=>Object.hasOwn(next.counts,k)));
     refresh();
-    openModal(L.done,`<p>${L.local}</p>
+    openModal(L.done,`<p>${L.local} · ${tabHint()}</p>
       ${Object.entries(next.counts).map(([k,n])=>pair(label(k),rowCount(n))).join('')}
+      ${synced?pair(tr('My Farm'),qty(P.th)+' TH · '+qty(P.w)+' W/TH','green'):''}
       ${next.counts.farm!==undefined||next.counts.ai!==undefined?photoSetting():''}
       ${notes.map(n=>`<p class="amber">${esc(showNote(n))}</p>`).join('')}
       ${warnings()}${next.counts.wars!==undefined?btn('wars','Miner Wars →','primary'):''}
@@ -542,7 +606,7 @@ document.addEventListener('click',e=>{
   if(!action||busy)return;
   const [cmd,arg]=action.split('-');
   switch(cmd){
-    case 'privacy':hidden=!hidden;document.body.classList.toggle('hidden',hidden);render();break;
+    case 'privacy':hidden=!hidden;if(!demo)remember();document.body.classList.toggle('hidden',hidden);render();break;
     case 'info':sources();break;
     case 'import':uploader();break;
     case 'pick':$('files').click();break;
@@ -550,7 +614,7 @@ document.addEventListener('click',e=>{
     case 'tf':{
       const v=number($('tf').value||0);
       if(!(v>=0)){$('tf').setCustomValidity(L.price+' ≥ 0');$('tf').reportValidity();return}
-      tf=v;$('modal').close();refresh();break;
+      tf=v;if(!demo)remember();$('modal').close();refresh();break;
     }
     case 'period':period=+arg;render();break;
     case 'chart':chart=capital?'income':'cost';render();break;
@@ -565,12 +629,12 @@ document.addEventListener('click',e=>{
     case 'defaults':sim={...defaults};selection='';render();break;
     case 'report':report();break;
     case 'more':limit+=40;listRecords();break;
-    case 'remove':delete data[arg];selection='';refresh();uploader();break;
+    case 'remove':delete data[arg];selection='';remember(['farm','ai','buys'].includes(arg));refresh();uploader();break;
     case 'show':go(P.items.length?'home':I.series.length?'income':'data');break;
     case 'clear':case 'demo':
       if(Object.keys(data).length&&!confirm(L.confirm))break;
       photosEnabled=false;
-      demo=cmd==='demo';data=demo?example():{};tf=demo?20:0;notes=[];
+      demo=cmd==='demo';data=demo?example():{};tf=demo?20:0;notes=[];remember();
       search=query=selection='';filter='all';sim={...defaults};refresh();go(demo?'home':'data');break;
   }
 });
@@ -587,7 +651,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const {id,value}=e.target;
   if(e.target.classList.contains('photo-check')){
-    photosEnabled=e.target.checked;
+    photosEnabled=e.target.checked;if(!demo)remember();
     render();
     return;
   }
@@ -596,6 +660,14 @@ document.addEventListener('change',e=>{
   if(id==='sort'){sort=value;listMiners()}
   if(id==='filter'){filter=value;listMiners()}
   if(id==='saleMiner'){selection=value;sim.sale=0;render()}
+});
+restoreImports();
+// Back/forward cache may hold an older copy after another Hub visit in this tab.
+window.addEventListener('pageshow',event=>{
+  if(!event.persisted||storageFailed)return;
+  try{
+    if(sessionStorage.getItem(hubKey)!==snapshot)location.reload();
+  }catch{}
 });
 window.onhashchange=()=>{$('modal').close();render();window.scrollTo(0,0)};
 window.onresize=()=>{if($('plot'))draw()};

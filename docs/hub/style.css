@@ -4,7 +4,7 @@ body{margin:0;background:var(--base);color:var(--white);font:15px/1.45 -apple-sy
 .wrap{width:min(1192px,92%);margin:auto}
 header{background:#101117;border-bottom:1px solid #252631}
 .bar,.brand,nav,nav a,.row,.between,.title,button,.link,.curr,.pair,.stats small,footer,footer span,.segments,.chartTools,.tools,.tools label,.strip,.summary{display:flex;align-items:center}
-.bar{height:78px;justify-content:space-between}
+.bar{height:56px;justify-content:space-between}
 a,button{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,input,select{font:inherit;color:inherit}
 button{border:none;background:none;justify-content:center;gap:8px;font-size:14px;font-weight:600;transition:background .18s,color .18s,transform .15s;padding:0}
@@ -157,7 +157,7 @@ dialog>.primary{width:100%}
 }
 @media(max-width:760px){
   .wrap{width:min(94%,600px)}
-  .bar{height:62px}
+  .bar{height:50px}
   .brand{font-size:21px;gap:7px}
   .brand svg{width:31px;height:31px}
   #actions{gap:10px}
@@ -291,8 +291,8 @@ header{background:#11131c}
 [dir=rtl] .hero:before{transform:scaleX(-1)}
 [dir=rtl] .amount,[dir=rtl] .pair b,[dir=rtl] .stats strong{unicode-bidi:isolate}
 @media(min-width:761px) and (max-width:1180px){
- .bar{flex-wrap:wrap;height:auto;gap:0;min-height:108px;padding-top:6px}
- #sections{order:3;flex:0 0 100%;height:55px;justify-content:space-evenly}
+ .bar{flex-wrap:wrap;height:auto;gap:0;min-height:92px;padding-top:2px}
+ #sections{order:3;flex:0 0 100%;height:46px;justify-content:space-evenly}
  #sections a{flex-direction:row;font-size:13px}
 }
 @media(max-width:760px){

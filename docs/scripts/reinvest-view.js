@@ -81,7 +81,7 @@
 
   // Farm efficiency and hashrate are shared. Each simulation owns its discount model.
   try {
-    const farm = JSON.parse(localStorage.getItem('hfDemo3'));
+    const farm = JSON.parse(sessionStorage.getItem('hfHubFarm')||localStorage.getItem('hfDemo3'));
     if (Array.isArray(farm) && farm.length>=2 && farm.slice(0,2).every(v=>Number.isFinite(v)&&v>0)) {
       const button=byId('ri-load');
       button.hidden=false;
