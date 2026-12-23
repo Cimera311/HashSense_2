@@ -64,7 +64,7 @@ const world=vm.createContext({
   fetch:async (url,init)=>{
     requests.push(url);
     const skip=JSON.parse(init.body).pagination?.skip;
-    if(url.endsWith('/find-by-user-v2')&&failed)return new Response('',{status:403});
+    if(url.endsWith('/get-listings'))return failed?new Response('',{status:403}):Response.json({data:{count:1,array:[sale(0)]}});
     const data=url.endsWith('/nft/get-my')?{array:empty?[]:[
       {id:11,name:'Box; "One"',power:10,energyEfficiency:15,imageUrl:picture+'?private=1',smallImageUrl:thumb},
       {id:22,name:'AI Box',tf:2,imageUrl:'https://example.org/bad.png'}
@@ -138,61 +138,81 @@ empty=true;
 await rows[0].querySelector('button').click();
 assert.match(status(0),/Keine Einträge/);
 assert.equal(files(0).length,0);
-// A 404 on page one can switch Sales to its original endpoint. Never mix pages.
+// Synthetic Marketplace rows. Check both raw sats and normalized BTC.
+function sale(i){
+ return {id:1000+i,nft:{id:100+i,name:'Mine; "A"',power:4,energyEfficiency:15},price:35999,priceWithoutFee:34199,
+   fee:.05,currency:'BTC',status:'success',saleType:'fixed-price',network:'BSC',
+   createdAt:'2026-01-02T03:04:05.000Z',updatedAt:'2026-01-03T08:09:10.000Z'};
+}
+const route='https://api.marketplace.gomining.com/api/marketplace/listing/get-listings';
+const listings=Array.from({length:35},(_,i)=>sale(i));
+Object.assign(listings[1],{price:42,priceWithoutFee:42,fee:0,currency:'GMT'});
+Object.assign(listings[2],{price:5,priceWithoutFee:4.85,fee:.03,currency:'USDT'});
 const calls=[];
-const sale=skip=>({id:100+skip,nft:{id:11,power:10,energyEfficiency:15},price:5,fee:0.03,
-  currency:'USDT',status:'success',createdAt:'2026-12-21T00:00:00Z'});
-const missing=()=>new Response('',{status:404});
+let mode='ok';
 world.fetch=async (url,init)=>{
-  const {pagination:{skip},filters}=JSON.parse(init.body);
-  assert.deepEqual(filters,{});
-  calls.push([url.split('/').pop(),skip]);
-  if(url.endsWith('/find-by-user-v2'))return missing();
-  return Response.json({data:{count:2,array:[sale(skip)]}});
+ if(url!==route){
+  assert.ok(!url.includes('find-by-user')&&!url.includes('marketplace'));
+  return Response.json({data:[]});
+ }
+ assert.equal(init.method,'POST');
+ assert.equal(init.redirect,'error');
+ const body=JSON.parse(init.body),skip=body.pagination.skip;
+ assert.deepEqual(body,{filters:{statuses:['success']},pagination:{skip,limit:20}});
+ calls.push(skip);
+ if(skip&&mode==='fail')return new Response('',{status:404});
+ const array=mode==='duplicate'?listings.slice(0,15):mode==='short'&&skip?[]:listings.slice(skip,skip+20);
+ return Response.json({data:{array,count:35}});
 };
 const loadSales=()=>rows[3].querySelector('button').click();
 await loadSales();
-assert.deepEqual(calls,[['find-by-user-v2',0],['find-by-user',0],['find-by-user',1]]);
-assert.match(status(3),/ältere Adresse.*2 Zeilen/);
+assert.deepEqual(calls,[0,20]);
+assert.match(status(3),/35 Zeilen/);
 const salesLink=files(3)[0],salesCSV=await blobs.get(salesLink.href).text();
-const imported=await D.ingest([new File([salesCSV],salesLink.download)],{});
-assert.equal(imported.data.sales.length,2);
-assert.match(salesCSV,/4[.,]85/);
+async function verifySales(csv){
+ const imported=await D.ingest([new File([csv],'gomining-sales-test.csv')],{});
+ assert.equal(imported.data.sales.length,35);
+ const [first,second,third]=imported.data.sales;
+ assert.equal(first['Price For Buyer'],'0,00035999');
+ assert.equal(first['You Get'],'0,00034199');
+ assert.equal(first['Fee Amount'],'0,00001800');
+ assert.equal(first['Net (sat)'],'34199');
+ assert.equal(first['Order ID'],'1000');
+ assert.equal(first.Date,'2026-01-02');
+ assert.equal(first['Updated At (UTC)'],listings[0].updatedAt);
+ assert.equal(second['You Get'],'42');
+ assert.equal(second['Fee %'],'0%');
+ assert.equal(third['You Get'],'4,85');
+ assert.equal(third['Fee Amount'],'0,15');
+}
+await verifySales(salesCSV);
 const existing=files(4)[0];
-calls.length=0;
-world.fetch=async url=>{calls.push(url.split('/').pop());return missing()};
-await loadSales();
-assert.deepEqual(calls,['find-by-user-v2','find-by-user']);
-assert.match(status(3),/404.*beiden/);
-assert.equal(files(3).length,0);
-assert.equal(files(4)[0],existing);
-await rows[1].querySelector('button').click();
-assert.equal(calls.length,3);
-assert.match(status(1),/404/);
-calls.length=0;
-world.fetch=async url=>{
-  calls.push(url.split('/').pop());
-  return calls.length===1?Response.json({data:{count:2,array:[sale(0)]}}):missing();
-};
-await loadSales();
-assert.deepEqual(calls,['find-by-user-v2','find-by-user-v2']);
-assert.equal(files(3).length,0);
-assert.match(status(3),/404/);
+for(mode of ['fail','short','duplicate']){
+ calls.length=0;await loadSales();
+ assert.equal(files(3).length,0);
+ assert.equal(files(4)[0],existing);
+ assert.match(status(3),/❌/);
+ if(mode==='fail')assert.match(status(3),/404/);
+}
+mode='ok';
 el('close').click();
 assert.equal(blobs.size,0);
-console.log('Mobile: independent inventory, image links, history failure and retry, paging, wallet, six downloads and cleanup OK');
-// The PC bundle must not mark a recoverable 404 as a failed miner export.
 calls.length=0;
-world.fetch=async url=>{
-  calls.push(url.split('/').pop());
-  if(url.endsWith('/find-by-user-v2'))return missing();
-  if(url.endsWith('/find-by-user'))return Response.json({data:[sale(0)]});
-  return Response.json({data:[]});
-};
 vm.runInContext(await run('source("all")'),world);
 const result=await world.gmExport.all({modules:['miners'],download:false});
 assert.equal(result.results[0].error,null);
-assert.deepEqual(calls.slice(-2),['find-by-user-v2','find-by-user']);
+assert.deepEqual(calls,[0,20]);
 assert.equal(result.files.length,4);
 assert.ok(result.files.some(file=>file.name.includes('gomining-sales-')));
-console.log('Sales: first-page 404 recovery, portfolio import, failure isolation and PC bundle OK');
+world.console.clear=()=>{};
+vm.runInContext(await run('source("miners")'),world);
+world.goMiningToken='synthetic';
+calls.length=0;
+const desktop=await vm.runInContext("fetchHistoryData(minersExportConfig.endpoints.sales,'Sales',{filters:{statuses:['success']}}).then(rows=>generateSalesCSV(parseSalesData(rows)))",world);
+assert.deepEqual(calls,[0,20]);
+await verifySales(desktop);
+calls.length=0;
+await world.exportSales();
+assert.deepEqual(calls,[0,20]);
+assert.match(downloads.at(-1),/gomining-sales-/);
+console.log('Marketplace: 35 successful orders on 2 pages, amounts, incomplete responses, CSV import, PC, iPhone and combined exporter OK');

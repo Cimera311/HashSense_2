@@ -37,7 +37,7 @@
     #msg{overflow-wrap:anywhere}
     </style>
     <strong style="font-size:21px">🌱 HashFarm Hub</strong>
-    <small>GET THEM ALL · V0.7.3</small>
+    <small>GET THEM ALL · V0.7.4</small>
 
     <nav><button id="pick" class="alt">${t("Alle wählen","Select all")}</button><button id="port" class="alt">Portfolio</button><button id="none" class="alt">${t("Keine","None")}</button></nav>
     <div class="bar"><button id="all">${t("Auswahl laden","Load selection")}</button>
@@ -116,9 +116,10 @@
     const until=Date.now()+ms;
     while(Date.now()<until){await gate();await new Promise(r=>setTimeout(r,Math.min(250,until-Date.now())))}
   }
+  const salesUrl='https://api.marketplace.gomining.com/api/marketplace/listing/get-listings';
   async function request(url,init,show){
     const endpoint=new URL(url);
-    if(!['https://api.gomining.com','https://referral-api.bounty.gomining.com','https://internal-api.baas.gomining.com'].includes(endpoint.origin)||!endpoint.pathname.startsWith('/api/')||init.method!=='POST')fail(t("Unerwartete API-Anfrage","Unexpected API request"));
+    if((endpoint.href!==salesUrl&&!['https://api.gomining.com','https://referral-api.bounty.gomining.com','https://internal-api.baas.gomining.com'].includes(endpoint.origin))||!endpoint.pathname.startsWith('/api/')||init.method!=='POST')fail(t("Unerwartete API-Anfrage","Unexpected API request"));
     let retry=0;
     for(;;){
       await gate();
@@ -2103,7 +2104,7 @@ return async () => { await globalThis.exportCards(); };
       dataType:{in:['nftEnergyEfficiencyUpgrade','nftPowerUpgrade']},
       status:{in:['pending','success','error','waitingForProviderConfirmation','approvedByProvider','waitingForConfirmation','waiting-for-user-approve']}
     },sort:{createdAt:'DESC'}}],
-    ['Sales','sales','nft-marketplace-order/find-by-user-v2',{filters:{}}],
+    ['Sales','sales',salesUrl,{filters:{statuses:['success']}}],
     [t("Wallet-Guthaben","Wallet balances"),'balances'],[t("Mining-Erträge","Mining income"),'income'],['Miner Wars','wars'],
     [t("Referral-Erträge","Referral rewards"),'referrals'],[t("Geworbene Nutzer","Referred users"),'referralUsers'],[t("Transaktionen","Transactions"),'transactions'],[t("Karten","Cards"),'cards']
   ];
@@ -2111,7 +2112,7 @@ return async () => { await globalThis.exportCards(); };
     'Miner ID;Miner Name;Collection;Hashrate;Energy Efficiency;Level;Unit;Status;Owner Since;Last Update;Collection ID;Image URL;Small Image URL',
     'Date;Time;Miner ID;Miner Name;Collection;Hashrate;Unit;Price;Currency;Status;Transaction ID',
     'Date;Time;Miner ID;Miner Name;Collection;Upgrade Type;From Value;To Value;Unit;Cost (GMT);Cost (USDT);Status;Upgrade ID',
-    'Date;Time;Miner ID;Miner Name;Collection;Hashrate;Energy Efficiency;Unit;Price For Buyer;You Get;Fee Amount;Fee %;Currency;Status;Order ID',
+    'Date;Time;Miner ID;Miner Name;Collection;Hashrate;Energy Efficiency;Unit;Price For Buyer;You Get;Fee Amount;Fee %;Currency;Status;Order ID;Updated At (UTC);Buyer (sat);Net (sat);Network;Sale Type',
     'Miner ID;Miner Name;TF'
   ];
   const names={16:'The Greedy Machines',264:'MINEBOX S1',267:'MINEBOX S2',268:'MINEBOX S3',401:'MINEBOX S4'};
@@ -2148,6 +2149,27 @@ return async () => { await globalThis.exportCards(); };
     return path.length<=1024 && !path.includes('..') && !/%(?!20)/.test(path) &&
       /^https:\/\/storage\.googleapis\.com\/gmt-(?:gendalf|public)-prod\/[a-zA-Z0-9_./%+@ -]+\.(?:png|jpe?g|webp|gif|avif)$/i.test(path) ? path : '';
   }
+  // Successful listings only. BTC prices from this operation are integer satoshis.
+  // Keep Date/Time compatible with previous exports (listing creation, UTC).
+  function listingFields(x) {
+      const btc = x.currency === 'BTC';
+      const gross = Number(x.price);
+      const net = x.priceWithoutFee == null || x.priceWithoutFee === '' ? null : Number(x.priceWithoutFee);
+      if (x.status !== 'success' || !x.currency || !x.id || !(x.nft?.id || x.nftId) ||
+          !Number.isFinite(Date.parse(x.createdAt)) || x.price == null || x.price === '' ||
+          !Number.isFinite(gross) || gross < 0 ||
+          (net !== null && (!Number.isFinite(net) || net < 0 || net > gross)) ||
+          (btc && (!Number.isSafeInteger(gross) || (net !== null && !Number.isSafeInteger(net))))) {
+          throw new Error('Sales · invalid listing');
+      }
+      const money = n => n == null ? '' : (btc ? (n / 1e8).toFixed(8) :
+          String(Number(n.toPrecision(15)))).replace('.', ',');
+      const fee = x.fee == null || x.fee === '' ? NaN : Number(x.fee);
+      const percent = fee >= 0 && fee <= 1 ? String(Number((fee*100).toPrecision(12))).replace('.', ',')+'%' : '';
+      const updated = Number.isFinite(Date.parse(x.updatedAt)) ? new Date(x.updatedAt).toISOString() : '';
+      return [money(gross), money(net), net == null ? '' : money(gross-net), percent, x.currency,
+          x.status, x.id, updated, btc ? gross : '', btc ? net ?? '' : '', x.network, x.saleType];
+  }
   function format(i,list,show){
     const rows=[];
     let skipped=0, missing=0, th=0, watt=0, noPower=0;
@@ -2156,7 +2178,7 @@ return async () => { await globalThis.exportCards(); };
       const m=i===0?x:i===1?(x.nfts?.[0]||x.nft||{}):(x.nft||{});
       const id=m.id??x.nftId;
       if(id==null||!String(id).trim()){
-        if(!i)fail(t("Miner-ID fehlt","Missing miner ID"));
+        if(!i||i===3)fail(t("Miner-ID fehlt","Missing miner ID"));
         skipped++;continue
       }
       const name=m.name||'Miner #'+id;
@@ -2180,11 +2202,9 @@ return async () => { await globalThis.exportCards(); };
         if(!stamp||(x.gmtValue==null&&x.usdtValue==null))missing++;
         rows.push([...base,isPower?'Power Upgrade':kind==='nftEnergyEfficiencyUpgrade'?'Energy Efficiency Upgrade':kind,num(x.fromValue),num(x.toValue),isPower?unit:'J/TH',num(x.gmtValue),num(x.usdtValue),status,x.id]);
       }else{
-        const fee=x.fee==null||x.fee===''?NaN:Number(x.fee);
-        const ok=fee>=0&&fee<=1&&x.price!=null&&x.price!=='';
-        if(!ok||!x.currency||!stamp)missing++;
-        const round=v=>Number(v.toPrecision(15));
-        rows.push([...base,num(power),num(m.energyEfficiency),unit,num(x.price),ok?num(round(x.price*(1-fee))):'',ok?num(round(x.price*fee)):'',ok?num(round(fee*100))+'%':'',x.currency,status,x.id]);
+        const values=listingFields(x);
+        if(!values[1]||!values[3])missing++;
+        rows.push([...base,num(power),num(m.energyEfficiency),unit,...values]);
       }
     }
     const note=[rows.length===0?t("Keine Einträge","No records"):rows.length===1?t('1 Zeile','1 row'):rows.length+t(' Zeilen',' rows')];
@@ -2196,7 +2216,7 @@ return async () => { await globalThis.exportCards(); };
     if(rows.length)save(i,rows);
     show(note.join('\n'));
   }
-  async function fetchList(i,show,info){
+  async function fetchList(i,show){
     let path=modules[i][2];
     const all=[], seen=new Set(), pages=new Set();
     let target=null;
@@ -2206,26 +2226,16 @@ return async () => { await globalThis.exportCards(); };
       const body={...modules[i][3]};
       if(i)body.pagination={skip:all.length,limit:20};
       show(t('Seite ','Page ')+page+' · '+all.length+(target==null?'':'/'+target)+t(' geladen …',' loaded …'));
-      const loadPage=()=>request('https://api.gomining.com/api/'+path,{method:'POST',body:JSON.stringify(body)},show);
-      let res;
-      try{res=await loadPage()}
-      catch(e){
-        // Keep a single source across pages. Only retry an unavailable Sales route.
-        if(modules[i][1]!=='sales'||page!==1||e.status!==404)throw e;
-        path='nft-marketplace-order/find-by-user';
-        info.legacy=true;
-        show(t('Sales · HTTP 404 · versuche ältere Adresse …','Sales · HTTP 404 · trying previous address …'));
-        try{res=await loadPage()}
-        catch(second){
-          if(second.status===404)fail(t('Sales · HTTP 404 bei beiden Adressen','Sales · HTTP 404 on both addresses'));
-          throw second;
-        }
-      }
+      const url=i===3?salesUrl:'https://api.gomining.com/api/'+path;
+      const res=await request(url,{method:'POST',body:JSON.stringify(body)},show);
       const r=await res.json();
       const d=r?.data??r;
       const batch=[d?.items,d?.array,d?.list,d].find(Array.isArray);
       if(!batch)fail(t("Unerwartetes Antwortformat","Unexpected response format"));
       const total=d.total??r.total??d.count??r.count;
+      if(i===3&&(!Number.isSafeInteger(d.count)||d.count<0||!Array.isArray(d.array)||
+          (target!==null&&target!==d.count)||all.length+batch.length>d.count))
+        fail(t('Sales · Anzahl prüfen und erneut laden','Sales · check count and retry'));
       if(total!=null&&Number.isInteger(+total))target=+total;
       if(!batch.length){
         if(target>all.length)fail(t('Unvollständig · ','Incomplete · ')+all.length+'/'+target);
@@ -2268,11 +2278,10 @@ return async () => { await globalThis.exportCards(); };
       try{
         await gate();
         if(i>=4){await extra(i,show);continue}
-        const info={};
-        const list=await fetchList(i,show,info);
+        const list=await fetchList(i,show);
         await gate();
         if(!box.isConnected)return;
-        format(i,list,s=>show('HTTP 200 · '+(info.legacy?t('ältere Adresse · ','previous address · '):'')+s));
+        format(i,list,s=>show('HTTP 200 · '+s));
       }catch(e){
         clear(i);errors++;
         show('❌ '+(e.name==='AbortError'?t("Zeitlimit","Timeout"):e.name==='Error'?e.message:e.name));

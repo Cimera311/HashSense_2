@@ -37,7 +37,7 @@ const files={
  ['Bestand','Current miners','gomining-current-miners-@.csv','Miner ID · Hashrate · Energy Efficiency · Status · Image URL · Small Image URL','Für den Farmwert genügt diese Datei. Die ID verbindet den Miner mit seiner Historie. Für Minerbilder den Bestand neu exportieren und die Bilder beim Import aktivieren. Auf dem iPhone zuerst den Code im Kurzbefehl aktualisieren.','This file is enough to value your farm. The ID links a miner to its history. For miner pictures, export a fresh inventory and enable images on import. On iPhone, update the code in your shortcut first.'],
  ['Käufe','Purchases','gomining-purchases-@.csv','Miner ID · Date · Price · Currency','Der Kaufpreis steht in der angegebenen Währung. Bei Sammelkäufen die Zuordnung zum Miner prüfen.','Read the purchase price in the stated currency. Check miner IDs for bundled purchases.'],
  ['Upgrades','Upgrades','gomining-upgrades-@.csv','Upgrade Type · From Value · To Value · Cost (GMT) · Cost (USDT)','Vergleiche alten und neuen Wert. Die beiden Kostenspalten können dasselbe Upgrade in zwei Währungen zeigen. Nur einmal zählen.','Compare old and new values. Both cost columns may represent the same upgrade in different currencies. Count it once.'],
- ['Verkäufe','Sales','gomining-sales-@.csv','Price For Buyer · You Get · Fee Amount · Currency','„You Get“ ist der berechnete Erlös nach Gebühren. Gleiche ihn mit der Buchung in deiner Wallet ab.','“You Get” is the estimated amount after fees. Compare it with the credit in your wallet.']],
+ ['Verkäufe','Sales','gomining-sales-@.csv','Price For Buyer · You Get · Fee Amount · Currency','Nur erfolgreiche Verkäufe. „You Get“ kommt direkt vom Marktplatz. BTC-Beträge stehen zusätzlich in sat. Date und Time zeigen den Angebotsstart in UTC, Updated At die letzte Änderung.','Successful sales only. “You Get” is the marketplace net amount. BTC amounts also appear in sats. Date and Time show listing creation in UTC, Updated At the last change.']],
  income:[
  ['Je Miner','Per miner','gomining_income_all_detail_@.csv','Datum · NFT ID · BTC Einnahme (value)','Zeigt, welcher Miner an einem Tag wie viel BTC beigetragen hat.','Shows how much BTC each miner contributed on a given day.'],
  ['Tagesübersicht','Daily totals','gomining_income_all_summary_@.csv','Datum · BTC Gesamt (value) · Anzahl Miner (incomeList)','Ein Gesamtwert je Tag. Die Einzelwerte sind darin enthalten. Extern in GMT gezahlte Wartung separat prüfen.','One total per day, already including individual rewards. Check maintenance paid separately in GMT.']],
@@ -147,7 +147,7 @@ function renderTree(focus=false){
 }
 function setup(){
  const apple='https://support.apple.com/'+t('de-de','en-us')+'/guide/shortcuts/';
- return '<p><b>HashFarm Hub · Get Them All V0.7.3</b></p><p>'+t('Schon eingerichtet? Ersetze nur den Code in „JavaScript auf Webseite ausführen“. Schließe erst das alte Menü in Safari. Tippe auf „Laden“ neben „Sales“ für Verkäufe oder neben „Current Miners“ für Minerbilder.','Already set up? Replace just the code in Run JavaScript on Webpage. Close the previous Safari menu first. Tap Load next to Sales for sales history or Current Miners for miner images.')+'</p>'+
+ return '<p><b>HashFarm Hub · Get Them All V0.7.4</b></p><p>'+t('Schon eingerichtet? Ersetze nur den Code in „JavaScript auf Webseite ausführen“. Schließe erst das alte Menü in Safari. Tippe auf „Laden“ neben „Sales“ für Verkäufe oder neben „Current Miners“ für Minerbilder.','Already set up? Replace just the code in Run JavaScript on Webpage. Close the previous Safari menu first. Tap Load next to Sales for sales history or Current Miners for miner images.')+'</p>'+
  '<div class="options">'+copyBtn('setup',t('iPhone-Code kopieren','Copy iPhone code'))+viewBtn('setup')+'</div>'+
  steps([
   t('<b>Skripte erlauben</b><p>Suche in den iPhone-Einstellungen nach „Kurzbefehle“. Öffne „Erweitert“ und aktiviere „Ausführen von Skripten erlauben“. Prüfe fremden Code immer vor dem Ausführen.</p>','<b>Allow scripts</b><p>Search iPhone Settings for Shortcuts. Under Advanced, enable Allow Running Scripts. Always review code before running it.</p>'),
@@ -264,7 +264,7 @@ async function source(key){
  };
  if(key!=='setup')return text(path);
  const mobile=await text('iphone.txt');
- if(!mobile.includes('GET THEM ALL · V0.7.3')||!mobile.includes('HF_LANGUAGE')||!mobile.includes('Small Image URL'))throw Error('version');
+ if(!mobile.includes('GET THEM ALL · V0.7.4')||!mobile.includes('HF_LANGUAGE')||!mobile.includes('Small Image URL'))throw Error('version');
  return mobile.replace('HF_LANGUAGE',lang);
 }
 function loadSources(){

@@ -136,7 +136,9 @@
       try {
         if (record.error) throw new Error('Modul nach vorherigem Fehler angehalten.');
         const url = new URL(String(input));
-        if (!['https://api.gomining.com', 'https://referral-api.bounty.gomining.com', 'https://internal-api.baas.gomining.com'].includes(url.origin)) {
+        const isSales = record.module === 'miners' && init.method === 'POST' &&
+            url.href === 'https://api.marketplace.gomining.com/api/marketplace/listing/get-listings';
+        if (!isSales && !['https://api.gomining.com', 'https://referral-api.bounty.gomining.com', 'https://internal-api.baas.gomining.com'].includes(url.origin)) {
           throw new Error('Unbekannter API-Host im Exportmodul.');
         }
         let lastRejected = null;
@@ -171,9 +173,6 @@
             await new Promise(r => setTimeout(r, delay));
             continue;
           }
-          // Let the miner module handle this specific 404 before failing the whole group.
-          if (record.module === 'miners' && response.status === 404 &&
-              url.href === 'https://api.gomining.com/api/nft-marketplace-order/find-by-user-v2') return response;
           if (!response.ok) throw new Error(`HTTP ${response.status} bei ${url.pathname}.`);
           return new Proxy(response, {
             get(target, key) {
@@ -665,7 +664,7 @@ globalThis.minersExportConfig = {
         currentMiners: 'https://api.gomining.com/api/nft/get-my',
         purchases: 'https://api.gomining.com/api/user-payments-history/index',
         upgrades: 'https://api.gomining.com/api/internal-payment/get-my',
-        sales: 'https://api.gomining.com/api/nft-marketplace-order/find-by-user-v2'
+        sales: 'https://api.marketplace.gomining.com/api/marketplace/listing/get-listings'
     },
     
     // Request settings
@@ -925,6 +924,9 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
     
     const config = globalThis.minersExportConfig;
     const allData = [];
+    const sales = type === 'Sales';
+    const seen = new Set();
+    let expected;
     let skip = 0;
     let page = 1;
     
@@ -935,12 +937,12 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
             ...customFilters,
             pagination: {
                 skip: skip,
-                limit: config.batchSize
+                limit: sales ? 20 : config.batchSize
             }
         };
         
         // Add date filter if configured
-        if (config.fromDate || config.toDate) {
+        if (!sales && (config.fromDate || config.toDate)) {
             if (!body.filters) body.filters = {};
             body.filters.dateRange = {};
             if (config.fromDate) body.filters.dateRange.from = config.fromDate;
@@ -948,7 +950,8 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
         }
         
         try {
-            const loadPage = () => fetch(endpoint, {
+            const response = await fetch(endpoint, {
+                ...(sales ? {redirect:'error'} : {}),
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -957,14 +960,6 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
                 body: JSON.stringify(body)
             });
             
-            let response = await loadPage();
-            if (response.status === 404 && type === 'Sales' && page === 1 &&
-                endpoint === 'https://api.gomining.com/api/nft-marketplace-order/find-by-user-v2') {
-                console.warn('Sales · HTTP 404 · trying previous address …');
-                endpoint = 'https://api.gomining.com/api/nft-marketplace-order/find-by-user';
-                response = await loadPage();
-                if (response.status === 404) throw new Error('Sales · HTTP 404 on both addresses');
-            }
             if (!response.ok) {
                 if (response.status === 403) {
                     console.error(`❌ Authentication failed (403 Forbidden)`);
@@ -987,6 +982,17 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
                 totalCount = items.length;
             }
             
+            if (sales) {
+                const count = result.data?.count;
+                if (!Array.isArray(result.data?.array) || !Number.isSafeInteger(count) || count < 0 ||
+                    (expected !== undefined && expected !== count) || skip + items.length > count ||
+                    (!items.length && skip < count)) throw new Error('Sales · incomplete listing page');
+                expected = totalCount = count;
+                for (const item of items) {
+                    if (seen.has(String(item.id))) throw new Error('Sales · duplicate listing');
+                    seen.add(String(item.id));
+                }
+            }
             if (items.length === 0) {
                 console.log(`✅ ${type}: No more data (Page ${page})`);
                 break;
@@ -996,8 +1002,8 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
             console.log(`  Page ${page}: ${items.length} items (Total: ${allData.length}/${totalCount || '?'})`);
             
             // Check if we're done
-            if (items.length < config.batchSize) {
-                console.log(`✅ ${type}: Reached end (got ${items.length} < ${config.batchSize})`);
+            if (sales ? allData.length === expected : items.length < config.batchSize) {
+                console.log(`✅ ${type}: Reached end of history`);
                 break;
             }
             
@@ -1020,6 +1026,11 @@ async function fetchHistoryData(endpoint, type = 'data', customFilters = {}) {
     }
     
     console.log(`✅ ${type}: ${allData.length} total items fetched`);
+    if (sales && (config.fromDate || config.toDate)) {
+        const from = config.fromDate ? Date.parse(config.fromDate) : -Infinity;
+        const to = config.toDate ? Date.parse(config.toDate) : Infinity;
+        return allData.filter(x => Date.parse(x.createdAt) >= from && Date.parse(x.createdAt) <= to);
+    }
     return allData;
 }
 
@@ -1069,30 +1080,37 @@ function parseUpgradeData(upgrades) {
     });
 }
 
+// Successful listings only. BTC prices from this operation are integer satoshis.
+// Keep Date/Time compatible with previous exports (listing creation, UTC).
+function listingFields(x) {
+    const btc = x.currency === 'BTC';
+    const gross = Number(x.price);
+    const net = x.priceWithoutFee == null || x.priceWithoutFee === '' ? null : Number(x.priceWithoutFee);
+    if (x.status !== 'success' || !x.currency || !x.id || !(x.nft?.id || x.nftId) ||
+        !Number.isFinite(Date.parse(x.createdAt)) || x.price == null || x.price === '' ||
+        !Number.isFinite(gross) || gross < 0 ||
+        (net !== null && (!Number.isFinite(net) || net < 0 || net > gross)) ||
+        (btc && (!Number.isSafeInteger(gross) || (net !== null && !Number.isSafeInteger(net))))) {
+        throw new Error('Sales · invalid listing');
+    }
+    const money = n => n == null ? '' : (btc ? (n / 1e8).toFixed(8) :
+        String(Number(n.toPrecision(15)))).replace('.', ',');
+    const fee = x.fee == null || x.fee === '' ? NaN : Number(x.fee);
+    const percent = fee >= 0 && fee <= 1 ? String(Number((fee*100).toPrecision(12))).replace('.', ',')+'%' : '';
+    const updated = Number.isFinite(Date.parse(x.updatedAt)) ? new Date(x.updatedAt).toISOString() : '';
+    return [money(gross), money(net), net == null ? '' : money(gross-net), percent, x.currency,
+        x.status, x.id, updated, btc ? gross : '', btc ? net ?? '' : '', x.network, x.saleType];
+}
+
 function parseSalesData(sales) {
     return sales.map(s => {
+        const fields = listingFields(s);
         const nft = s.nft || {};
-        const buyerPrice = s.price || 0;
-        const feePercent = s.fee || 0.05;
-        const sellerRevenue = buyerPrice * (1 - feePercent);
-        const feeAmount = buyerPrice * feePercent;
-        
-        return {
-            date: new Date(s.createdAt).toISOString().split('T')[0],
-            time: new Date(s.createdAt).toISOString().split('T')[1].split('.')[0],
-            minerId: nft.id || s.nftId,
-            minerName: nft.name || `Miner #${nft.id}`,
-            hashrate: nft.power || 0,
-            energyEfficiency: nft.energyEfficiency || 0,
-            unit: 'TH',
-            priceForBuyer: buyerPrice,
-            youGet: sellerRevenue,
-            fee: feeAmount,
-            feePercent: (feePercent * 100).toFixed(0) + '%',
-            currency: s.currency || 'GMT',
-            status: s.status || 'unknown',
-            collection: getCollectionName(nft.nftCollectionId),
-        };
+        const date = new Date(s.createdAt).toISOString();
+        const id = nft.id ?? s.nftId;
+        return [date.slice(0,10), date.slice(11,19), id, nft.name || 'Miner #'+id,
+            getCollectionName(nft.nftCollectionId), formatNumber(nft.tf ?? nft.power),
+            formatNumber(nft.energyEfficiency), nft.unit || (nft.tf != null ? 'TF' : 'TH'), ...fields];
     });
 }
 
@@ -1136,25 +1154,13 @@ function generateUpgradeCSV(data) {
 }
 
 function generateSalesCSV(data) {
-    const headers = ['Date', 'Time', 'Miner ID', 'Miner Name', 'Collection', 'Hashrate', 'Energy Efficiency', 'Unit', 'Price For Buyer', 'You Get', 'Fee Amount', 'Fee %', 'Currency', 'Status'];
-    const rows = data.map(d => [
-        d.date,
-        d.time,
-        d.minerId,
-        `"${String(d.minerName).replace(/"/g, '""')}"`,
-        d.collection,
-        formatNumber(d.hashrate),
-        formatNumber(d.energyEfficiency),
-        d.unit,
-        formatNumber(d.priceForBuyer),
-        formatNumber(d.youGet),
-        formatNumber(d.fee),
-        d.feePercent,
-        d.currency,
-        d.status
-    ]);
-    
-    return [headers, ...rows].map(row => row.join(';')).join('\n');
+    const header = 'Date;Time;Miner ID;Miner Name;Collection;Hashrate;Energy Efficiency;Unit;Price For Buyer;You Get;Fee Amount;Fee %;Currency;Status;Order ID;Updated At (UTC);Buyer (sat);Net (sat);Network;Sale Type';
+    function cell(value) {
+        let v = String(value ?? '');
+        if (/^\s*[=+@-]/.test(v)) v = "'" + v;
+        return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    return [header, ...data.map(row => row.map(cell).join(';'))].join('\n');
 }
 
 // ============================================================
@@ -1249,7 +1255,7 @@ async function exportMinerHistory() {
         const sales = await fetchHistoryData(
             config.endpoints.sales, 
             'Sales',
-            { filters: {} }
+            { filters: { statuses: ['success'] } }
         );
         
         // Parse data
@@ -1336,7 +1342,7 @@ async function exportAllMiners() {
         const sales = await fetchHistoryData(
             config.endpoints.sales, 
             'Sales',
-            { filters: {} }
+            { filters: { statuses: ['success'] } }
         );
         const parsedSales = parseSalesData(sales);
         const salesCSV = generateSalesCSV(parsedSales);
@@ -1464,7 +1470,7 @@ async function exportSales() {
         const sales = await fetchHistoryData(
             config.endpoints.sales, 
             'Sales',
-            { filters: {} }
+            { filters: { statuses: ['success'] } }
         );
         
         const parsedSales = parseSalesData(sales);
