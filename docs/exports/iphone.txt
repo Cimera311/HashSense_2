@@ -1,136 +1,2322 @@
-// HashFarm Export · Safari · Run JavaScript on Webpage
 (function () {
-  'use strict';
-  const de = 'HF_LANGUAGE' === 'de';
-  const t = (a,b) => de ? a : b;
-  const done = message => {
-    if (typeof completion === 'function') completion(message);
-  };
-  if (location.origin !== 'https://app.gomining.com' || window !== window.top) {
-    done('Open https://app.gomining.com in Safari.');
+  "use strict";
+  const en='HF_LANGUAGE'==='en';
+  const t=(de,english)=>en?english:de;
+  const root = globalThis, nativeDocument = document;
+  if (location.origin !== "https://app.gomining.com" || window !== window.top) {
+    completion(t("Bitte auf app.gomining.com starten","Run on app.gomining.com"));
     return;
   }
-  const old = document.getElementById('hashfarm-export-menu');
-  if (old) { old.scrollIntoView({block:'nearest'}); done('HashFarm'); return; }
-  if (globalThis.gmExport?.status?.().running) { done('Export in progress'); return; }
-  try {
-    /* GET_THEM_ALL */
-    const api = globalThis.gmExport;
-    const host = document.createElement('div');
-    host.id = 'hashfarm-export-menu';
-    host.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#080912bd;display:grid;place-items:center;padding:12px';
-    const root = host.attachShadow({mode:'closed'});
-    const style = document.createElement('style');
-    style.textContent = `
-      *{box-sizing:border-box}section{font:16px/1.4 -apple-system,system-ui,sans-serif;color:#f8f8ff;background:#161821;
-        padding:16px;border:1px solid #474956;border-top:3px solid #a1f7cd;border-radius:12px;max-height:88vh;max-height:88dvh;
-        width:min(440px,90vw);overflow:auto;overscroll-behavior:contain}
-      header,nav,label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-      header{justify-content:space-between;font-size:19px}
-      button,label{min-height:44px;color:inherit;font:inherit;cursor:pointer}
-      label{border-bottom:1px solid #393d49}
-      input{accent-color:#a1f7cd;width:20px;height:20px}
-      button{border:0;background:#292d39;padding:9px 12px;border-radius:7px;font-size:15px}
-      button:disabled{opacity:.55}
-      nav{margin:10px 0}
-      .run{background:#a1f7cd;color:#101419;font-weight:650;flex:1}
-      .file{display:block;width:100%;margin-top:7px;text-align:left;overflow-wrap:anywhere;color:#a1f7cd}
-      p{font-size:14px;color:#cdd4e4;white-space:pre-line}
-    `;
-    root.append(style);
-    const el = (parent,tag,text='') => {
-      const node = document.createElement(tag);
-      node.textContent = text; parent.append(node); return node;
-    };
-    const btn = (parent,label,fn) => {
-      const b = el(parent,'button',label);
-      b.addEventListener('click',fn); return b;
-    };
-    const panel = el(root,'section');
-    panel.setAttribute('role','dialog');
-    panel.setAttribute('aria-label','HashFarm Export');
-    const header = el(panel,'header');
-    el(header,'strong','HashFarm Export');
-    let timer, busy = false;
-    btn(header,t('Schließen','Close'),()=>{
-      if ((busy || api.status().files.length) && !confirm(t('Menü schließen? Ungesicherte Dateien gehen beim nächsten Lauf verloren.','Close menu? Unsaved downloads are lost on the next run.'))) return;
-      clearInterval(timer);
-      if (busy) api.stop();
-      host.remove();
-    });
-    const data = [
-      ['balances','Wallet-Guthaben','Wallet balances'],
-      ['miners','Meine Miner','My miners'],
-      ['income','Mining-Erträge','Mining income'],
-      ['wars','Miner Wars','Miner Wars'],
-      ['referrals','Referral-Erträge','Referral rewards'],
-      ['referralUsers','Geworbene Nutzer','Referred users'],
-      ['transactions','Transaktionen','Transactions'],
-      ['cards','Karten','Cards']
-    ];
-    const select = el(panel,'nav');
-    const checks = data.map(([id,d,e])=>{
-      const label = el(panel,'label');
-      const check = el(label,'input');
-      check.type = 'checkbox'; check.value = id;
-      label.append(t(d,e)); return check;
-    });
-    const choose = fn => checks.forEach(c=>{ c.checked=fn(c.value); });
-    btn(select,t('Alle wählen','Select all'),()=>choose(()=>true));
-    btn(select,'Portfolio',()=>choose(id=>['miners','income','wars'].includes(id)));
-    btn(select,t('Keine','None'),()=>choose(()=>false));
-    const actions = el(panel,'nav');
-    const start = btn(actions,t('Auswahl laden','Load selection'),run);
-    start.className = 'run';
-    const pause = btn(actions,'Pause',()=>{ if(api.status().paused) api.resume(); else api.pause(); update(); });
-    const stop = btn(actions,t('Stopp','Stop'),()=>api.stop());
-    pause.hidden = stop.hidden = true;
-    const status = el(panel,'p',t('Wähle mindestens einen Bereich.','Choose at least one category.'));
-    status.setAttribute('role','status');
-    const downloads = el(panel,'div');
-    function update(){
-      const s = api.status();
-      const current = data.find(([id])=>id===s.current);
-      pause.textContent = s.paused ? t('Weiter','Resume') : 'Pause';
-      status.textContent = s.paused ? (s.pauseReason==='Anmeldung'?t('Bitte Anmeldung prüfen.','Check your sign-in.'):'Pause') :
-        t('Lädt … ','Loading … ')+(current?t(current[1],current[2]):'');
-    }
-    async function run(){
-      const modules = checks.filter(c=>c.checked).map(c=>c.value);
-      if (busy) return;
-      if (!modules.length) {status.textContent=t('Wähle mindestens einen Bereich.','Choose at least one category.');return;}
-      if (downloads.childElementCount && !confirm(t('Gespeichert? Die bisherige Dateiliste wird ersetzt.','Saved your files? This will replace the previous list.'))) return;
-      downloads.replaceChildren();
-      busy = true;
-      const inputs = [...checks,...select.children,start];
-      inputs.forEach(c=>c.disabled=true);
-      pause.hidden = stop.hidden = false;
-      timer = setInterval(update,500);
-      try {
-        const job = api.all({modules,download:false});
-        update();
-        const result = await job;
-        const problems = result.results.filter(r=>r.error || !r.files).map(r=>{
-          const item = data.find(([id])=>id===r.module); return t(item[1],item[2]);
-        });
-        status.textContent = (result.stopped?t('Gestoppt. ','Stopped. '):'')+
-          result.files.length+t(' Dateien. Zum Sichern einzeln antippen.',' files. Tap each to save.')+
-          (problems.length?t('\nLeer oder fehlgeschlagen: ','\nEmpty or failed: ')+problems.join(', '):'');
-        for (const file of result.files) {
-          btn(downloads,'↓ '+file.name,()=>api.download(file.name)).className='file';
-        }
-        status.scrollIntoView({block:'nearest'});
-      } catch {
-        status.textContent = t('Anmeldung und Verbindung prüfen, dann erneut versuchen.','Check your sign-in and connection, then retry.');
-      } finally {
-        clearInterval(timer); busy = false;
-        inputs.forEach(c=>c.disabled=false);
-        pause.hidden = stop.hidden = true;
+  if(document.getElementById('hashfarm-export-menu')){
+    completion(t('Altes Menü zuerst schließen.','Close the previous menu first.'));return;
+  }
+  if(document.getElementById('hf-mobile7')){completion(t("Bereits geöffnet","Already open"));return}
+  const box = document.createElement("div");
+  box.id = "hf-mobile7";
+  box.style.cssText = "position:fixed;top:9%;left:5%;width:90%;max-height:76vh;max-height:76dvh;overflow:auto;box-sizing:border-box;z-index:2147483647;background:#101725;color:white;padding:20px;border:3px solid #65dfba;border-radius:20px;font:15px -apple-system,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:contain;text-align:center";
+  const shadow=box.attachShadow({mode:'closed'});
+  shadow.innerHTML=`
+    <style>
+    *{box-sizing:border-box}button,a,textarea{display:block;width:100%;padding:11px;border:0;border-radius:10px;font:600 16px -apple-system,sans-serif;margin:7px 0}
+    button,a{background:#65dfba;color:#101725;text-decoration:none}
+    button:disabled{opacity:.55}button.alt{background:#26374b;color:white}
+    div,details{margin-top:12px}small,output{display:block;color:#c4d5e8;font-size:14px;line-height:1.4;white-space:pre-line}
+    section{border-top:1px solid #354356;padding:8px 0;text-align:left}
+    section button{width:auto;display:inline-block;font-size:14px;padding:8px;float:right;margin:0}
+    section output{clear:both;padding-top:5px}
+    label{display:inline-block;padding:7px 0}input{accent-color:#65dfba}
+    textarea{background:#fff;color:#101725;font-weight:400}
+    nav{display:flex;gap:6px}nav button{font-size:14px;padding:8px 4px;margin:2px 0}
+    .bar{position:sticky;top:0;z-index:3;background:#101725;padding:6px 0 10px;box-shadow:0 -20px #101725}#stop{background:#ffafa2}
+    section label{max-width:75%}a{font-size:14px;overflow-wrap:anywhere}
+    @media(max-height:520px){.bar{position:static}}
+    progress{display:block;width:100%;margin:7px 0;height:7px;accent-color:#65dfba}
+    button,section button,section label{min-height:44px}
+    section label{display:inline-flex;align-items:center;gap:7px}
+    input{width:20px;height:20px;flex:none}
+    #msg{overflow-wrap:anywhere}
+    </style>
+    <strong style="font-size:21px">🌱 HashFarm Hub</strong>
+    <small>GET THEM ALL · V0.7.2</small>
+
+    <nav><button id="pick" class="alt">${t("Alle wählen","Select all")}</button><button id="port" class="alt">Portfolio</button><button id="none" class="alt">${t("Keine","None")}</button></nav>
+    <div class="bar"><button id="all">${t("Auswahl laden","Load selection")}</button>
+    <nav><button id="pause" disabled>Pause</button><button id="stop" disabled>${t("Stopp","Stop")}</button></nav>
+    <progress id="progress" max="4" value="0" aria-label="Export"></progress>
+    <output id="msg" role="status">${t("Bereit · 4 Portfolio-Module vorausgewählt","Ready · 4 portfolio exports selected")}</output></div>
+    <button id="share" class="alt">${t("Auswahl teilen / sichern","Share / save selection")}</button>
+    <button id="again" class="alt">${t("Auswahl herunterladen","Download selection")}</button>
+    <small>${t("Alle wählen schließt Karten- und Referral-Daten ein. CSV und JSON bleiben bis zum Schließen einzeln verfügbar.","Select all includes card and referral data. CSV and JSON files stay available until you close this menu.")}</small>
+
+    <div id="rows"></div>
+    <details><summary>${t("AI-Miner ergänzen · optional","Add AI miners · optional")}</summary>
+    <small>${t("Nur fehlende Miner. Je Zeile ID;Name;TF","Missing miners only. One per line ID;Name;TF")}</small>
+    <textarea rows="3" placeholder="12345;AI Box;4" autocorrect="off"></textarea>
+    <button id="ai">${t("AI-CSV erstellen","Create AI CSV")}</button><output id="info"></output><div id="extra"></div></details>
+    <button class="alt" id="close">${t("Schließen","Close")}</button>`;
+  document.body.appendChild(box);
+  const el=s=>shadow.querySelector(s);
+  const meter=el('#progress');
+  function session() {
+    const tokenOverride=null;
+    let tokenSnapshot=new Map(), latestToken=null;
+  function readToken() {
+    const values = new Map();
+    const keys = ['access_token', 'token', 'auth_token', 'jwt', 'authToken', 'accessToken'];
+    const normalize = value => typeof value === 'string' ? value.replace(/^Bearer\s+/i, '').trim() : '';
+    for (const cookie of nativeDocument.cookie.split(';')) {
+      const at = cookie.indexOf('=');
+      const name = cookie.slice(0, at).trim();
+      if (at >= 0 && keys.includes(name)) {
+        try { values.set(`cookie:${name}`, normalize(decodeURIComponent(cookie.slice(at + 1)))); } catch {}
       }
     }
-    document.body.append(host);
-    done('HashFarm Export');
-  } catch {
-    done(t('Menü konnte nicht geöffnet werden.','Unable to open menu.'));
+    for (const kind of ['localStorage', 'sessionStorage']) {
+      try {
+        for (const key of keys) values.set(`${kind}:${key}`, normalize(root[kind].getItem(key)));
+      } catch {}
+    }
+    if (tokenOverride) return tokenOverride;
+
+    for (const [source, value] of values) {
+      if (value && tokenSnapshot.get(source) !== value) { latestToken = value; break; }
+    }
+    tokenSnapshot = values;
+    if (latestToken && [...values.values()].includes(latestToken)) return latestToken;
+    latestToken = [...values.values()].find(Boolean) || normalize(root.goMiningToken) || null;
+    return latestToken;
   }
+
+    return readToken();
+  }
+
+  let paused=false,stopped=false,reason='',resumeWait;
+  const attachments=new Map();
+  function resume(){
+    paused=false;reason='';
+    if(resumeWait)resumeWait();
+    resumeWait=null;
+    el('#pause').textContent='Pause';
+    if(busy)el('#msg').textContent=t("Weiter …","Resuming …");
+  }
+  function pause(why){
+    paused=true;reason=why;
+    el('#pause').textContent=t("Weiter","Resume");
+    el('#msg').textContent=why;
+  }
+  function stop(){
+    stopped=true;resume();active?.abort();
+    if(busy)el('#msg').textContent=t("Wird gestoppt …","Stopping …");
+  }
+  async function gate(){
+    while(paused&&!stopped&&box.isConnected)await new Promise(r=>resumeWait=r);
+    if(stopped||!box.isConnected)fail(t("Gestoppt","Stopped"));
+  }
+  async function wait(ms){
+    const until=Date.now()+ms;
+    while(Date.now()<until){await gate();await new Promise(r=>setTimeout(r,Math.min(250,until-Date.now())))}
+  }
+  async function request(url,init,show){
+    const endpoint=new URL(url);
+    if(!['https://api.gomining.com','https://referral-api.bounty.gomining.com','https://internal-api.baas.gomining.com'].includes(endpoint.origin)||!endpoint.pathname.startsWith('/api/')||init.method!=='POST')fail(t("Unerwartete API-Anfrage","Unexpected API request"));
+    let retry=0;
+    for(;;){
+      await gate();
+      const auth=session();
+      if(!auth){pause(t("Sitzung fehlt. Anmeldung im selben Tab prüfen, dann Weiter.","Session missing. Check sign-in in this tab, then tap Resume."));continue}
+      active=new AbortController();
+      const timer=setTimeout(()=>active.abort(),30000);
+      let res;
+      try{
+        res=await fetch(endpoint.href,{method:'POST',headers:{...Object.fromEntries(Object.entries(init.headers||{}).filter(([k])=>['accept','x-device-type'].includes(k.toLowerCase()))),'Content-Type':'application/json',Authorization:'Bearer '+auth},body:init.body,cache:'no-store',redirect:'error',signal:active.signal});
+        if(res.ok){
+          const data=await res.json();
+          if(!data||(!Array.isArray(data)&&!Object.hasOwn(data,'data')))fail(t("Antwortformat prüfen","Check response format"));
+          return {ok:true,status:res.status,json:async()=>data};
+        }
+      }catch(e){
+        if(stopped)fail(t("Gestoppt","Stopped"));
+        if(res)fail(t("Antwort unlesbar oder unerwartet","Unreadable or unexpected response"));
+        if(retry++>=2)fail(t("Netzwerkfehler oder Zeitlimit","Network error or timeout"));
+      }finally{clearTimeout(timer);active=null}
+      if(res?.status===401){pause(t("HTTP 401 · Bitte Anmeldung im selben Tab prüfen, dann Weiter oder Stopp.","HTTP 401 · Check sign-in in this tab, then Resume or Stop."));continue}
+      if(res){
+        if((res.status!==429&&res.status<500)||retry++>=2)fail('HTTP '+res.status);
+      }
+      const delay=Math.max(1500*retry,Number(res?.headers.get('Retry-After')||0)*1000||0);
+      show(t('Warte ','Wait ')+Math.ceil(delay/1000)+t(' s · Versuch ',' s · Attempt ')+(retry+1));
+      await wait(delay);
+    }
+  }
+  function attach(i,name,blob){
+    const a=document.createElement('a');
+    const href=URL.createObjectURL(blob);
+    a.href=href;a.download=name;a.textContent='↓ '+name+' · '+Math.ceil(blob.size/1024)+' KB';
+    const list=attachments.get(i)||[];list.push({href,blob,name});attachments.set(i,list);
+    (i===11?el('#extra'):panels[i].host).appendChild(a);
+  }
+  function release(i){
+    for(const f of attachments.get(i)||[])URL.revokeObjectURL(f.href);
+    attachments.delete(i);
+  }
+  function available(){
+    return Array.from(attachments).filter(([i])=>panels[i===11?0:i].check.checked).flatMap(([,a])=>a)
+  }
+  async function share(){
+    const list=available();
+    if(!list.length){el('#msg').textContent=t("Zuerst Dateien laden und auswählen.","Load and select files first.");return}
+    try{
+      const files=list.map(f=>new File([f.blob],f.name,{type:f.name.endsWith('.csv')?'text/csv':'application/json'}));
+      if(!navigator.canShare?.({files}))throw Error();
+      await navigator.share({files});
+    }catch(e){if(e.name!=='AbortError')el('#msg').textContent=t("Bitte Dateien einzeln antippen.","Please tap each file to save.")}
+  }
+  const factories={};
+  async function extra(i,show){
+    const key=modules[i][1], pending=[], chunks=new Map();
+    let issue='',n=0,live=false;
+    const local=new Proxy({},{
+      get:(obj,k)=>k==='goMiningToken'?'managed-by-mobile':obj[k],
+      set(obj,k,v){if(k!=='goMiningToken')obj[k]=v;return true}
+    });
+    const quiet=new Proxy({},{get:(_,k)=>()=>{if(live&&k==='error')issue||=t("Modulfehler","Module error")}});
+    const objectUrls={createObjectURL(blob){const id='file'+chunks.size;chunks.set(id,blob);return id},revokeObjectURL(){}};
+    const doc={cookie:'',body:{appendChild(){},removeChild(){}},createElement(){return {style:{},remove(){},click(){
+      const blob=chunks.get(this.href);
+      if(!blob||!this.download)fail(t("Datei fehlt","Missing file"));
+      pending.push({name:this.download,blob});
+    }}}};
+    const send=async(url,init)=>{
+      if(issue)fail(issue);
+      try{
+        await gate();
+        show(t('Anfrage ','Request ')+(++n)+' …');
+        const result=await request(url,init,show);
+        return result;
+      }catch(e){issue=e.message;throw e}
+    };
+    const runner=factories[key](local,local,send,quiet,doc,objectUrls);
+    live=true;
+    try{await runner()}catch(e){if(!issue)throw e}
+    await gate();
+    if(issue)fail(issue);
+    for(const f of pending)attach(i,f.name,f.blob);
+    show('✓ '+n+(n===1?t(' Anfrage',' request'):t(' Anfragen',' requests'))+' · '+(pending.length?pending.length+(pending.length===1?t(' Datei',' file'):t(' Dateien',' files')):t('keine Datei','no file')));
+  }
+factories.transactions = function(globalThis, window, fetch, console, document, URL) {
+
+globalThis.goMiningToken = null;
+
+globalThis.exportConfig = {
+  fromDate: null,        
+  toDate: null,          
+  testMode: false,       
+  batchSize: 100,        
+  delayMs: 50            
+};
+
+window.setDateRange = function(from, to = null) {
+  if (from === 'heute' || from === 'today') {
+    const today = new Date().toISOString().split('T')[0];
+    exportConfig.fromDate = today;
+    exportConfig.toDate = today;
+    void 0;
+  } else if (from === 'monat' || from === 'month') {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    exportConfig.fromDate = firstDay.toISOString().split('T')[0];
+    exportConfig.toDate = lastDay.toISOString().split('T')[0];
+    void 0;
+  } else if (from === 'jahr' || from === 'year') {
+    const year = new Date().getFullYear();
+    exportConfig.fromDate = `${year}-01-01`;
+    exportConfig.toDate = `${year}-12-31`;
+    void 0;
+  } else if (typeof from === 'number') {
+
+    exportConfig.fromDate = `${from}-01-01`;
+    exportConfig.toDate = `${from}-12-31`;
+    void 0;
+  } else {
+    exportConfig.fromDate = from;
+    exportConfig.toDate = to || new Date().toISOString().split('T')[0];
+    void 0;
+  }
+  return exportConfig;
+};
+
+function findToken(){return globalThis.goMiningToken}
+
+async function exportTransactions() {
+  void 0;
+  void 0;
+  void 0;
+
+  const token = (globalThis.goMiningToken || findToken() || '').replace('Bearer ', '').trim();
+  if (!token) {
+    console.error('❌ No token found!');
+    void 0;
+    void 0;
+    void 0;
+    return;
+  }
+  void 0;
+
+  if (exportConfig.fromDate || exportConfig.toDate) {
+    void 0;
+  } else {
+    void 0;
+  }
+
+  if (exportConfig.testMode) {
+    void 0;
+  } else {
+    void 0;
+  }
+
+  const apiUrl = 'https://api.gomining.com/api/wallet/transaction-history';
+  let allTransactions = [];
+  let cursor = Date.now();
+  let batchNum = 0;
+  let totalCount = 0;
+  const startTime = Date.now();
+
+  while (true) {
+    batchNum++;
+
+    if (exportConfig.testMode && batchNum > 1) {
+      void 0;
+      break;
+    }
+
+    void 0;
+
+    try {
+
+      const requestBody = {
+        filter: {
+          fromType: null,
+          walletType: ["VIRTUAL_BNB", "VIRTUAL_BTC", "VIRTUAL_ETH", "VIRTUAL_GMT", 
+                       "VIRTUAL_SOL", "VIRTUAL_TON", "VIRTUAL_USDC", "VIRTUAL_USDT"],
+          range: null
+        },
+        pagination: {
+          cursor: cursor,
+          limit: exportConfig.batchSize
+        }
+      };
+
+      if (exportConfig.fromDate || exportConfig.toDate) {
+        const from = exportConfig.fromDate ? new Date(exportConfig.fromDate + 'T00:00:00Z') : new Date('2000-01-01');
+        const to = exportConfig.toDate ? new Date(exportConfig.toDate + 'T23:59:59Z') : new Date();
+
+        requestBody.filter.range = {
+          from: from.toISOString(),
+          to: to.toISOString()
+        };
+      }
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json, text/plain, */*',
+          'Origin': 'https://app.gomining.com',
+          'Referer': 'https://app.gomining.com/',
+          'x-device-type': 'desktop'
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        console.error(`\n❌ API Error: ${response.status}`);
+        if (response.status === 401) {
+          console.error('🔒 Token invalid or expired!');
+          void 0;
+          void 0;
+        }
+        break;
+      }
+
+      const result = await response.json();
+      const transactions = result.data?.array || [];
+      totalCount = result.data?.count || 0;
+
+      if (!transactions.length) {
+        void 0;
+        break;
+      }
+
+      allTransactions.push(...transactions);
+
+      const progress = totalCount > 0 ? ((allTransactions.length / totalCount) * 100).toFixed(1) : '?';
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+      void 0;
+
+      if (exportConfig.testMode) break;
+
+      const lastTx = transactions[transactions.length - 1];
+      const nextCursor = new Date(lastTx.createdAt).getTime();
+
+      if (nextCursor === cursor || allTransactions.length >= totalCount) {
+        void 0;
+        break;
+      }
+
+      cursor = nextCursor;
+      await new Promise(r => setTimeout(r, exportConfig.delayMs));
+
+    } catch (error) {
+      console.error('\n❌ Error:', error.message);
+      break;
+    }
+  }
+
+  if (!allTransactions.length) {
+    void 0;
+    return;
+  }
+
+  void 0;
+
+  let csv = "Date;Time;Type;FromType;Amount;Currency;Status;ID;WalletType\n";
+
+  allTransactions.forEach(tx => {
+    const dateObj = new Date(tx.createdAt);
+    const date = dateObj.toISOString().split('T')[0];
+    const time = dateObj.toTimeString().split(' ')[0];
+    const type = tx.type || '';
+    const fromType = tx.fromType || '';
+    const valueNumeric = tx.valueNumeric || '0';
+    const currency = tx.walletType?.replace('VIRTUAL_', '') || '';
+    const status = tx.status || '';
+    const id = tx.id || '';
+    const walletType = tx.walletType || '';
+
+    let amount = '0';
+    try {
+      const rawValue = parseFloat(valueNumeric) || 0;
+
+      amount = (rawValue / 1e18).toFixed(18);
+
+      amount = parseFloat(amount).toString();
+
+      if (type === 'withdraw') {
+        amount = '-' + amount;
+      }
+
+      amount = amount.replace('.', ',');
+    } catch (e) {
+      amount = '0';
+    }
+
+    csv += `"${date}";"${time}";"${type}";"${fromType}";"${amount}";"${currency}";"${status}";"${id}";"${walletType}"\n`;
+  });
+
+  let filename = 'gomining_export';
+  if (exportConfig.fromDate && exportConfig.toDate) {
+    filename += `_${exportConfig.fromDate}_to_${exportConfig.toDate}`;
+  } else if (exportConfig.fromDate) {
+    filename += `_from_${exportConfig.fromDate}`;
+  } else if (exportConfig.toDate) {
+    filename += `_to_${exportConfig.toDate}`;
+  } else {
+    filename += `_${new Date().toISOString().split('T')[0]}`;
+  }
+  filename += '.csv';
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+
+  void 0;
+  void 0;
+  void 0;
+  void 0;
+  void 0;
+  void 0;
+  void 0;
+}
+
+window.exportAll = function() {
+  exportConfig.fromDate = null;
+  exportConfig.toDate = null;
+  exportConfig.testMode = false;
+  void 0;
+  exportTransactions();
+};
+
+window.exportYear = function(year = new Date().getFullYear()) {
+  setDateRange(year);
+  exportConfig.testMode = false;
+  exportTransactions();
+};
+
+window.exportMonth = function(year = new Date().getFullYear(), month = new Date().getMonth() + 1) {
+  const lastDay = new Date(year, month, 0).getDate();
+  const monthStr = month.toString().padStart(2, '0');
+  setDateRange(`${year}-${monthStr}-01`, `${year}-${monthStr}-${lastDay}`);
+  exportConfig.testMode = false;
+  exportTransactions();
+};
+
+window.exportCustom = function(from, to) {
+  setDateRange(from, to);
+  exportConfig.testMode = false;
+  exportTransactions();
+};
+
+window.exportFromTo = function(dateFrom, dateTo) {
+  setDateRange(dateFrom, dateTo);
+  exportConfig.testMode = false;
+  exportTransactions();
+};
+
+window.testExport = function() {
+  exportConfig.testMode = true;
+  void 0;
+  exportTransactions();
+};
+
+void 0;
+void 0;
+void 0;
+
+void 0;
+void 0;
+void 0;
+void 0;
+void 0;
+void 0;
+void 0;
+
+void 0;
+void 0;
+void 0;
+void 0;
+void 0;
+void 0;
+
+void 0;
+void 0;
+void 0;
+void 0;
+
+void 0;
+
+const autoToken = findToken();
+if (autoToken) {
+  globalThis.goMiningToken = autoToken;
+  void 0;
+  void 0;
+  void 0;
+} else {
+  void 0;
+  void 0;
+  void 0;
+}
+
+const exportConfig = globalThis.exportConfig;
+const setDateRange = window.setDateRange;
+return async () => { await exportTransactions(); };
+};
+
+factories.income = function(globalThis, window, fetch, console, document, URL) {
+
+    'use strict';
+
+    const API_BASE = 'https://api.gomining.com/api';
+    const LIMIT    = 20;    
+
+    function findToken(){return globalThis.goMiningToken}
+
+    function getHeaders(token) {
+        return {
+            'Authorization':  `Bearer ${token.replace('Bearer ', '').trim()}`,
+            'Content-Type':   'application/json',
+            'Accept':         'application/json',
+            'Origin':         'https://app.gomining.com',
+            'Referer':        'https://app.gomining.com/',
+            'x-device-type':  'desktop',
+        };
+    }
+
+    async function fetchAllIncome(token, startDate, endDate) {
+        let skip       = 0;
+        let totalCount = null;
+        const all      = [];
+
+        void 0;
+
+        while (true) {
+            if (globalThis.stopIncomeExport) {
+                void 0;
+                break;
+            }
+
+            const res = await fetch(`${API_BASE}/nft-income/find-aggregated-by-date`, {
+                method:  'POST',
+                headers: getHeaders(token),
+                body:    JSON.stringify({ startDate, endDate, limit: LIMIT, skip }),
+            });
+
+            if (!res.ok) {
+                let msg = `HTTP ${res.status}`;
+                try { msg += ': ' + JSON.stringify(await res.json()); } catch (_) {}
+                console.error(`❌ ${msg}`);
+                break;
+            }
+
+            const json = await res.json();
+            const data  = json.data || {};
+            const items = data.array || [];
+            const count = data.count ?? 0;
+
+            if (totalCount === null) {
+                totalCount = count;
+                void 0;
+            }
+
+            if (!items.length) break;
+
+            all.push(...items);
+            skip += LIMIT;
+            const minerRows = all.reduce((s, r) => s + (r.incomeList?.length || 0), 0);
+            void 0;
+
+            if (skip >= totalCount) break;
+            await new Promise(r => setTimeout(r, 200));
+        }
+
+        void 0;
+        return all;
+    }
+
+    function de(v) {
+        if (v === null || v === undefined || v === '') return '';
+        const n = parseFloat(v);
+        return isNaN(n) ? String(v) : n.toString().replace('.', ',');
+    }
+    function bool(v) { return v ? 'ja' : 'nein'; }
+    function isoDate(s) { return s ? s.split('T')[0] : ''; }
+    function isoTime(s) { return s ? (s.split('T')[1]?.split('.')[0] ?? '') : ''; }
+    function q(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
+
+    function toCSVDetail(dayRecords) {
+        const headers = [
+            'Nr',
+
+            'Datum',
+            'Berechnet am (calculatedAt)',
+            'NFT ID',
+            'Miner Name',
+            'External URL ID',
+
+            'BTC Einnahme (value)',
+            'BTC Total Value',
+            'Raw Value (metaData)',
+            'Pool Reward (metaData)',
+
+            'Power (TH)',
+            'kW Verbraucht',
+            'Energie-Effizienz (W/TH)',
+            'Energie-Effizienz Abnahme',
+
+            'Wartung in GMT',
+            'Wartungsrabatt/Tag',
+            'Level-Discount',
+            'Reward Distribution Discount',
+            'Total Discount',
+            'GMT Discount (Wartung)',    
+            'Maintenance in BTC (metaData)',
+            'Wartung via GMT',
+            'Wartung via GMT n. verfügbar',
+            'Test-Perioden-Wartungsrabatt',
+            'Insurance',
+
+            'C1 Value',
+            'C2 Value',
+            'C3 Value',
+            'C4 Value',
+
+            'Multiplier',
+            'Reward Protection',
+            'Reinvestment',
+            'Reinvestment NFT ID',
+
+            'To Address',
+            'To Wallet Type',
+            'VWT Transaction ID',
+            'Income Withdraw ID',
+            'GMT Income (BTC-based)',
+
+            'Status',
+            'Typ',
+            'User ID',
+            'Exported At',
+
+            'BTC Kurs (USD)',            
+            'GMT Preis',                 
+            'kWh Preis',                 
+            'Income per TH (Farm)',      
+            'Total Farm Income (BTC)',   
+            'Total Supply',              
+        ];
+
+        let nr = 0;
+        const rows = [];
+
+        for (const day of dayRecords) {
+            const calcAt = day.incomeStatistic?.calculatedAt ?? day.createdAt;
+            const stat   = day.incomeStatistic || {};
+            const datStr = isoDate(day.createdAt);
+
+            for (const inc of (day.incomeList || [])) {
+                const nft  = inc.nft  || {};
+                const meta = inc.metaData || {};
+                nr++;
+
+                rows.push([
+                    nr,
+                    datStr,
+                    isoDate(calcAt),
+                    nft.id   || inc.nftId || '',
+                    nft.name || '',
+                    nft.externalUrlId || '',
+                    de(inc.value),
+                    de(inc.totalValue),
+                    de(meta.rawValue),
+                    de(meta.poolReward),
+                    de(inc.power),
+                    de(inc.kwConsumed),
+                    de(inc.energyEfficiency),
+                    de(inc.energyEfficiencyDecreaseValue),
+                    de(inc.maintenanceForWithdrawInGmt),
+                    de(inc.dailyMaintenanceDiscount),
+                    de(inc.levelDiscount),
+                    de(inc.rewardDistributionDiscount),
+                    de(inc.totalDiscount),
+                    de(inc.discountByMaitnanceInGmt),   
+                    de(meta.maintenanceInBtc),
+                    bool(inc.maintenanceByGmt),          
+                    bool(inc.maintenanceByGmtUnavailable),
+                    de(inc.testPeriodDiscountForMaintenance),
+                    de(inc.insurance),
+                    de(inc.c1Value),
+                    de(inc.c2Value),
+                    de(inc.c3Value),
+                    de(inc.c4Value),
+                    de(inc.multiplier),
+                    bool(inc.rewardProtection),
+                    bool(inc.reinvestment),
+                    inc.reinvestmentInPowerNftId ?? '',
+                    inc.toAddress || '',
+                    inc.toWalletType || '',
+                    inc.vwtTransactionId || '',
+                    inc.incomeWithdrawId || '',
+                    de(inc.gmtIncomeBasedOnBtcIncome),
+                    inc.status || '',
+                    inc.type   || '',
+                    inc.userId ?? '',
+                    inc.exportedAt ? isoDate(inc.exportedAt) + ' ' + isoTime(inc.exportedAt) : '',
+
+                    de(stat.btcCourseInUsd),
+                    de(stat.gmtPrice),
+                    de(stat.kilowattHour),
+                    de(stat.incomePerTh),
+                    de(stat.totalIncome),
+                    stat.totalSupply ?? '',
+                ].map(q).join(';'));
+            }
+        }
+
+        return '\uFEFF' + headers.join(';') + '\n' + rows.join('\n');
+    }
+
+    function toCSVSummary(dayRecords) {
+        const headers = [
+            'Nr',
+            'Datum',
+            'Berechnet am (calculatedAt)',
+            'BTC Gesamt (value)',
+            'BTC Gesamt V2 (valueV2)',
+            'Bonus Value V2',
+            'Anzahl Miner (incomeList)',
+            'Bonus Einträge (V2)',
+            'GMT to Power',
+            'incomeStatistic ID',
+        ];
+
+        const rows = dayRecords.map((day, i) => {
+            const stat   = day.incomeStatistic || {};
+            const calcAt = stat.calculatedAt ?? day.createdAt;
+            return [
+                i + 1,
+                isoDate(day.createdAt),
+                isoDate(calcAt),
+                de(day.value),
+                de(day.valueV2),
+                de(day.bonusValueV2),
+                day.incomeList?.length ?? 0,
+                day.bonusIncomeListV2?.length ?? 0,
+                de(stat.gmtToPower),
+                stat.id ?? '',
+            ].map(q).join(';');
+        });
+
+        return '\uFEFF' + headers.join(';') + '\n' + rows.join('\n');
+    }
+
+    function downloadCSV(csv, tag, mode) {
+        const today    = new Date().toISOString().split('T')[0];
+        const suffix   = mode === 'summary' ? '_summary' : '_detail';
+        const filename = `gomining_income_${tag}${suffix}_${today}.csv`;
+        const blob     = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url      = URL.createObjectURL(blob);
+        const a        = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        const lines = csv.split('\n').length - 1;
+        void 0;
+    }
+
+    function requireToken() {
+        const t = (globalThis.goMiningToken || findToken() || '').replace('Bearer ', '').trim();
+        if (!t) { console.error('❌ Kein Token! Bitte einloggen.'); return null; }
+        return t;
+    }
+
+    async function run(startDate, endDate, tag, mode) {
+        const token = requireToken();
+        if (!token) return;
+        globalThis.stopIncomeExport = false;
+
+        const records = await fetchAllIncome(token, startDate, endDate);
+        if (!records.length) { void 0; return; }
+        globalThis.incomeData = records;
+
+        const csv = mode === 'summary' ? toCSVSummary(records) : toCSVDetail(records);
+        downloadCSV(csv, tag, mode);
+    }
+
+    async function exportIncomeAll()                { await run('2020-01-01T00:00:00.000Z', new Date().toISOString(), 'all', 'detail'); }
+    async function exportIncomeByYear(year)         { const y=parseInt(year); await run(`${y}-01-01T00:00:00.000Z`,`${y}-12-31T23:59:59.999Z`,`year_${y}`,'detail'); }
+    async function exportIncomeByMonth(year, month) {
+        const y=parseInt(year), m=parseInt(month), mm=String(m).padStart(2,'0');
+        const last = new Date(y, m, 0).getDate();
+        await run(`${y}-${mm}-01T00:00:00.000Z`,`${y}-${mm}-${last}T23:59:59.999Z`,`month_${y}_${mm}`,'detail');
+    }
+    async function exportIncomeByDay(dateStr) {
+        if (isNaN(new Date(dateStr))) { console.error(`❌ Ungültiges Datum: ${dateStr}`); return; }
+        await run(`${dateStr}T00:00:00.000Z`,`${dateStr}T23:59:59.999Z`,`day_${dateStr.replace(/-/g,'')}`,'detail');
+    }
+
+    async function exportIncomeSummaryAll()                { await run('2020-01-01T00:00:00.000Z', new Date().toISOString(), 'all', 'summary'); }
+    async function exportIncomeSummaryByYear(year)         { const y=parseInt(year); await run(`${y}-01-01T00:00:00.000Z`,`${y}-12-31T23:59:59.999Z`,`year_${y}`,'summary'); }
+    async function exportIncomeSummaryByMonth(year, month) {
+        const y=parseInt(year), m=parseInt(month), mm=String(m).padStart(2,'0');
+        const last = new Date(y, m, 0).getDate();
+        await run(`${y}-${mm}-01T00:00:00.000Z`,`${y}-${mm}-${last}T23:59:59.999Z`,`month_${y}_${mm}`,'summary');
+    }
+    async function exportIncomeSummaryByDay(dateStr) {
+        if (isNaN(new Date(dateStr))) { console.error(`❌ Ungültiges Datum: ${dateStr}`); return; }
+        await run(`${dateStr}T00:00:00.000Z`,`${dateStr}T23:59:59.999Z`,`day_${dateStr.replace(/-/g,'')}`,'summary');
+    }
+
+    Object.assign(globalThis, {
+        exportIncomeAll, exportIncomeByYear, exportIncomeByMonth, exportIncomeByDay,
+        exportIncomeSummaryAll, exportIncomeSummaryByYear, exportIncomeSummaryByMonth, exportIncomeSummaryByDay,
+        stopIncomeExport: false,
+    });
+
+    void 0;
+
+return async () => { await exportIncomeAll(); if (globalThis.incomeData?.length) downloadCSV(toCSVSummary(globalThis.incomeData), 'all', 'summary'); };
+};
+
+factories.wars = function(globalThis, window, fetch, console, document, URL) {
+
+    'use strict';
+
+    const API_BASE = 'https://api.gomining.com/api';
+    const LIMIT    = 20;
+
+    function findToken(){return globalThis.goMiningToken}
+
+    function getHeaders(token) {
+        return {
+            'Authorization': `Bearer ${token.replace('Bearer ', '').trim()}`,
+            'Content-Type':  'application/json',
+            'Accept':        'application/json',
+            'Origin':        'https://app.gomining.com',
+            'Referer':       'https://app.gomining.com/',
+            'x-device-type': 'desktop',
+        };
+    }
+
+    async function fetchAllWars(token, startDate, endDate) {
+        let skip       = 0;
+        let totalCount = null;
+        const all      = [];
+
+        void 0;
+
+        while (true) {
+            if (globalThis.stopWarsExport) {
+                void 0;
+                break;
+            }
+
+            const res = await fetch(`${API_BASE}/nft-game/nft-game-income/find-aggregated-by-date`, {
+                method:  'POST',
+                headers: getHeaders(token),
+                body:    JSON.stringify({ startDate, endDate, limit: LIMIT, skip }),
+            });
+
+            if (!res.ok) {
+                let msg = `HTTP ${res.status}`;
+                try { msg += ': ' + JSON.stringify(await res.json()); } catch (_) {}
+                console.error(`❌ ${msg}`);
+                break;
+            }
+
+            const json  = await res.json();
+            const data  = json.data || {};
+            const items = data.array || [];
+            const count = data.count ?? 0;
+
+            if (totalCount === null) {
+                totalCount = count;
+                void 0;
+            }
+
+            if (!items.length) break;
+
+            all.push(...items);
+            skip += LIMIT;
+            void 0;
+
+            if (skip >= totalCount) break;
+            await new Promise(r => setTimeout(r, 200));
+        }
+
+        void 0;
+        return all;
+    }
+
+    function de(v) {
+        if (v === null || v === undefined || v === '') return '';
+        const n = parseFloat(v);
+        return isNaN(n) ? String(v) : n.toString().replace('.', ',');
+    }
+    function bool(v) { return v ? 'ja' : 'nein'; }
+    function isoDate(s) { return s ? s.split('T')[0] : ''; }
+    function q(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
+
+    function warsWeekStart(calculatedAt) {
+        if (!calculatedAt) return '';
+        const d = new Date(calculatedAt);
+        d.setDate(d.getDate() - 6);
+        return d.toISOString().split('T')[0];
+    }
+
+    function toCSVWars(records) {
+        const headers = [
+            'Nr',
+
+            'Datum Ausgezahlt',          
+            'Wars Woche Ende',           
+            'Wars Woche Start (ca.)',     
+
+            'Total Reward (BTC)',         
+            'Raw Value (BTC)',            
+            'Maintenance BTC',           
+            'Net BTC (Raw − Wartung)',    
+            'C1 Value (BTC)',
+            'C2 Value (BTC)',
+            'C3 Value',
+            'C4 Value',
+            'C1 Value (GMT)',
+            'C2 Value (GMT)',
+
+            'NFT Anzahl',                
+            'Farm Power (TH)',           
+            'Energie-Effizienz (W/TH)', 
+            'Effizienz-Abnahme',        
+
+            'Wartung GMT (ohne Rabatt)', 
+            'Wartung GMT (nach Rabatt)', 
+            'GMT Balance',               
+            'Locked GMT',                
+            'Discount by Maint GMT',     
+            'Total Discount',            
+            'Insurance',                 
+
+            'Reward Protection',
+            'Reinvestment',
+            'Reinvestment NFT ID',
+            'Status',
+            'To Address',
+            'To Wallet Type',
+            'Bonus for Clan Author',
+
+            'BTC Kurs (USD)',            
+            'GMT Preis',                 
+            'kWh Preis',                 
+            'Income per TH',             
+            'Total Farm Income (BTC)',   
+            'Total Supply',              
+            'reinvestmentStatus',        
+            'Transaction ID',            
+            'incomeStatistic ID',        
+        ];
+
+        const rows = records.map((r, i) => {
+            const stat  = r.incomeStatistic || {};
+            const meta  = r.metaData        || {};
+            const gmtM  = meta.dataForGmtMaintenance || {};
+            const calcAt = stat.calculatedAt ?? r.createdAt;
+            const rawVal = meta.rawValue              ?? 0;
+            const maintB = meta.maintenanceInBtc      ?? 0;
+            const netBtc = parseFloat((rawVal - maintB).toFixed(12));
+
+            return [
+                i + 1,
+                isoDate(r.createdAt),
+                isoDate(calcAt),
+                warsWeekStart(calcAt),
+                de(r.totalReward),
+                de(rawVal),
+                de(maintB),
+                de(netBtc),
+                de(r.c1Value),
+                de(r.c2Value),
+                de(r.c3Value),
+                de(r.c4Value),
+                de(r.c1ValueInGmt),
+                de(r.c2ValueInGmt),
+                r.nftsCount  ?? '',
+                de(r.power),
+                de(r.energyEfficiency),
+                de(r.energyEfficiencyDecreaseValue),
+                de(gmtM.maintenanceInGmtWithoutDiscount),
+                de(gmtM.totalMaintenanceBeforeTokenDiscount),
+                de(gmtM.balanceGmt),
+                de(gmtM.lockedGmt),
+                de(r.discountByMaintenanceInGmt),
+                de(r.totalDiscount),
+                de(r.insurance),
+                bool(r.rewardProtection),
+                bool(r.reinvestment),
+                r.reinvestmentInPowerNftId ?? '',
+                r.status ?? '',
+                r.toAddress   ?? '',
+                r.toWalletType ?? '',
+                de(r.bonusForClanAuthor),
+                de(stat.btcCourseInUsd),
+                de(stat.gmtPrice),
+                de(stat.kilowattHour),
+                de(stat.incomePerTh),
+                de(stat.totalIncome),
+                stat.totalSupply ?? '',
+                stat.reinvestmentStatus ?? '',
+                stat.transactionId ?? '',
+                stat.id ?? '',
+            ].map(q).join(';');
+        });
+
+        return '\uFEFF' + headers.join(';') + '\n' + rows.join('\n');
+    }
+
+    function downloadCSV(csv, tag) {
+        const today    = new Date().toISOString().split('T')[0];
+        const filename = `gomining_miners_wars_${tag}_${today}.csv`;
+        const blob     = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url      = URL.createObjectURL(blob);
+        const a        = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        const lines = csv.split('\n').length - 1;
+        void 0;
+    }
+
+    function requireToken() {
+        const t = (globalThis.goMiningToken || findToken() || '').replace('Bearer ', '').trim();
+        if (!t) { console.error('❌ Kein Token! Bitte einloggen.'); return null; }
+        return t;
+    }
+
+    async function run(startDate, endDate, tag) {
+        const token = requireToken();
+        if (!token) return;
+        globalThis.stopWarsExport = false;
+
+        const records = await fetchAllWars(token, startDate, endDate);
+        if (!records.length) { void 0; return; }
+        globalThis.warsData = records;
+
+        const csv = toCSVWars(records);
+        downloadCSV(csv, tag);
+    }
+
+    async function exportWarsAll() {
+        await run('2020-01-01T00:00:00.000Z', new Date().toISOString(), 'all');
+    }
+    async function exportWarsByYear(year) {
+        const y = parseInt(year);
+        await run(`${y}-01-01T00:00:00.000Z`, `${y}-12-31T23:59:59.999Z`, `year_${y}`);
+    }
+    async function exportWarsByMonth(year, month) {
+        const y = parseInt(year), m = parseInt(month), mm = String(m).padStart(2, '0');
+        const last = new Date(y, m, 0).getDate();
+        await run(`${y}-${mm}-01T00:00:00.000Z`, `${y}-${mm}-${last}T23:59:59.999Z`, `month_${y}_${mm}`);
+    }
+
+    Object.assign(globalThis, {
+        exportWarsAll,
+        exportWarsByYear,
+        exportWarsByMonth,
+        stopWarsExport: false,
+    });
+
+    void 0;
+
+return async () => { await exportWarsAll(); };
+};
+
+factories.referrals = function(globalThis, window, fetch, console, document, URL) {
+
+    'use strict';
+
+    const REFERRAL_API_BASE = 'https://referral-api.bounty.gomining.com/api';
+
+    const ALL_TYPES = [
+        'registration',
+        'nft-payment',
+        'internal-payment',
+        'nft-game-ability-payment',
+        'card-issued',
+        'card-transaction',
+        'simple-earn-reward',
+        'income-kw-consumed-royalty'
+    ];
+
+    function findToken(){return globalThis.goMiningToken}
+
+    globalThis.goMiningToken = globalThis.goMiningToken || findToken();
+    globalThis.stopReferralExport = false; 
+
+    async function getReferralSummary(token) {
+        void 0;
+
+        try {
+            const response = await fetch(`${REFERRAL_API_BASE}/ref-program/get-referrer-rewards`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'Origin': 'https://app.gomining.com',
+                    'Referer': 'https://app.gomining.com/',
+                    'x-device-type': 'desktop'
+                },
+                body: JSON.stringify({})
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                void 0;
+                return data.data;
+            }
+        } catch (e) {
+            console.error('❌ Failed to get summary:', e.message);
+        }
+        return null;
+    }
+
+    async function getTotalRewards(token) {
+        void 0;
+
+        try {
+            const response = await fetch(`${REFERRAL_API_BASE}/ref-program/get-total-rewards`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'Origin': 'https://app.gomining.com',
+                    'Referer': 'https://app.gomining.com/',
+                    'x-device-type': 'desktop'
+                },
+                body: JSON.stringify({})
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                void 0;
+                return data.data;
+            }
+        } catch (e) {
+            console.error('❌ Failed to get rewards:', e.message);
+        }
+        return null;
+    }
+
+    async function getAllReferrals(token, period = 'ALL', customFrom = null, customTo = null, types = null) {
+        const typeLabel = (types && types.length) ? types.join(', ') : 'ALL';
+        void 0;
+
+        globalThis.stopReferralExport = false;
+
+        let startDate, endDate;
+
+        if (customFrom && customTo) {
+            startDate = new Date(customFrom);
+            startDate.setHours(0, 0, 0, 0);
+            endDate = new Date(customTo);
+            endDate.setHours(23, 59, 59, 999);
+            void 0;
+        } else {
+            endDate = new Date();
+            endDate.setHours(23, 59, 59, 999);
+            startDate = new Date();
+            if (period === '3M') {
+                startDate.setMonth(startDate.getMonth() - 3);
+            } else if (period === '1Y') {
+                startDate.setFullYear(startDate.getFullYear() - 1);
+            } else {
+                startDate.setFullYear(2024, 4, 4); 
+            }
+            startDate.setHours(0, 0, 0, 0);
+            void 0;
+        }
+
+        let allReferrals = [];
+        let skip = 0;
+        const limit = 100;
+        let hasMore = true;
+        let totalCount = null;
+        let rewardsGmtTotal = null;
+
+        while (hasMore) {
+            if (globalThis.stopReferralExport) {
+                void 0;
+                break;
+            }
+
+            try {
+
+                const requestBody = {
+                    filters: {
+                        createdAt: {
+                            range: {
+                                start: startDate.toISOString(),
+                                end: endDate.toISOString()
+                            }
+                        },
+                        status: [],
+                        type: (types && types.length) ? types : ALL_TYPES
+                    },
+                    pagination: {
+                        skip: skip,
+                        limit: limit
+                    }
+                };
+
+                const response = await fetch(`${REFERRAL_API_BASE}/ref-program/get-my`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'https://app.gomining.com',
+                        'Referer': 'https://app.gomining.com/',
+                        'x-device-type': 'desktop'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const items = data.data?.array || data.data?.items || data.data || [];
+                    const count = data.data?.count || items.length;
+
+                    if (rewardsGmtTotal === null && data.data?.rewardsGmtTotalWithFilters != null) {
+                        rewardsGmtTotal = data.data.rewardsGmtTotalWithFilters;
+                    }
+
+                    if (totalCount === null) {
+                        totalCount = count;
+                        const gmtInfo = rewardsGmtTotal != null ? ` | GMT Total: ${rewardsGmtTotal.toFixed(8)}` : '';
+                        void 0;
+                    }
+
+                    void 0;
+
+                    if (items.length === 0) {
+                        hasMore = false;
+                    } else {
+                        allReferrals.push(...items);
+                        skip += limit;
+                        if (skip >= totalCount) hasMore = false;
+                    }
+                } else {
+                    console.error(`   ❌ Failed: ${response.status}`);
+                    try { console.error(`   Error:`, await response.json()); } catch (e) {}
+                    hasMore = false;
+                }
+
+                await new Promise(r => setTimeout(r, 200));
+
+            } catch (e) {
+                console.error(`   ❌ Error: ${e.message}`);
+                hasMore = false;
+            }
+        }
+
+        const gmtSuffix = rewardsGmtTotal != null ? ` | GMT (filter): ${rewardsGmtTotal.toFixed(8)}` : '';
+        void 0;
+
+        allReferrals._rewardsGmtTotal = rewardsGmtTotal;
+        allReferrals._totalCount = totalCount;
+        return allReferrals;
+    }
+
+    async function exportAllReferralData() {
+        void 0;
+
+        const token = (globalThis.goMiningToken || findToken() || '').replace('Bearer ', '').trim();
+        if (!token) {
+            console.error('❌ No token found!');
+            return;
+        }
+
+        void 0;
+
+        const results = {
+            summary: null,
+            totalRewards: null,
+            transactions: []  
+        };
+
+        results.summary = await getReferralSummary(token);
+
+        results.totalRewards = await getTotalRewards(token);
+
+        results.transactions = await getAllReferrals(token, 'ALL');
+        results.rewardsGmtTotal = results.transactions._rewardsGmtTotal;
+
+        void 0;
+        void 0;
+        void 0;
+
+        void 0;
+        if (results.summary) {
+            void 0;
+            void 0;
+            void 0;
+            void 0;
+            void 0;
+        }
+
+        void 0;
+        if (results.totalRewards) {
+            void 0;
+            void 0;
+            void 0;
+        }
+
+        if (results.rewardsGmtTotal != null) {
+            void 0;
+        }
+
+        void 0;
+        const byType = {};
+        results.transactions.forEach(t => {
+            const type = t.type || 'unknown';
+            byType[type] = (byType[type] || 0) + 1;
+        });
+        Object.entries(byType).sort((a, b) => b[1] - a[1]).forEach(([type, count]) => {
+            void 0;
+        });
+
+        globalThis.referralExportData = results;
+
+        void 0;
+        void 0;
+        void 0;
+        void 0;
+        void 0;
+        void 0;
+        void 0;
+        void 0;
+        void 0;
+        void 0;
+
+        return results;
+    }
+
+    function formatNumberDE(value) {
+        if (value === null || value === undefined || value === '') return '0';
+        const num = parseFloat(value);
+        if (isNaN(num)) return '0';
+        return num.toString().replace('.', ',');
+    }
+
+    function exportTransactionsToCSV(filterTypes = null) {
+        const data = globalThis.referralExportData;
+        if (!data || !data.transactions) {
+            console.error('❌ Run exportAllReferralData() or exportReferralDataRange() first!');
+            return;
+        }
+
+        let transactions = data.transactions;
+        if (filterTypes && filterTypes.length) {
+            transactions = transactions.filter(t => filterTypes.includes(t.type));
+            void 0;
+        }
+        if (transactions.length === 0) {
+            void 0;
+            return;
+        }
+
+        const headers = [
+            'Nr',
+            'Serial ID',
+            'Datum',
+            'Zeit',
+            'User ID',
+            'Typ',
+            'Währung',
+            'Betrag (GMT/USDT)',
+            'Betrag USD',
+            'Status',
+            'Reward Koeffizient',
+            'kW Verbraucht',
+            'Power gesamt (TH)',
+            'Effizienz (W/TH)',
+            'Kaufpreis',
+            'Kaufpreis USD',
+            'Kaufpreis BTC'
+        ];
+
+        let csv = headers.join(';') + '\n';
+
+        transactions.forEach((item, index) => {
+            const date = new Date(item.createdAt);
+            const dateStr = date.toISOString().split('T')[0]; 
+            const timeStr = date.toTimeString().split(' ')[0]; 
+
+            const row = [
+                index + 1,
+                item.serial_id || '',
+                dateStr,
+                timeStr,
+                item.userId || '',
+                item.type || '',
+                item.currency || '',
+                formatNumberDE(item.reward),          
+                formatNumberDE(item.rewardInUsd),
+                item.status || '',
+                formatNumberDE(item.rewardCoefficient),
+                formatNumberDE(item.royaltyKwConsumed),
+                formatNumberDE(item.royaltyTotalPower),
+                formatNumberDE(item.royaltyEnergyEfficiency),
+                formatNumberDE(item.purchaseValue),
+                formatNumberDE(item.purchaseValueInUsd),
+                formatNumberDE(item.purchaseValueInBtc)
+            ];
+
+            csv += row.map(val => `"${String(val??"").replace(/"/g,'""')}"`).join(';') + '\n';
+        });
+
+        const typeTag = filterTypes && filterTypes.length ? `_${filterTypes[0].replace(/-/g, '_')}${filterTypes.length > 1 ? '_etc' : ''}` : '';
+        const filename = `gomining_referral${typeTag}_${new Date().toISOString().split('T')[0]}.csv`;
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        void 0;
+    }
+
+    function stopExport() {
+        globalThis.stopReferralExport = true;
+        void 0;
+    }
+
+    async function exportReferralDataRange(fromDate, toDate) {
+        void 0;
+
+        const token = (globalThis.goMiningToken || findToken() || '').replace('Bearer ', '').trim();
+        if (!token) {
+            console.error('❌ No token found!');
+            return;
+        }
+
+        void 0;
+        void 0;
+
+        const results = {
+            summary: null,
+            totalRewards: null,
+            transactions: []
+        };
+
+        results.transactions = await getAllReferrals(token, 'CUSTOM', fromDate, toDate);
+        results.rewardsGmtTotal = results.transactions._rewardsGmtTotal;
+
+        void 0;
+        if (results.rewardsGmtTotal != null) {
+            void 0;
+        }
+        const byType = {};
+        results.transactions.forEach(t => { byType[t.type || 'unknown'] = (byType[t.type || 'unknown'] || 0) + 1; });
+        Object.entries(byType).sort((a,b) => b[1]-a[1]).forEach(([type, count]) => console.log(`   • ${type}: ${count}`));
+
+        globalThis.referralExportData = results;
+
+        void 0;
+        void 0;
+
+        return results;
+    }
+
+    async function _exportByTypesInternal(types, label, fromDate = null, toDate = null) {
+        const token = (globalThis.goMiningToken || findToken() || '').replace('Bearer ', '').trim();
+        if (!token) { console.error('❌ No token found!'); return; }
+        void 0;
+        const txs = await getAllReferrals(token, 'ALL', fromDate, toDate, types);
+        const results = { transactions: txs, rewardsGmtTotal: txs._rewardsGmtTotal };
+        globalThis.referralExportData = results;
+        void 0;
+        if (txs._rewardsGmtTotal != null) void 0;
+        return results;
+    }
+
+    async function exportRoyalties(fromDate = null, toDate = null) {
+        return _exportByTypesInternal(['income-kw-consumed-royalty'], 'income-kw-consumed-royalty', fromDate, toDate);
+    }
+
+    async function exportNftPayments(fromDate = null, toDate = null) {
+        return _exportByTypesInternal(['nft-payment'], 'nft-payment', fromDate, toDate);
+    }
+
+    async function exportRegistrations(fromDate = null, toDate = null) {
+        return _exportByTypesInternal(['registration'], 'registration', fromDate, toDate);
+    }
+
+    async function exportInternalPayments(fromDate = null, toDate = null) {
+        return _exportByTypesInternal(['internal-payment'], 'internal-payment', fromDate, toDate);
+    }
+
+    async function exportSimpleEarnRewards(fromDate = null, toDate = null) {
+        return _exportByTypesInternal(['simple-earn-reward'], 'simple-earn-reward', fromDate, toDate);
+    }
+
+    async function exportCardTransactions(fromDate = null, toDate = null) {
+        return _exportByTypesInternal(['card-issued', 'card-transaction'], 'card-issued + card-transaction', fromDate, toDate);
+    }
+
+    async function exportByTypes(types, fromDate = null, toDate = null) {
+        if (!Array.isArray(types) || !types.length) {
+            console.error('❌ Pass an array of types, e.g. exportByTypes(["nft-payment","registration"])');
+            void 0;
+            return;
+        }
+        return _exportByTypesInternal(types, types.join(', '), fromDate, toDate);
+    }
+
+    globalThis.exportAllReferralData   = exportAllReferralData;
+    globalThis.exportReferralDataRange = exportReferralDataRange;
+    globalThis.exportTransactionsToCSV = exportTransactionsToCSV;
+    globalThis.stopExport              = stopExport;
+
+    globalThis.exportRoyalties         = exportRoyalties;
+    globalThis.exportNftPayments       = exportNftPayments;
+    globalThis.exportRegistrations     = exportRegistrations;
+    globalThis.exportInternalPayments  = exportInternalPayments;
+    globalThis.exportSimpleEarnRewards = exportSimpleEarnRewards;
+    globalThis.exportCardTransactions  = exportCardTransactions;
+    globalThis.exportByTypes           = exportByTypes;
+
+    void 0;
+
+return async () => { await exportAllReferralData(); exportTransactionsToCSV(); };
+};
+
+factories.referralUsers = function(globalThis, window, fetch, console, document, URL) {
+
+    'use strict';
+
+    const REFERRAL_API_BASE = 'https://referral-api.bounty.gomining.com/api';
+
+    function findToken(){return globalThis.goMiningToken}
+
+    globalThis.goMiningToken = globalThis.goMiningToken || findToken();
+    globalThis.stopReferralUsersExport = false; 
+
+    async function getAllReferralUsers(token) {
+        void 0;
+
+        globalThis.stopReferralUsersExport = false;
+
+        let allUsers = [];
+        let skip = 0;
+        const limit = 100;
+        let hasMore = true;
+        let totalCount = null;
+
+        while (hasMore) {
+
+            if (globalThis.stopReferralUsersExport) {
+                void 0;
+                hasMore = false;
+                break;
+            }
+
+            try {
+                const requestBody = {
+                    pagination: {
+                        limit: limit,
+                        skip: skip,
+                        count: 0
+                    }
+                };
+
+                const response = await fetch(`${REFERRAL_API_BASE}/ref-program/user/get-referrals`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Origin': 'https://app.gomining.com',
+                        'Referer': 'https://app.gomining.com/',
+                        'x-device-type': 'desktop'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+
+                    const data = result.data?.data || result.data || {};
+                    const users = data.referrals || [];
+                    const count = result.data?.count || data.count || users.length;
+
+                    if (totalCount === null) {
+                        totalCount = count;
+                        void 0;
+                    }
+
+                    void 0;
+
+                    if (users.length === 0) {
+                        hasMore = false;
+                    } else {
+                        allUsers.push(...users);
+                        skip += limit;
+
+                        if (skip >= totalCount) {
+                            hasMore = false;
+                        }
+                    }
+                } else {
+                    console.error(`   ❌ Failed: ${response.status}`);
+                    try {
+                        const errorData = await response.json();
+                        console.error(`   Error:`, errorData);
+                    } catch (e) {}
+                    hasMore = false;
+                }
+
+                await new Promise(r => setTimeout(r, 200));
+
+            } catch (e) {
+                console.error(`   ❌ Error: ${e.message}`);
+                hasMore = false;
+            }
+        }
+
+        void 0;
+        return allUsers;
+    }
+
+    function formatNumberDE(value) {
+        if (value === null || value === undefined || value === '') return '0';
+        const num = parseFloat(value);
+        if (isNaN(num)) return '0';
+        return num.toString().replace('.', ',');
+    }
+
+    function exportUsersToCSV() {
+        const data = globalThis.referralUsersData;
+        if (!data || !data.users) {
+            console.error('❌ Run exportReferralUsers() first!');
+            return;
+        }
+
+        const users = data.users;
+        if (users.length === 0) {
+            void 0;
+            return;
+        }
+
+        const headers = [
+            'Nr',
+            'User ID',
+            'Alias',
+            'VIP Level',
+            'Registriert am',
+            'Registriert um',
+            'Profilbild'
+        ];
+
+        let csv = headers.join(';') + '\n';
+
+        users.forEach((user, index) => {
+            const regDate = user.referralsLine ? new Date(user.referralsLine) : null;
+            const dateStr = regDate ? regDate.toISOString().split('T')[0] : ''; 
+            const timeStr = regDate ? regDate.toTimeString().split(' ')[0] : ''; 
+
+            const row = [
+                index + 1, 
+                user.id || '',
+                user.alias || '',
+                user.vipLevel || '0',
+                dateStr,
+                timeStr,
+                user.picture ? 'Ja' : 'Nein'
+            ];
+
+            csv += row.map(val => `"${String(val??"").replace(/"/g,'""')}"`).join(';') + '\n';
+        });
+
+        const filename = `gomining_referral_users_${new Date().toISOString().split('T')[0]}.csv`;
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        void 0;
+    }
+
+    function stopExport() {
+        globalThis.stopReferralUsersExport = true;
+        void 0;
+    }
+
+    async function exportReferralUsers() {
+        void 0;
+
+        const token = (globalThis.goMiningToken || findToken() || '').replace('Bearer ', '').trim();
+        if (!token) {
+            console.error('❌ No token found!');
+            return;
+        }
+
+        void 0;
+
+        const results = {
+            users: []
+        };
+
+        results.users = await getAllReferralUsers(token);
+
+        void 0;
+        void 0;
+        void 0;
+
+        void 0;
+
+        const byVipLevel = {};
+        results.users.forEach(u => {
+            const level = u.vipLevel || 0;
+            byVipLevel[level] = (byVipLevel[level] || 0) + 1;
+        });
+        void 0;
+        Object.entries(byVipLevel).sort((a, b) => a[0] - b[0]).forEach(([level, count]) => {
+            void 0;
+        });
+
+        const byMonth = {};
+        results.users.forEach(u => {
+            if (u.referralsLine) {
+                const date = new Date(u.referralsLine);
+                const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                byMonth[monthKey] = (byMonth[monthKey] || 0) + 1;
+            }
+        });
+        void 0;
+        Object.entries(byMonth).sort().forEach(([month, count]) => {
+            void 0;
+        });
+
+        globalThis.referralUsersData = results;
+
+        void 0;
+        void 0;
+        void 0;
+
+        return results;
+    }
+
+    globalThis.exportReferralUsers = exportReferralUsers;
+    globalThis.exportUsersToCSV = exportUsersToCSV;
+    globalThis.stopExport = stopExport;
+
+    void 0;
+
+return async () => { await exportReferralUsers(); exportUsersToCSV(); };
+};
+
+factories.balances = function(globalThis, window, fetch, console, document, URL) {
+
+    'use strict';
+
+    const ENDPOINT = 'https://api.gomining.com/api/wallet/get-balances';
+    const DECIMALS = 18;
+
+    function findToken(){return globalThis.goMiningToken}
+
+    function getHeaders(token) {
+        return {
+            'Authorization': `Bearer ${token.replace(/^Bearer\s+/i, '').trim()}`,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Origin': 'https://app.gomining.com',
+            'Referer': 'https://app.gomining.com/',
+            'x-device-type': 'desktop',
+        };
+    }
+
+    function formatTokenAmount(rawValue) {
+        if (rawValue === null || rawValue === undefined || rawValue === '') return '';
+
+        try {
+            const negative = String(rawValue).startsWith('-');
+            const raw = BigInt(negative ? String(rawValue).slice(1) : rawValue);
+            const digits = raw.toString().padStart(DECIMALS + 1, '0');
+            const whole = digits.slice(0, -DECIMALS);
+            const fraction = digits.slice(-DECIMALS).replace(/0+$/, '');
+            return `${negative ? '-' : ''}${whole}${fraction ? `.${fraction}` : ''}`;
+        } catch (_) {
+            return String(rawValue);
+        }
+    }
+
+    function csvCell(value) {
+        return `"${String(value ?? '').replace(/"/g, '""')}"`;
+    }
+
+    function download(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    function toCsv(balances, exportedAt) {
+        const fields = [
+            ['id', 'Wallet ID'],
+            ['gmtValueAtSyncDateNumeric', 'GMT Balance roh (1e18)'],
+            ['gmtValueAtSyncDateNumeric', 'GMT Balance'],
+            ['timeLockedValueAtSyncDateNumeric', 'Time-Locked Balance roh (1e18)'],
+            ['timeLockedValueAtSyncDateNumeric', 'Time-Locked Balance'],
+            ['flexibleStakingValueAtSyncDateNumeric', 'Flexible-Staking Balance roh (1e18)'],
+            ['flexibleStakingValueAtSyncDateNumeric', 'Flexible-Staking Balance'],
+            ['valueNumericAtSyncDate', 'Gesamtbalance roh (1e18)'],
+            ['valueNumericAtSyncDate', 'Gesamtbalance'],
+            ['freezedValueNumericAtSyncDate', 'Eingefrorene Balance roh (1e18)'],
+            ['freezedValueNumericAtSyncDate', 'Eingefrorene Balance'],
+            ['exportedAt', 'Exportiert am (UTC)'],
+        ];
+        const header = fields.map(([, label]) => csvCell(label)).join(';');
+        const rows = balances.map(balance => fields.map(([field, label]) => {
+            const value = field === 'exportedAt' ? exportedAt : balance[field];
+            return csvCell(label.includes('roh') || field === 'id' || field === 'exportedAt'
+                ? value
+                : formatTokenAmount(value));
+        }).join(';'));
+
+        return [header, ...rows].join('\r\n');
+    }
+
+    globalThis.exportWalletBalances = async function () {
+        const token = findToken();
+        if (!token) {
+            console.error('Kein Login-Token gefunden. Bitte auf app.gomining.com einloggen und erneut ausfuehren.');
+            return;
+        }
+
+        try {
+            void 0;
+            const response = await fetch(ENDPOINT, {
+                method: 'POST',
+                headers: getHeaders(token),
+                body: JSON.stringify({}),
+            });
+
+            if (!response.ok) {
+                const errorBody = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorBody}`);
+            }
+
+            const result = await response.json();
+            const balances = Array.isArray(result.data) ? result.data : [];
+            if (!balances.length) {
+                void 0;
+                return;
+            }
+
+            const exportedAt = new Date().toISOString();
+            const date = exportedAt.slice(0, 10);
+            const jsonExport = {
+                endpoint: ENDPOINT,
+                exportedAt,
+                balances,
+            };
+
+            globalThis.goMiningWalletBalances = balances;
+            download(`gomining-wallet-balances_${date}.csv`, toCsv(balances, exportedAt), 'text/csv;charset=utf-8');
+            download(`gomining-wallet-balances_${date}.json`, JSON.stringify(jsonExport, null, 2), 'application/json');
+
+            void 0;
+            void 0;
+        } catch (error) {
+            console.error('Balance-Export fehlgeschlagen:', error.message);
+        }
+    };
+
+    void 0;
+
+return async () => { await globalThis.exportWalletBalances(); };
+};
+
+factories.cards = function(globalThis, window, fetch, console, document, URL) {
+
+    'use strict';
+
+    const BASE = 'https://internal-api.baas.gomining.com/api/cards/internal';
+    const PERIOD_FROM = 1714784484221; 
+    const LIMIT = 100;
+
+    globalThis.cardsExportConfig = globalThis.cardsExportConfig || { decimals: 18, delayMs: 150 };
+    globalThis.stopCardsExport = false;
+
+    function findToken(){return globalThis.goMiningToken}
+
+    async function post(token, path, body) {
+        const response = await fetch(BASE + path, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token.replace(/^Bearer\s+/i, '').trim()}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json, text/plain, */*',
+                'x-device-type': 'desktop',
+            },
+            body: JSON.stringify(body),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status} bei ${path}`);
+        return response.json();
+    }
+
+    async function fetchPayments(token) {
+        const periodTo = Date.now();
+        const payments = [];
+        let skip = 0;
+        let total = null;
+        while (true) {
+            if (globalThis.stopCardsExport) throw new Error('Export gestoppt.');
+            const result = await post(token, '/v1/payment/index', {
+                cardIds: null, periodFrom: PERIOD_FROM, periodTo,
+                status: null, paymentType: [], assetIds: null,
+                pagination: { skip, limit: LIMIT },
+            });
+            const items = result.data?.array || [];
+            total = result.data?.count ?? total;
+            payments.push(...items);
+            void 0;
+            if (!items.length || (total !== null && payments.length >= total)) break;
+            skip += LIMIT;
+            await new Promise(r => setTimeout(r, globalThis.cardsExportConfig.delayMs));
+        }
+        return payments;
+    }
+
+    function scaled(raw, decimals) {
+        if (raw === null || raw === undefined || raw === '') return '';
+        const text = String(raw).trim();
+        if (!/^-?\d+$/.test(text) || decimals < 1) return text;
+        const negative = text.startsWith('-');
+        const digits = (negative ? text.slice(1) : text).padStart(decimals + 1, '0');
+        const fraction = digits.slice(-decimals).replace(/0+$/, '');
+        return `${negative ? '-' : ''}${digits.slice(0, -decimals)}${fraction ? `.${fraction}` : ''}`;
+    }
+
+    const de = value => String(value ?? '').replace('.', ',');
+    const cell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const csv = (header, rows) => '\uFEFF' + [header, ...rows].map(row => row.map(cell).join(';')).join('\r\n');
+
+    function paymentsCsv(payments, cardMap) {
+        const decimals = globalThis.cardsExportConfig.decimals;
+        const header = [
+            'Datum', 'Zeit (UTC)', 'Zahlungs-ID', 'Karte', 'Typ', 'Richtung', 'Status', 'Asset',
+            'Betrag roh', 'Betrag', 'Betrag mit Vorzeichen', 'Betrag EUR',
+            'Betrag Originalwaehrung', 'Originalwaehrung', 'Haendler', 'MCC', 'Stadt', 'Land',
+            'Storno', 'Wert geaendert', 'Aenderungsgrund', 'Cashback berechnet',
+            'Payment-ID', 'Asset-ID', 'Karten-ID',
+        ];
+        const rows = payments.map(p => {
+            const created = p.createdAt || '';
+            const amount = scaled(p.valueNumeric, decimals).replace(/^-/, '');
+            const signed = p.paymentDirection === 'debit' && amount && amount !== '0' ? `-${amount}` : amount;
+            const data = p.paymentData || {};
+            const merchant = data.merchantData || {};
+            return [
+                created.slice(0, 10), created.slice(11, 19), p.id, cardMap.get(p.cardId) || '',
+                p.paymentType, p.paymentDirection, p.status, p.assetName,
+                p.valueNumeric, de(amount), de(signed), de(scaled(p.amountInEur, decimals)),
+                de(data.amountInCurrency), data.currency, merchant.name, merchant.mcc, merchant.city, merchant.country,
+                p.isReversal ? 'ja' : 'nein', p.valueChanged ? 'ja' : 'nein',
+                (p.valueChangedReason || []).join(', '), p.isCashbackCalculated ? 'ja' : 'nein',
+                p.paymentId, p.assetId, p.cardId,
+            ];
+        });
+        return csv(header, rows);
+    }
+
+    function cardsCsv(cards, assetMap) {
+        const header = [
+            'Karten-ID', 'Provider-Karten-ID', 'Erstellt', 'Aktualisiert', 'Nummer (maskiert)',
+            'Prioritaets-Asset', 'PIN installiert', 'Pass installiert', 'Fast Approval', 'Anbieter', 'Status', 'Gesperrt',
+        ];
+        const yn = value => (value ? 'ja' : 'nein');
+        return csv(header, cards.map(c => [
+            c.id, c.providerCardId, c.createdAt, c.updatedAt, c.maskedNumber,
+            assetMap.get(c.priorityAssetId) || c.priorityAssetId, yn(c.pinInstalled), yn(c.passInstalled),
+            yn(c.fastApproval), c.provider, c.status, yn(c.isBlocked),
+        ]));
+    }
+
+    function balancesCsv(balances, exportedAt) {
+        const decimals = globalThis.cardsExportConfig.decimals;
+        return csv(['Asset', 'Guthaben roh', 'Guthaben', 'Exportiert am (UTC)'],
+            balances.map(b => [b.assetName, b.walletBalanceNumeric, de(scaled(b.walletBalanceNumeric, decimals)), exportedAt]));
+    }
+
+    function checkScale(payments) {
+        const decimals = globalThis.cardsExportConfig.decimals;
+        const bad = payments.filter(p => {
+            if (!['USDC', 'USDT'].includes(p.assetName)) return false;
+            const original = parseFloat(String(p.paymentData?.amountInCurrency ?? '').replace(',', '.'));
+            const value = Math.abs(parseFloat(scaled(p.valueNumeric, decimals)));
+            return original > 0 && !(value / original > 0.5 && value / original < 2);
+        });
+        if (bad.length) {
+            void 0;
+        }
+    }
+
+    function download(filename, content) {
+        const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    globalThis.exportCards = async function () {
+        const token = (globalThis.goMiningToken || findToken() || '').replace(/^Bearer\s+/i, '').trim();
+        if (!token) {
+            console.error('Kein Login-Token gefunden. Bitte auf app.gomining.com einloggen.');
+            return;
+        }
+        globalThis.stopCardsExport = false;
+
+        try {
+            const list = value => (Array.isArray(value) ? value : []);
+            const cards = list((await post(token, '/v2/card/index', {})).data?.cards);
+            const assets = list((await post(token, '/v1/asset/index', {})).data);
+            const balances = list((await post(token, '/v1/wallet/get-balances', {})).data);
+            const payments = await fetchPayments(token);
+
+            const cardMap = new Map(cards.map(c => [c.id, c.maskedNumber]));
+            const assetMap = new Map(assets.map(a => [a.id, a.assetName]));
+            const exportedAt = new Date().toISOString();
+            const date = exportedAt.slice(0, 10);
+
+            globalThis.cardsExportData = { cards, assets, balances, payments };
+            checkScale(payments);
+
+            if (payments.length) download(`gomining-card-payments_${date}.csv`, paymentsCsv(payments, cardMap));
+            if (cards.length) download(`gomining-cards_${date}.csv`, cardsCsv(cards, assetMap));
+            if (balances.length) download(`gomining-card-balances_${date}.csv`, balancesCsv(balances, exportedAt));
+
+            void 0;
+        } catch (error) {
+            console.error('Karten-Export fehlgeschlagen:', error.message);
+        }
+    };
+
+    void 0;
+
+return async () => { await globalThis.exportCards(); };
+};
+
+  const modules=[
+    ['Current Miners','current-miners','nft/get-my',{}],
+    ['Purchases','purchases','user-payments-history/index',{filters:{withCanceled:false}}],
+    ['Upgrades','upgrades','internal-payment/get-my',{filters:{
+      dataType:{in:['nftEnergyEfficiencyUpgrade','nftPowerUpgrade']},
+      status:{in:['pending','success','error','waitingForProviderConfirmation','approvedByProvider','waitingForConfirmation','waiting-for-user-approve']}
+    },sort:{createdAt:'DESC'}}],
+    ['Sales','sales','nft-marketplace-order/find-by-user-v2',{filters:{}}],
+    [t("Wallet-Guthaben","Wallet balances"),'balances'],[t("Mining-Erträge","Mining income"),'income'],['Miner Wars','wars'],
+    [t("Referral-Erträge","Referral rewards"),'referrals'],[t("Geworbene Nutzer","Referred users"),'referralUsers'],[t("Transaktionen","Transactions"),'transactions'],[t("Karten","Cards"),'cards']
+  ];
+  const heads=[
+    'Miner ID;Miner Name;Collection;Hashrate;Energy Efficiency;Level;Unit;Status;Owner Since;Last Update;Collection ID;Image URL;Small Image URL',
+    'Date;Time;Miner ID;Miner Name;Collection;Hashrate;Unit;Price;Currency;Status;Transaction ID',
+    'Date;Time;Miner ID;Miner Name;Collection;Upgrade Type;From Value;To Value;Unit;Cost (GMT);Cost (USDT);Status;Upgrade ID',
+    'Date;Time;Miner ID;Miner Name;Collection;Hashrate;Energy Efficiency;Unit;Price For Buyer;You Get;Fee Amount;Fee %;Currency;Status;Order ID',
+    'Miner ID;Miner Name;TF'
+  ];
+  const names={16:'The Greedy Machines',264:'MINEBOX S1',267:'MINEBOX S2',268:'MINEBOX S3',401:'MINEBOX S4'};
+  const urls=[], panels=[], ids=new Set();
+  let active, busy=false;
+  const fail=m=>{throw new Error(m)};
+  const iso=v=>v && Number.isFinite(Date.parse(v))?new Date(v).toISOString():'';
+  function cell(v){
+    let t=String(v??'');
+    if(/^\s*[=+@-]/.test(t))t="'"+t;
+    return /[;"\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;
+  }
+  function num(v){
+    if(v==null||v==='')return '';
+    const n=String(v).trim().replace(',','.');
+    if(!/^\d+\.?\d*(e-?\d+)?$/i.test(n)||!Number.isFinite(+n))fail(t("Zahl prüfen","Check number"));
+    return n.replace('.',',');
+  }
+  function clear(i){
+    release(i);urls[i]=null;
+    (i===11?el('#extra'):panels[i].host).replaceChildren();
+    if(i===0){ids.clear();clear(11);el('#info').textContent=''}
+  }
+  function save(i,rows){
+    const text=[heads[i===11?4:i],...rows.map(r=>r.map(cell).join(';'))].join('\r\n');
+    const label=modules[i]?.[1]||'ai-miners';
+    attach(i,'gomining-'+label+'-'+new Date().toISOString().slice(0,10)+'.csv',new Blob(['\uFEFF',text],{type:'text/csv;charset=utf-8'}));
+    urls[i]=true;
+  }
+  // Optional URLs only. No image requests or account parameters in the export.
+  function picture(value){
+    if(typeof value!=='string')return '';
+    const path=value.trim().split(/[?#]/,1)[0];
+    return path.length<=1024 && !path.includes('..') && !/%(?!20)/.test(path) &&
+      /^https:\/\/storage\.googleapis\.com\/gmt-(?:gendalf|public)-prod\/[a-zA-Z0-9_./%+@ -]+\.(?:png|jpe?g|webp|gif|avif)$/i.test(path) ? path : '';
+  }
+  function format(i,list,show){
+    const rows=[];
+    let skipped=0, missing=0, th=0, watt=0, noPower=0;
+    for(const x of list){
+      if(i===1 && x.nfts?.length>1){skipped++;continue}
+      const m=i===0?x:i===1?(x.nfts?.[0]||x.nft||{}):(x.nft||{});
+      const id=m.id??x.nftId;
+      if(id==null||!String(id).trim()){
+        if(!i)fail(t("Miner-ID fehlt","Missing miner ID"));
+        skipped++;continue
+      }
+      const name=m.name||'Miner #'+id;
+      const col=names[m.nftCollectionId]||'Collection #'+(m.nftCollectionId??'');
+      const status=x.status||(i?'unknown':'active'), stamp=iso(x.createdAt);
+      const base=[stamp.slice(0,10),stamp.slice(11,19),id,name,col];
+      const ai=/^TF(LOPS?)?$/i.test(m.unit)||/\bAI[ _-]*(Box|Miner|Mining)\b/i.test(name)||m.tf!=null;
+      const unit=ai?'TF':'TH', power=ai?(m.tf??m.power):m.power;
+      if(i===0){
+        if(ids.has(String(id)))fail(t("Doppelte Miner-ID","Duplicate miner ID"));
+        ids.add(String(id));
+        if(!ai && +power>0 && +m.energyEfficiency>0){th+=+power;watt+=power*m.energyEfficiency}
+        else noPower++;
+        rows.push([id,name,col,num(power),num(m.energyEfficiency),m.level??0,unit,status,stamp.slice(0,10),iso(m.updatedAt).slice(0,10),m.nftCollectionId,picture(m.imageUrl),picture(m.smallImageUrl)]);
+      }else if(i===1){
+        if(!x.currency||x.value==null||!stamp)missing++;
+        rows.push([...base,num(power),unit,num(x.value),x.currency,status,x.id]);
+      }else if(i===2){
+        const kind=x.upgradeType||x.dataType;
+        const isPower=kind==='nftPowerUpgrade';
+        if(!stamp||(x.gmtValue==null&&x.usdtValue==null))missing++;
+        rows.push([...base,isPower?'Power Upgrade':kind==='nftEnergyEfficiencyUpgrade'?'Energy Efficiency Upgrade':kind,num(x.fromValue),num(x.toValue),isPower?unit:'J/TH',num(x.gmtValue),num(x.usdtValue),status,x.id]);
+      }else{
+        const fee=x.fee==null||x.fee===''?NaN:Number(x.fee);
+        const ok=fee>=0&&fee<=1&&x.price!=null&&x.price!=='';
+        if(!ok||!x.currency||!stamp)missing++;
+        const round=v=>Number(v.toPrecision(15));
+        rows.push([...base,num(power),num(m.energyEfficiency),unit,num(x.price),ok?num(round(x.price*(1-fee))):'',ok?num(round(x.price*fee)):'',ok?num(round(fee*100))+'%':'',x.currency,status,x.id]);
+      }
+    }
+    const note=[rows.length===0?t("Keine Einträge","No records"):rows.length===1?t('1 Zeile','1 row'):rows.length+t(' Zeilen',' rows')];
+    if(!i && rows.length)note.push(rows.filter(r=>r[11]||r[12]).length+'/'+rows.length+t(' mit Bildlink',' with image links'));
+    if(!i&&th)note.push(th.toFixed(2)+' TH · '+(watt/th).toFixed(2)+' W/TH');
+    if(noPower)note.push(noPower+t(" außerhalb der TH-Berechnung"," excluded from TH total"));
+    if(skipped)note.push('⚠ '+skipped+t(" ohne eindeutige Miner-Zuordnung ausgelassen"," skipped without a unique miner match"));
+    if(missing)note.push('⚠ '+missing+t(" mit fehlenden Preis-, Gebühren- oder Datumsangaben"," missing prices, fees or dates"));
+    if(rows.length)save(i,rows);
+    show(note.join('\n'));
+  }
+  async function fetchList(i,show){
+    const all=[], seen=new Set(), pages=new Set();
+    let target=null;
+    for(let page=1;page<=1000;page++){
+      if(!box.isConnected)fail(t("Gestoppt","Stopped"));
+      await gate();
+      const body={...modules[i][3]};
+      if(i)body.pagination={skip:all.length,limit:20};
+      show(t('Seite ','Page ')+page+' · '+all.length+(target==null?'':'/'+target)+t(' geladen …',' loaded …'));
+      const res=await request('https://api.gomining.com/api/'+modules[i][2],{method:'POST',body:JSON.stringify(body)},show);
+      const r=await res.json();
+      const d=r?.data??r;
+      const batch=[d?.items,d?.array,d?.list,d].find(Array.isArray);
+      if(!batch)fail(t("Unerwartetes Antwortformat","Unexpected response format"));
+      const total=d.total??r.total??d.count??r.count;
+      if(total!=null&&Number.isInteger(+total))target=+total;
+      if(!batch.length){
+        if(target>all.length)fail(t('Unvollständig · ','Incomplete · ')+all.length+'/'+target);
+        return all;
+      }
+      const signature=JSON.stringify(batch.map(x=>x.id??x));
+      if(pages.has(signature))fail(t("Wiederholte Seite · abgebrochen","Repeated page · stopped"));
+      pages.add(signature);
+      for(const row of batch){
+        if(row.id!=null && seen.has(String(row.id)))fail(t("Doppelte ID · erneut laden","Duplicate ID · retry"));
+        if(row.id!=null)seen.add(String(row.id));
+        all.push(row);
+      }
+      if(!i&&target>all.length)fail(t("Unvollständiger Bestand","Incomplete inventory"));
+      if(!i||target===all.length||(target==null&&batch.length<20))return all;
+      await new Promise(done=>setTimeout(done,280));
+    }
+    fail(t("Seitenlimit erreicht","Page limit reached"));
+  }
+  async function run(indices){
+    if(busy)return;
+    const msg=el('#msg');
+    if(!indices.length){msg.textContent=t("Bitte mindestens eine Auswahl treffen.","Choose at least one category.");return}
+    busy=true;stopped=false;resume();el('#pause').disabled=el('#stop').disabled=false;
+    const controls=shadow.querySelectorAll('button:not(#close):not(#pause):not(#stop),input,textarea');
+    controls.forEach(b=>b.disabled=true);
+    let errors=0;
+    meter.max=indices.length;
+    meter.value=0;
+    for(const i of indices)panels[i].show(t('Wartet …','Waiting …'));
+    for(const i of indices){
+      if(!box.isConnected)return;
+      clear(i);
+      const step=indices.indexOf(i)+1;
+      const show=text=>{
+        panels[i].show(text);
+        if(!paused&&!stopped)msg.textContent=step+'/'+indices.length+' · '+modules[i][0]+'\n'+text;
+      };
+      show(t('Lädt …','Loading …'));
+      try{
+        await gate();
+        if(i>=4){await extra(i,show);continue}
+        const list=await fetchList(i,show);
+        await gate();
+        if(!box.isConnected)return;
+        format(i,list,s=>show('HTTP 200 · '+s));
+      }catch(e){
+        clear(i);errors++;
+        show('❌ '+(e.name==='AbortError'?t("Zeitlimit","Timeout"):e.name==='Error'?e.message:e.name));
+        if(stopped||/HTTP (401|429)|Sitzung|Session/.test(e.message)){
+          for(const j of indices.slice(indices.indexOf(i)+1))panels[j].show(t("Nicht gestartet","Not started"));
+          break;
+        }
+      }finally{
+        if(!stopped)meter.value=step;
+      }
+    }
+    el('#pause').disabled=el('#stop').disabled=true;
+    const ready=indices.reduce((n,i)=>n+(attachments.get(i)?.length||0),0);
+    const summary=ready+(ready===1?t(' Datei',' file'):t(' Dateien',' files'));
+    msg.textContent=stopped?t('Gestoppt · fertige Dateien bleiben erhalten','Stopped · completed files are still available'):
+      errors?summary+t(' · Fehler unten prüfen und einzeln erneut laden',' · Check errors below and retry individual exports'):
+      ready?summary+t(' · Fertig · Dateien einzeln antippen',' · Done · Tap each file to save'):
+      t('Keine passenden Einträge gefunden.','No matching records found.');
+    busy=false;controls.forEach(b=>b.disabled=false);
+  }
+  modules.forEach(([name],i)=>{
+    const row=document.createElement('section');
+    row.innerHTML='<button class="alt">'+t('Laden','Load')+'</button><label><input type="checkbox" checked> '+name+'</label><output></output><div></div>';
+    el('#rows').appendChild(row);
+    row.querySelector('input').checked=i<4;
+    panels.push({check:row.querySelector('input'),host:row.querySelector('div'),show:t=>row.querySelector('output').textContent=t});
+    row.querySelector('button').onclick=()=>{panels[i].check.checked=true;return run([i])};
+  });
+  el('#all').onclick=()=>run(modules.map((_,i)=>i).filter(i=>panels[i].check.checked));
+  el('textarea').oninput=()=>{clear(11);el('#info').textContent=''};
+  el('#ai').onclick=()=>{
+    clear(11);
+    try{
+      if(!urls[0])fail(t("Zuerst Current Miners laden.","Load Current Miners first."));
+      const used=new Set(ids);
+      const rows=el('textarea').value.trim().split(/\r?\n/).map(line=>{
+        const parts=line.split(';').map(v=>v.trim());
+        const [id,name,tf]=parts;
+        if(parts.length!==3||!id||!(Number(tf.replace(',','.'))>0))fail(t("Bitte ID;Name;TF prüfen.","Check ID;Name;TF."));
+        if(used.has(id))fail(t("ID bereits im Bestand oder doppelt.","ID already in inventory or duplicated."));
+        used.add(id);return [id,name||'AI Box',num(tf)]
+      });
+      save(11,rows);el('#info').textContent=t("Manuelle Ergänzung","Manual addition");
+    }catch(e){el('#info').textContent=e.message}
+  };
+  el('#pause').onclick=()=>paused?resume():pause(t("Pause vor der nächsten Anfrage","Paused before next request"));
+  el('#stop').onclick=stop;
+  el('#pick').onclick=()=>panels.forEach(p=>p.check.checked=true);
+  el('#port').onclick=()=>panels.forEach((p,i)=>p.check.checked=i<4);
+  el('#none').onclick=()=>panels.forEach(p=>p.check.checked=false);
+  el('#share').onclick=share;
+  el('#again').onclick=async()=>{
+    const list=available();
+    el('#msg').textContent=list.length?t("Downloads angefordert · bei Bedarf einzeln antippen","Downloads requested · tap each file if needed"):t("Zuerst Daten laden","Load data first");
+    for(const f of list){
+      if(!box.isConnected)break;
+      const a=document.createElement('a');a.href=f.href;a.download=f.name;
+      shadow.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,350));
+    }
+  };
+  el('#close').onclick=()=>{if((busy||attachments.size)&&!confirm(t('Menü schließen? Ungesicherte Dateien gehen verloren.','Close menu? Unsaved files will be lost.')))return;stop();panels.forEach((_,i)=>clear(i));box.remove()};
+  completion('HashFarm Export');
 })();

@@ -147,17 +147,17 @@ function renderTree(focus=false){
 }
 function setup(){
  const apple='https://support.apple.com/'+t('de-de','en-us')+'/guide/shortcuts/';
- return '<p>'+t('Einmal einrichten, danach startest du alle acht Exporte über „Teilen“ in Safari. Schon eingerichtet? Für Minerbilder unten „iPhone-Code kopieren“ antippen und den bisherigen Code in „JavaScript auf Webseite ausführen“ ersetzen. Danach „Meine Miner“ neu exportieren.','Set this up once to access all eight exports from Share in Safari. Already set up? For miner images, tap “Copy iPhone code” below, replace the code in “Run JavaScript on Webpage” and export “My miners” again.')+'</p>'+
+ return '<p><b>HashFarm Hub · Get Them All V0.7.2</b></p><p>'+t('Schon eingerichtet? Ersetze nur den Code in „JavaScript auf Webseite ausführen“. Schließe erst das alte Menü in Safari. Für Minerbilder genügt „Laden“ neben „Current Miners“.','Already set up? Replace just the code in Run JavaScript on Webpage. Close the previous Safari menu first. For miner images tap Load beside Current Miners.')+'</p>'+
+ '<div class="options">'+copyBtn('setup',t('iPhone-Code kopieren','Copy iPhone code'))+viewBtn('setup')+'</div>'+
  steps([
   t('<b>Skripte erlauben</b><p>Suche in den iPhone-Einstellungen nach „Kurzbefehle“. Öffne „Erweitert“ und aktiviere „Ausführen von Skripten erlauben“. Prüfe fremden Code immer vor dem Ausführen.</p>','<b>Allow scripts</b><p>Search iPhone Settings for Shortcuts. Under Advanced, enable Allow Running Scripts. Always review code before running it.</p>'),
   t('<b>Neuen Kurzbefehl anlegen</b><p>Öffne die App „Kurzbefehle“. Tippe oben auf + und gib dem Kurzbefehl den Namen „HashFarm Export“.</p>','<b>Create a shortcut</b><p>Open Shortcuts, tap + and name the shortcut “HashFarm Export”.</p>'),
   t('<b>Eine Aktion hinzufügen</b><p>Suche nach „JavaScript“ und wähle „JavaScript auf Webseite ausführen“. Diese eine Aktion genügt.</p>','<b>Add one action</b><p>Search for JavaScript and select Run JavaScript on Webpage. This is the only action you need.</p>'),
   t('<b>In Safari anzeigen</b><p>Öffne die Details über ⓘ und aktiviere „Im Share-Sheet anzeigen“. Schließe die Details. Tippe oben bei „Empfangen“ auf die Eingabetypen und lass nur „Safari-Webseiten“ aktiv. Die JavaScript-Aktion muss die Kurzbefehleingabe als Webseite nutzen.</p>','<b>Show in Safari</b><p>Open Details via ⓘ and enable Show in Share Sheet. Close Details. In Receive, select Safari Web Pages as the only input type. The JavaScript action should use Shortcut Input as the webpage.</p>'),
   t('<b>Beispielcode ersetzen</b><p>Kehre kurz hierher zurück. Kopiere den gesamten Code. Wechsle zur Aktion, markiere den vollständigen Beispieltext und ersetze ihn durch den kopierten Code. Der Abschluss mit <code>completion</code> ist schon enthalten. Speichere mit „Fertig“ bzw. dem Häkchen.</p>','<b>Replace the sample</b><p>Return here and copy the full code. In the action, select all the sample text and paste over it. The code already includes <code>completion</code>. Tap Done or the checkmark to save.</p>')+
-  '<div class="options">'+copyBtn('setup',t('iPhone-Code kopieren','Copy iPhone code'))+viewBtn('setup')+'</div>',
   t('<b>In Safari testen</b><p>Öffne ','<b>Test in Safari</b><p>Open ')+go+t(' in Safari und melde dich an. Tippe auf „Teilen“ und dann auf „HashFarm Export“. Bestätige die Abfrage nur für diese Website, wenn du den Code geprüft hast.</p>',' in Safari and sign in. Tap Share, then HashFarm Export. Approve only for this site after reviewing the code.</p>'),
-  t('<b>Die erste CSV sichern</b><p>Wähle im Menü nur „Meine Miner“ und tippe auf „Auswahl laden“. Tippe danach auf die Datei mit „current-miners“. Prüfe den Download in Safari und in der App „Dateien“.</p>','<b>Save your first CSV</b><p>Choose only My miners and tap Load selection. Tap the file containing “current-miners”. Check Safari downloads and the Files app.</p>')])+
- detail(t('Was macht der Code?','What does the code do?'),'<p>'+t('Diese Version öffnet ein Menü auf app.gomining.com. Erst „Auswahl laden“ ruft die gewählten Daten über deine aktive GoMining-Sitzung ab. Das Skript verarbeitet private Kontodaten. Es sendet keine Exporte an HashFarm. Schließe den Tab nach dem Speichern.','This version opens a menu on app.gomining.com. Load selection retrieves selected data using your active GoMining session. The script processes private account data. It does not send exports to HashFarm. Close the tab after saving.')+'</p>')+
+  t('<b>Die erste CSV sichern</b><p>Tippe direkt neben „Current Miners“ auf „Laden“. Der Fortschritt und die Anzahl der Bildlinks stehen unter dem Eintrag. Tippe auf die Datei mit „current-miners“. Prüfe den Download in Safari und in der App „Dateien“.</p>','<b>Save your first CSV</b><p>Tap Load next to Current Miners. The row shows progress and the number of miners with image links. Tap the file containing “current-miners”. Check Safari downloads and the Files app.</p>')])+
+ detail(t('Was macht der Code?','What does the code do?'),'<p>'+t('Diese Version öffnet ein Menü auf app.gomining.com. „Laden“ oder „Auswahl laden“ ruft die gewählten Daten über deine aktive GoMining-Sitzung ab. Das Skript verarbeitet private Kontodaten. Es sendet keine Exporte an HashFarm. Schließe den Tab nach dem Speichern.','This version opens a menu on app.gomining.com. Load or Load selection retrieves selected data using your active GoMining session. The script processes private account data. It does not send exports to HashFarm. Close the tab after saving.')+'</p>')+
  detail(t('Der Kurzbefehl fehlt beim Teilen','Shortcut missing from Share'),'<p>'+t('Öffne die angemeldete Website direkt in Safari. Prüfe Schritt 4 und scrolle im Teilen-Menü unter die App-Symbole. Beim Start direkt aus der Kurzbefehle-App fehlt die Webseite.','Open the signed-in site directly in Safari. Check step 4 and scroll below the app icons in Share. Running from Shortcuts itself provides no webpage.')+'</p>')+
  '<div class="bottom"><a target="_blank" rel="noopener" href="'+apple+'apdb71a01d93/ios">'+t('Apple-Handbuch','Apple user guide')+icon('out',15)+'</a>'+jump('miners')+'</div>';
 }
@@ -167,7 +167,9 @@ function ios(k){
  steps([
   go+t(' in Safari öffnen und anmelden.',' — open in Safari and sign in.'),
   t('Auf <b>Teilen</b> tippen und <b>HashFarm Export</b> wählen.','Tap <b>Share</b> and choose <b>HashFarm Export</b>.'),
-  t('„'+(k==='all'?'Alle wählen':title(k))+'“ antippen, dann <b>Auswahl laden</b>. Safari offen lassen.','Tap “'+(k==='all'?'Select all':title(k))+'”, then <b>Load selection</b>. Keep Safari open.'),
+  k==='miners'?t('Tippe auf <b>Laden</b> neben <b>Current Miners</b> für den Bestand mit Bildlinks. Für alle vier Dateien wähle <b>Portfolio</b> und <b>Auswahl laden</b>.','Tap <b>Load</b> next to <b>Current Miners</b> for the inventory with image links. For all four files choose <b>Portfolio</b> then <b>Load selection</b>.'):
+  k==='all'?t('Tippe auf <b>Alle wählen</b> und <b>Auswahl laden</b>. Die vier Portfolio-Dateien werden einzeln geladen.','Tap <b>Select all</b> then <b>Load selection</b>. Each of the four portfolio files loads independently.'):
+  t('Neben „'+title(k)+'“ direkt auf <b>Laden</b> tippen. Safari offen lassen.','Tap <b>Load</b> next to “'+title(k)+'”. Keep Safari open.'),
   t('Auf die gewünschten Dateien tippen und den Download bestätigen. Du findest sie in der App <b>Dateien</b> im Safari-Downloadordner.','Tap each file you want and confirm the download. Look in Safari’s downloads folder in <b>Files</b>.')]);
 }
 function pc(k){
@@ -204,9 +206,9 @@ function fileList(k){
 }
 function help(k){
  const faq=[
-  ['Welchen Export brauche ich?','Which export do I need?',t('Für den Farmwert wähle „Meine Miner“. Für tägliche BTC-Einnahmen wähle „Mining-Erträge“. Für Buchungen und persönliche GMT-Rewards wähle „Transaktionen“.','Choose My miners for your farm value, Mining income for daily BTC, or Transactions for wallet entries and personal GMT rewards.')+jump('all')],
+  ['Welchen Export brauche ich?','Which export do I need?',t('Für den Farmwert genügt „Current Miners“ im iPhone-Menü. Für tägliche BTC-Einnahmen wähle „Mining-Erträge“. Für Buchungen und persönliche GMT-Rewards wähle „Transaktionen“.','Choose My miners for your farm value, Mining income for daily BTC, or Transactions for wallet entries and personal GMT rewards.')+jump('all')],
   ['Wie lege ich den Kurzbefehl an?','How do I create the shortcut?',t('Ein einziger Kurzbefehl genügt für alle acht Module.','One shortcut covers all eight modules.')+jump('setup')],
-  ['Wie speichere ich im älteren Menü?','How do I save in the older menu?',t('Tippe auf „Auswahl teilen / sichern“ und dann auf „In Dateien sichern“.','Tap “Auswahl teilen / sichern” and then Save to Files.')],
+  ['Wie sichere ich mehrere Dateien?','How do I save multiple files?',t('Tippe auf „Auswahl teilen / sichern“ und dann auf „In Dateien sichern“.','Tap “Share / save selection” and then Save to Files.')],
   ['Warum fehlt eine Datei?','Why is a file missing?',t('Prüfe, ob es passende Einträge gibt. Öffne die Downloadliste im Browser. Am iPhone jede Datei einzeln antippen. Am PC bei gesperrten Downloads nur für GoMining mehrere Dateien erlauben.','Check for matching records and open the browser downloads list. On iPhone tap each file. On desktop check multiple download permissions for GoMining.')],
   ['Anmeldung abgelaufen oder Export pausiert?','Session expired or export paused?',t('Prüfe im selben Tab, ob GoMining noch angemeldet ist. Sichere fertige Dateien, bevor du den Tab neu lädst. Nach einer neuen Anmeldung den Kurzbefehl oder das Skript erneut starten.','Check whether you are signed in on the same tab. Save ready files before reloading. After signing in again, restart the shortcut or script.')],
   ['Was tun bei einem Kopierfehler?','What if copying fails?',t('Öffne „Code ansehen“, markiere den ganzen Text und kopiere ihn manuell. Ersetze in Kurzbefehle den gesamten Beispielcode. Am PC gehört der Startbefehl in dieselbe Konsole wie das Skript.','Open View code, select everything and copy manually. Replace all sample code in Shortcuts. On desktop run the command in the same console as the script.')],
@@ -260,12 +262,10 @@ async function source(key){
   if(!body.trim()||/^\s*</.test(body))throw Error('unexpected content');
   cache.set(url,body);return body;
  };
- const code=await text(path);
- if(key!=='setup')return code;
- const frame=await text('iphone.txt');
- const marker='/* GET_THEM_ALL */';
- if(!frame.includes(marker)||!code.includes('root.gmExport = {')||!code.includes('root.getthemall ='))throw Error('version');
- return frame.replace('HF_LANGUAGE',lang).replace(marker,()=>code);
+ if(key!=='setup')return text(path);
+ const mobile=await text('iphone.txt');
+ if(!mobile.includes('GET THEM ALL · V0.7.2')||!mobile.includes('HF_LANGUAGE')||!mobile.includes('Small Image URL'))throw Error('version');
+ return mobile.replace('HF_LANGUAGE',lang);
 }
 function loadSources(){
  const key=active==='setup'?'setup':files[active]&&device==='pc'?active:null;
