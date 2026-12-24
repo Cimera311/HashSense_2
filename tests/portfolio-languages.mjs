@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as D from '../docs/hub/data.js';
+import {accounts} from '../docs/hub/accounts.js';
 import {messages} from '../docs/hub/messages.js';
 const read=p=>fs.readFileSync(new URL('../docs/'+p,import.meta.url),'utf8');
 const values=new Map(), listeners={};
@@ -18,7 +19,7 @@ const el=id=>{
  if(!elements.has(id))elements.set(id,{style:{},setAttribute(){},querySelector:el,showModal(){},close(){},clientWidth:360,clientHeight:180});
  return elements.get(id);
 };
-const context=vm.createContext({...D,window,messages,sessionStorage,navigator:{languages:['de']},URL,URLSearchParams,history:{replaceState(){}},
+const context=vm.createContext({...D,accounts,window,messages,sessionStorage,navigator:{languages:['de']},URL,URLSearchParams,history:{replaceState(){}},
  location:{search:'?lang=de',hash:'#home',href:'https://hashfarm.me/portfolio-hub.html'},
  document:{body:{classList:{toggle(){}}},getElementById:el,documentElement:{},querySelector:el,querySelectorAll:()=>[],addEventListener(){}}});
 const run=cmd=>vm.runInContext(cmd,context);
@@ -39,7 +40,7 @@ for(const lang of languages){
   assert.ok(page.includes('href="/'+lang.toLowerCase()+'/gomining-portfolio/"'));
  }
  run("applyLanguage(code);data=example();demo=true;matrixPending=false;refresh()");
- for(const view of ['home','miners','income','data','lab']){
+ for(const view of ['home','miners','income','data','lab','wallet']){
   context.location.hash='#'+view;
   run('render()');
   check();
@@ -60,7 +61,7 @@ for(const lang of languages){
  assert.ok(run('warsPanel()').includes(messages[lang].protection));
  run('sources();uploader()');check();
 }
-console.log(languages.length+' languages, 40 menus, 5 views, dialogs, CSV import, Miner Wars and state retention OK');
+console.log(languages.length+' languages, 40 menus, 6 views, dialogs, CSV import, Miner Wars and state retention OK');
 
 // Exercise only the inventory transformations. No account or network is needed.
 const uuid='00000000-0000-4000-8000-000000000000';
@@ -118,7 +119,7 @@ for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculat
  assert.ok(back);
  assert.equal(localStorage.hfDemo3,'[600,15,0]');
 }
-const returning=vm.createContext({...D,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history});
+const returning=vm.createContext({...D,accounts,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history});
 const rerun=cmd=>vm.runInContext(cmd,returning);
 rerun(source+'\nrefresh()');
 assert.ok(rerun('!demo&&P.th===40&&P.w===18&&P.tf===2&&data.wars.length===1&&hidden&&photosEnabled'));
@@ -152,7 +153,7 @@ window.HashFarmPrices={create:()=>prices};
 el('hubQuotes').children=['btc','gmt','sat'].map(el);
 values.set('hfHubFarm','[1010,17.1]');
 let prefs='[250,15,12]';
-const strip=vm.createContext({...D,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history,
+const strip=vm.createContext({...D,accounts,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history,
  localStorage:{getItem:k=>k==='hfDemo3'?prefs:null,setItem:(k,v)=>{assert.equal(k,'hfDemo3');prefs=v}}});
 const evaluate=cmd=>vm.runInContext(cmd,strip);
 evaluate(source);
@@ -177,3 +178,31 @@ evaluate('saveProfile()');
 assert.equal(prefs,'[250.5,19,0]');
 assert.ok(!values.has('hfHubFarm'));
 console.log('Market strip: 20 locales, feed, details, fallback, privacy and shared farm edit OK');
+
+// No customer data: synthetic rows for the account views.
+sessionStorage.setItem=(k,v)=>values.set(k,v);
+context.bankRows={
+ wallet:[{'Wallet ID':'42',Gesamtbalance:'1.03'},{'Wallet ID':'2',Gesamtbalance:'0.3',Asset:'BTC'}],
+ cards:[{'Karten-ID':'123','Nummer (maskiert)':'1234****2222',Status:'ACTIVE'}],
+ payments:[{'Karten-ID':'123',Datum:'2026-07-14',Haendler:'<shop>',Asset:'USDC',Status:'completed','Betrag mit Vorzeichen':'-2,01','Betrag EUR':'1,80'}],
+ assets:[{Asset:'USDC',Guthaben:'1.5'}]
+};
+context.location.hash='#wallet';
+for(const language of languages){
+ context.code=language;
+ run("applyLanguage(code);hidden=false;data=bankRows;bank.tab='cards';refresh()");
+ assert.match(el('screen').innerHTML,/bank-payment/);
+ assert.doesNotMatch(el('screen').innerHTML,/<shop>|1234\*\*/);
+ check();
+ run("bank.tab='wallet';render()");
+ assert.match(el('screen').innerHTML,/walletUnit0/);
+ assert.doesNotMatch(el('screen').innerHTML,/walletUnit1/);
+ check();
+ run("hidden=true;render()");
+ assert.doesNotMatch(el('screen').innerHTML,/walletUnit0|1\.03/);
+}
+run("hidden=false;demo=false;bank.units={'id:42':'ETH'};remember();bank.units={};restoreImports()");
+assert.equal(run("bank.units['id:42']"),'ETH');
+run("data={};resetBank(['wallet'])");
+assert.equal(run('Object.keys(bank.units).length'),0);
+console.log('Cards & Wallet in all languages, privacy and currency labels OK');

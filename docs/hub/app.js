@@ -1,8 +1,10 @@
+import {accounts} from './accounts.js?v=1';
 import {schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=photos1';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
 const paths={
+  wallet:'M20 8V5H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h15V8H5a2 2 0 0 1-2-2 M21 12h-5a2 2 0 0 0 0 4h5z',
   home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   miners:'M3 5q0-2 2-2h14q2 0 2 2v4q0 2-2 2H5q-2 0-2-2z M3 15q0-2 2-2h14q2 0 2 2v4q0 2-2 2H5q-2 0-2-2z M7 7h.5 M7 17h.5 M16 7h2 M16 17h2',
   income:'M3 3v18h18 M7 16v-5 M12 16V5 M17 16V9',
@@ -59,7 +61,7 @@ function applyLanguage(code){
   const dates={calendar:'gregory',timeZone:'UTC',month:'2-digit',day:'2-digit'};
   calendar=new Intl.DateTimeFormat(locale,{...dates,year:'numeric'});
   axis=new Intl.DateTimeFormat(locale,dates);
-  tabs={home:L.overview,miners:L.miners,income:L.income,lab:L.lab,data:L.data};
+  tabs={home:L.overview,miners:L.miners,income:L.income,wallet:L.wallet,lab:L.lab,data:L.data};
   fields={btc:'BTC · USD',sat:'sat / TH / '+tr('Day'),power:tr('Electricity')+' · USD/kWh',
     fee:tr('Service')+' · USD/TH/'+tr('Day'),discount:tr('Discount')+' · %',
     sale:L.offer+' · USD',commission:tr('Fees')+' · %'};
@@ -114,6 +116,20 @@ const rowCount=n=>L.rows+' · '+qty(n,0);
 let demo=true,data=example(),tf=20,P,I,unit='USD',factor=1,period=30,hidden=false;
 let filter='all',sort='ref',search='',source='farm',query='',limit=40,notes=[],loading=true;
 const latest={};
+const bank={tab:'cards',month:'',card:'',limit:12,units:{}};
+function resetBank(keys){
+  if(keys.includes('wallet')){
+    const next={};
+    for(const row of data.wallet||[]){
+      const key='id:'+row['Wallet ID'];
+      if(bank.units[key])next[key]=bank.units[key];
+    }
+    bank.units=next;
+  }
+  if(keys.some(k=>['payments','assets','cards'].includes(k)))Object.assign(bank,{tab:'cards',month:'',card:'',limit:12});
+  else if(keys.includes('wallet'))bank.tab='wallet';
+}
+const bankPage=()=>accounts({data,L,lang,locale,state:bank,esc,metric,pair,btn,empty,options,short,cash,hidden});
 const route=()=>Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'home';
 const cash=(v,u)=>valid(v)?(['USD','EUR'].includes(u)?v.toLocaleString(locale,{style:'currency',currency:u,currencyDisplay:'narrowSymbol'}):fmt(v,u==='BTC'?8:2)+' '+(u==='BTC'?'₿':'GMT')):'–';
 const money=v=>cash(v*factor,unit);
@@ -221,11 +237,11 @@ function render(){
   const currencies={USD:'USD'};
   for(const k of ['EUR','BTC','GMT'])if(latest[k].v)currencies[k]=k;
   $('sections').innerHTML=Object.entries(tabs).map(([k,v])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('');
-  $('actions').innerHTML=btn('privacy',icon(hidden?'off':'eye',20),'plain',hidden?L.show:L.hide)+
-    `<label class="curr"><select aria-label="${tr('Display currency')}" id="currency">${options(currencies,unit)}</select>${icon('down',15)}</label>`;
+  $('actions').innerHTML=btn('privacy',icon(hidden?'off':'eye',20),'plain',hidden?L.show:L.hide)+(page==='wallet'?'':
+    `<label class="curr"><select aria-label="${tr('Display currency')}" id="currency">${options(currencies,unit)}</select>${icon('down',15)}</label>`);
   $('screen').innerHTML=`<div class="title"><h1>${page==='home'?tr('My Farm'):tabs[page]}</h1>
     ${btn('import',demo?'Demo':Object.keys(data).length+' CSV','badge')}<div class="spacer"></div>${importBtn()}</div>`+
-    ({home:home,miners:miners,income:earnings,lab:lab,data:explorer})[page]();
+    ({home:home,miners:miners,income:earnings,wallet:bankPage,lab:lab,data:explorer})[page]();
   $('footer').innerHTML=`<span>${icon('lock',14)} ${storageFailed?tabHint():L.local}</span>${btn('info',loading?L.loading:date?L.matrix+' · '+short(date):L.matrix+' · '+L.missing,'link')}`;
   if($('plot'))draw();
   if(page==='lab')calculate();
@@ -616,7 +632,7 @@ function remember(syncFarm=false){
         const fields=Object.keys(rows[0]||{});
         tables[k]=[fields,rows.map(r=>fields.map(f=>r[f]))];
       }
-      const raw=JSON.stringify({tables,notes,tf,hidden,photosEnabled});
+      const raw=JSON.stringify({tables,notes,tf,hidden,photosEnabled,bankUnits:bank.units,bankTab:bank.tab});
       sessionStorage.setItem(hubKey,raw);
       snapshot=raw;
       if(syncFarm){
@@ -651,6 +667,8 @@ function restoreImports(){
       });
     }
     if(!Object.keys(restored).length)return;
+    bank.units=state.bankUnits||{};
+    bank.tab=state.bankTab==='wallet'?'wallet':'cards';
     snapshot=raw;data=restored;demo=false;tf=valid(state.tf)?state.tf:0;
     notes=Array.isArray(state.notes)?state.notes:[];
     hidden=state.hidden===true;photosEnabled=state.photosEnabled===true;
@@ -671,7 +689,9 @@ async function loadFiles(files){
   try{
     const next=await ingest(files,demo?{}:data,{...L,label});
     if(demo){tf=0;sim={...defaults};selection=''}
-    demo=false; data=next.data; notes=next.notes;
+    
+    const hasBank=Object.keys(next.counts).some(k=>['wallet','payments','assets','cards'].includes(k));
+    demo=false; data=next.data; resetBank(Object.keys(next.counts)); notes=next.notes;
     search=query='';filter='all';source=Object.keys(next.counts)[0];limit=40;chart='income';
     if(next.counts.farm!==undefined)selection='';
     allWeeks=false;
@@ -682,6 +702,7 @@ async function loadFiles(files){
       ${synced?pair(tr('My Farm'),qty(P.th)+' TH · '+qty(P.w)+' W/TH','green'):''}
       ${next.counts.farm!==undefined||next.counts.ai!==undefined?photoSetting():''}
       ${notes.map(n=>`<p class="amber">${esc(showNote(n))}</p>`).join('')}
+      ${hasBank?btn('bankOpen',L.cards+' · '+L.wallet+' →','primary'):''}
       ${warnings()}${next.counts.wars!==undefined?btn('wars','Miner Wars →','primary'):''}
       ${P.items.length||next.counts.wars===undefined?btn('show',P.items.length?tr('My Farm')+' →':I.series.length?L.income+' →':L.data+' →','primary'):''}`);
   }catch(e){current.textContent=L.aborted+' '+e.message;current.className='red'}
@@ -717,6 +738,9 @@ document.addEventListener('click',e=>{
     case 'weeks':allWeeks=!allWeeks;render();if(!allWeeks)window.scrollTo(0,0);break;
     case 'group':filter=arg;search='';go('miners');break;
     case 'resetFilter':filter='all';search='';render();break;
+    case 'bankOpen':go('wallet');break;
+    case 'account':bank.tab=arg;if(!demo&&!storageFailed)remember();render();break;
+    case 'bankMore':bank.limit+=24;render();break;
     case 'source':source=arg;query='';limit=40;go('data');break;
     case 'miner':detail(P.items[+arg]);break;
     case 'simulate':selection='id'+P.items[+arg].id;sim.sale=0;go('lab');break;
@@ -724,12 +748,12 @@ document.addEventListener('click',e=>{
     case 'defaults':sim={...defaults};selection='';render();break;
     case 'report':report();break;
     case 'more':limit+=40;listRecords();break;
-    case 'remove':delete data[arg];selection='';remember(['farm','ai','buys'].includes(arg));refresh();uploader();break;
+    case 'remove':delete data[arg];resetBank([arg]);selection='';remember(['farm','ai','buys'].includes(arg));refresh();uploader();break;
     case 'show':go(P.items.length?'home':I.series.length?'income':'data');break;
     case 'clear':case 'demo':
       if(Object.keys(data).length&&!confirm(L.confirm))break;
       photosEnabled=false;
-      demo=cmd==='demo';data=demo?example():{};tf=demo?20:0;notes=[];remember();
+      resetBank(['wallet','cards']);bank.units={};demo=cmd==='demo';data=demo?example():{};tf=demo?20:0;notes=[];remember();
       search=query=selection='';filter='all';sim={...defaults};refresh();go(demo?'home':'data');break;
   }
 });
@@ -749,6 +773,12 @@ document.addEventListener('change',e=>{
     photosEnabled=e.target.checked;if(!demo)remember();
     render();
     return;
+  }
+  if(id==='bankMonth'||id==='bankCard'){
+    bank[id==='bankMonth'?'month':'card']=value;bank.limit=12;render();return;
+  }
+  if(/^walletUnit\d+$/.test(id)){
+    bank.units['id:'+data.wallet[Number(id.slice(10))]['Wallet ID']]=value;remember();render();$(id)?.focus({preventScroll:true});return;
   }
   if(id==='currency'){unit=value;render()}
   if(id==='source'){source=value;query='';limit=40;render()}

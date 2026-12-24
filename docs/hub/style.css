@@ -391,3 +391,41 @@ header{background:#11131c}
  #hubQuotes b{font-size:14px}
  #hubFarm small{font-size:11px}
 }
+
+/* Wallet and card statements use their original currencies. */
+.account-tabs{width:fit-content;margin:0 0 16px}
+.account-tabs button{min-height:42px;padding:8px 24px;font-size:14px}
+.bank .grid{align-items:start}
+.bank-side{display:grid;min-width:0;gap:16px}
+.bank .card-balance{background:radial-gradient(ellipse at 100% 0%,#513d85a8,transparent 72%),linear-gradient(125deg,#211c39,#181825);border-color:#453869}
+.bank :is(.pair,.wallet-line,.bank-payment){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;overflow-wrap:anywhere;border-bottom:1px solid #ffffff14}
+.bank :is(.bank-payment,.wallet-line)>div{min-width:0;flex:1}
+.bank .bank-payment>div+div{text-align:end}
+.bank .bank-payment b,.wallet-line b{font-size:14px;font-weight:600;unicode-bidi:isolate}
+.bank small{margin-top:4px}
+.bank .link{min-height:44px;margin-top:8px}
+.bank .pair b{min-width:0;max-width:65%;text-align:end;unicode-bidi:isolate}
+.bank summary{cursor:pointer;padding:12px 0;color:#d4c6fa;font-size:14px;overflow-wrap:anywhere}
+.bank details{border-bottom:1px solid var(--line)}
+.bank select{display:block;color:var(--white);background:#101119;border:1px solid #383a50;border-radius:10px;padding:10px;min-height:44px;font-size:16px;max-width:100%}
+.bank-filters,.bank .summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.bank-filters label{font-size:13px;color:var(--muted)}
+.bank-filters select{width:100%;margin-top:6px}
+.bank .summary>div{background:#20222f;border-radius:13px;padding:12px}
+.bank .summary>div:first-child{background:linear-gradient(120deg,#38295a,#29233f)}
+.bank .summary small{margin:0 0 5px}
+.bank .summary strong{font-size:clamp(18px,2vw,24px)}
+.bank .bank-payment+button{margin-top:14px}
+@media(max-width:760px){
+ .bank .grid{display:flex;flex-direction:column}
+ .bank .grid>*{width:100%}
+ .bank article{padding:16px}
+ .bank-side{gap:14px}
+ .bank .summary,.bank-filters{gap:8px}
+ .bank .summary>div{padding:10px}
+ .bank .bank-payment b{font-size:13px}
+}
+.bank-meter{height:3px;background:#282937;border-radius:4px;overflow:hidden}
+.bank-meter i{display:block;height:100%;background:var(--accent)}
+@media(max-width:760px){.wallet-total{order:-1}}
+@media(min-width:1181px){#sections{gap:12px}#sections a{font-size:13px;gap:5px}}
