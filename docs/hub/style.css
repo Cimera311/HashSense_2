@@ -429,3 +429,51 @@ header{background:#11131c}
 .bank-meter i{display:block;height:100%;background:var(--accent)}
 @media(max-width:760px){.wallet-total{order:-1}}
 @media(min-width:1181px){#sections{gap:12px}#sections a{font-size:13px;gap:5px}}
+
+/* Mining history, per-miner forecast and independent Miner Wars history */
+.income-switch{width:fit-content;max-width:100%;margin-bottom:16px;border:1px solid var(--line);padding:4px}
+.income-switch button{min-height:42px;font-size:14px;white-space:normal;flex:1 1 auto;padding:9px 22px;overflow-wrap:anywhere}
+.income-switch+.income-switch{background:none;border:0;padding:0;gap:8px;margin-block:-6px 16px}
+.income-switch+.income-switch button{padding:7px 12px;font-size:13px}
+.income-switch+.income-switch .selected{background:#242534;color:#fff}
+.rp-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.rp-grid>*{min-width:0}
+.rp-form .inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rp-form :is(label,summary){display:block;font-size:14px;color:#c7c9dc;overflow-wrap:anywhere}
+.rp-form select{display:block;width:100%;margin-top:7px}
+.rp-form summary{display:list-item;cursor:pointer;color:var(--accent);padding-block:14px}
+.rp-form .between,.rp-log .between,.rp-inventory .between{flex-wrap:wrap}
+.rp-form .link{min-height:40px;text-align:start}
+.rp-form .between+small,.rp-summary>small{line-height:1.55}
+.rp-summary{height:100%;background:radial-gradient(ellipse at 98% 0%,#4e387a80,transparent 58%),linear-gradient(130deg,#201d34,#161720 85%);border-color:#403652}
+.rp-summary .big{margin:6px 0 20px;font-size:clamp(32px,4vw,48px)}
+.rp-summary>small:last-of-type{margin-top:14px}
+.rp-split{display:flex;justify-content:space-between;gap:14px;overflow-wrap:anywhere}
+.rp-split>div:last-child{text-align:end}
+.rp-split b{display:block;font-size:18px;margin-top:3px}
+.rp-track{height:7px;border-radius:8px;overflow:hidden;background:#efb473;margin:12px 0}
+.rp-track i{height:100%;display:block;background:var(--green)}
+.rp-inventory{margin-block:18px}
+.rp-inventory select{max-width:56%}
+.rp-miner{border-bottom:1px solid var(--line)}
+.rp-miner:last-child{border-bottom:none}
+.rp-miner summary{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,33%) auto;gap:12px;align-items:center;cursor:pointer;padding:15px 0;font-weight:600;overflow-wrap:anywhere}
+.rp-miner summary::-webkit-details-marker{display:none}
+.rp-miner summary small{margin-top:4px;font-weight:400}
+.rp-miner[open] summary>svg{transform:rotate(180deg)}
+.rp-miner[open]{padding-bottom:10px}
+.rp-list{max-height:430px;overflow:auto}
+.rp-log .pair b{flex:none}
+.rp-log .link{min-height:44px}
+@media(max-width:760px){
+ .income-switch{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .income-switch button{padding:8px 4px;line-height:1.25}
+ .rp-grid{grid-template-columns:minmax(0,1fr)}
+ .rp-grid .inputs{gap:10px}
+ .rp-grid label{font-size:13px}
+ .rp-miner summary{font-size:13px;gap:7px}
+ .rp-miner .rig{width:32px;height:32px}
+ .rp-miner small{font-size:12px}
+ .rp-split b{font-size:16px}
+ .rp-inventory{margin-block:14px}
+}

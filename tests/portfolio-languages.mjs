@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as D from '../docs/hub/data.js';
+import {forecast,protectionLog,copy} from '../docs/hub/tomorrow.js';
 import {accounts} from '../docs/hub/accounts.js';
 import {messages} from '../docs/hub/messages.js';
 const read=p=>fs.readFileSync(new URL('../docs/'+p,import.meta.url),'utf8');
@@ -19,7 +20,7 @@ const el=id=>{
  if(!elements.has(id))elements.set(id,{style:{},setAttribute(){},querySelector:el,showModal(){},close(){},clientWidth:360,clientHeight:180});
  return elements.get(id);
 };
-const context=vm.createContext({...D,accounts,window,messages,sessionStorage,navigator:{languages:['de']},URL,URLSearchParams,history:{replaceState(){}},
+const context=vm.createContext({...D,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,navigator:{languages:['de']},URL,URLSearchParams,history:{replaceState(){}},
  location:{search:'?lang=de',hash:'#home',href:'https://hashfarm.me/portfolio-hub.html'},
  document:{body:{classList:{toggle(){}}},getElementById:el,documentElement:{},querySelector:el,querySelectorAll:()=>[],addEventListener(){}}});
 const run=cmd=>vm.runInContext(cmd,context);
@@ -119,7 +120,7 @@ for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculat
  assert.ok(back);
  assert.equal(localStorage.hfDemo3,'[600,15,0]');
 }
-const returning=vm.createContext({...D,accounts,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history});
+const returning=vm.createContext({...D,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history});
 const rerun=cmd=>vm.runInContext(cmd,returning);
 rerun(source+'\nrefresh()');
 assert.ok(rerun('!demo&&P.th===40&&P.w===18&&P.tf===2&&data.wars.length===1&&hidden&&photosEnabled'));
@@ -153,7 +154,7 @@ window.HashFarmPrices={create:()=>prices};
 el('hubQuotes').children=['btc','gmt','sat'].map(el);
 values.set('hfHubFarm','[1010,17.1]');
 let prefs='[250,15,12]';
-const strip=vm.createContext({...D,accounts,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history,
+const strip=vm.createContext({...D,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history,
  localStorage:{getItem:k=>k==='hfDemo3'?prefs:null,setItem:(k,v)=>{assert.equal(k,'hfDemo3');prefs=v}}});
 const evaluate=cmd=>vm.runInContext(cmd,strip);
 evaluate(source);
@@ -206,3 +207,34 @@ assert.equal(run("bank.units['id:42']"),'ETH');
 run("data={};resetBank(['wallet'])");
 assert.equal(run('Object.keys(bank.units).length'),0);
 console.log('Cards & Wallet in all languages, privacy and currency labels OK');
+
+prices.rates[0]={value:60000,at:current,source:'Test'};
+strip.location.hash='#income';
+strip.testData={
+ farm:[{'Miner ID':'1','Miner Name':'Miner <A>',Hashrate:'10','Energy Efficiency':'12',Unit:'TH'},
+       {'Miner ID':'2','Miner Name':'Miner B',Hashrate:'10','Energy Efficiency':'30',Unit:'TH'}],
+ detail:[{'NFT ID':'1',Datum:'2026-10-12','BTC Einnahme (value)':'0','Reward Protection':'ja'}],
+ wars:[{'Wars Woche Ende':'2026-10-14','Total Reward (BTC)':'0,00007',Status:'exported'}]
+};
+for(const code of languages){
+ strip.langCode=code;
+ assert.equal(copy[code].split('|').length,10);
+ evaluate("applyLanguage(langCode);hidden=false;resetIncome();data=testData;refresh()");
+ assert.match(el('screen').innerHTML,/rpMethod/);
+ assert.doesNotMatch(el('screen').innerHTML,/source-wars|Miner <A>/);
+ assert.equal(evaluate("estimate().r.stopped"),1);
+ evaluate("edits.btc='120000';updateForecast()");
+ assert.equal(evaluate("estimate().r.stopped"),0);
+ evaluate("forecastFilter='paused';updateForecast()");
+ assert.ok(el('rpRows').innerHTML.includes(messages[code].noResults));
+ evaluate("miningView='history';render()");
+ assert.match(el('screen').innerHTML,/rpDay/);
+ assert.ok(el('screen').innerHTML.includes(copy[code].split('|')[4]));
+ evaluate("incomeMode='wars';render()");
+ assert.match(el('screen').innerHTML,/source-wars/);
+ assert.doesNotMatch(el('screen').innerHTML,/rpDay|rpMethod/);
+ evaluate("incomeMode='mining';miningView='tomorrow';hidden=true;render()");
+ assert.doesNotMatch(el('screen').innerHTML,/rpMethod|rp-miner/);
+ check();
+}
+console.log('Income switch, preview, historical protection, privacy and filters in all 20 languages OK');

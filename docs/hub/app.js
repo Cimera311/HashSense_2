@@ -1,3 +1,4 @@
+import {forecast,protectionLog,copy} from './tomorrow.js?v=1';
 import {accounts} from './accounts.js?v=1';
 import {schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=photos1';
 
@@ -135,7 +136,7 @@ const cash=(v,u)=>valid(v)?(['USD','EUR'].includes(u)?v.toLocaleString(locale,{s
 const money=v=>cash(v*factor,unit);
 const usd=v=>cash(v,'USD');
 function refresh(){
-  P=portfolio(data,tf); I=income(data);
+  P=portfolio(data,tf); I=income(data); log=protectionLog(data.detail);
   for(const [k,map] of Object.entries(rates)){
     const d=[...map.keys()].sort().at(-1);
     latest[k]={d,v:map.get(d)};
@@ -146,7 +147,10 @@ function refresh(){
 // Display exactly the profile shared with both calculators. Portfolio valuations
 // continue to use transaction-date rates and the actual imported inventory.
 const priceNames=['BTC','GMT','SAT/TH'];
-const feed=window.HashFarmPrices?.create(paintQuotes);
+const feed=window.HashFarmPrices?.create((i)=>{
+  paintQuotes();
+  if((i!==undefined||!feed.running)&&route()==='income')updateForecast();
+});
 let sessionProfile=null;
 function headerFarm(){
   let storedFarm=null,imported=null;
@@ -193,6 +197,7 @@ function saveProfile(){
   }catch{}
   try{sessionStorage.removeItem('hfHubFarm')}catch{}
   paintProfile();
+  if(route()==='income')updateForecast();
   $('hfSaveNote').textContent=note;
 }
 function quoteInfo(i){
@@ -355,7 +360,7 @@ function graph(){
       if(iso(d)&&valid(v))costs.set(d,(costs.get(d)||0)+v*factor);
     }
   }
-  capital=!!costs.size&&(chart==='cost'||!I.series.length);
+  capital=!!costs.size&&(route()!=='income'||I.series.length>0)&&(chart==='cost'||!I.series.length);
   let balance=0;
   const series=capital?[...costs].sort(([a],[b])=>a.localeCompare(b)).map(([d,v])=>[d,balance+=v]):I.series;
   const last=series.at(-1)?.[0];
@@ -466,20 +471,137 @@ function warsPanel(){
     ${skipped?'<p class="amber">'+L.skipped+' · '+skipped+'</p>':''}
     </article>`;
 }
+let incomeMode='',miningView='',historyDay='',log=new Map(),forecastFilter='all',edits={},method='gmt';
+function resetIncome(){
+  incomeMode=miningView=historyDay='';
+  forecastFilter='all';edits={};method='gmt';
+}
+function incomeLabels(){
+  const [mining,history,tomorrow,earning,paused,saved,before,help,off,exported]=copy[lang].split('|');
+  return {mining,history,tomorrow,earning,paused,saved,before,help,off,exported};
+}
+function incomeSwitch(cmd,keys,chosen){
+  return `<div class="segments income-switch">${Object.entries(keys).map(([k,name])=>
+    `<button data-do="${cmd}-${k}" aria-pressed="${chosen===k}" class="${chosen===k?'selected':''}">${name}</button>`).join('')}</div>`;
+}
 function earnings(){
-  const panel=data.wars?warsPanel():'';
-  if(data.wars&&!I.series.length&&!I.byMiner.size)return panel;
+  const t=incomeLabels();
+  const mode=incomeMode||(data.wars?.length&&!I.series.length&&!log.size&&!P.btc.length?'wars':'mining');
+  const top=incomeSwitch('incomeMode',{mining:t.mining,wars:'Miner Wars'},mode);
+  if(mode==='wars')return top+(data.wars?.length?warsPanel():`<article>${empty(L.importCSV+' · Miner Wars')}</article>`);
+  const view=miningView||(!P.btc.length&&(I.series.length||log.size)?'history':'tomorrow');
+  return top+incomeSwitch('miningView',{history:t.history,tomorrow:t.tomorrow},view)+
+    (view==='history'?miningHistory(t):tomorrowView(t));
+}
+function dailyProtection(t){
+  const dates=[...log.keys()].sort().reverse();
+  if(!dates.length)return `<article><h2>${L.protection}</h2>${empty(L.importCSV+' · Income Detail')}</article>`;
+  if(!log.has(historyDay))historyDay=dates[0];
+  const rows=[...log.get(historyDay).values()].sort((a,b)=>Number(b.paused)-Number(a.paused));
+  const stopped=rows.filter(m=>m.paused===true).length;
+  const known=rows.filter(m=>m.paused!==null).length;
+  return `<article class="rp-log"><div class="between"><h2>${L.protection}</h2>
+    <select aria-label="${t.exported}" id="rpDay">${options(Object.fromEntries(dates.map(d=>[d,short(d)])),historyDay)}</select></div>
+    <p>${t.exported} · Income Detail · ${L.incomeNote}</p>
+    ${known?pair(t.paused,stopped+' / '+known,'amber'):''}
+    ${known<rows.length?pair(L.missing,rows.length-known):''}
+    <div class="private rp-list">${rows.map(m=>`<div class="pair"><span>${esc(m.name)}<small>#${esc(m.id)}${m.h>0?' · '+qty(m.h)+' TH':''}${m.w>0?' · '+qty(m.w)+' W/TH':''}</small></span>
+      <b>${qty(m.sat,4)} sat<small class="${m.paused?'amber':''}">${m.paused===null?L.missing:m.paused?t.paused:m.sat>0?t.earning:'–'}</small></b></div>`).join('')}</div>
+    ${btn('source-detail',L.raw+' ↗','link')}</article>`;
+}
+function miningHistory(t){
   const ranked=[...I.byMiner].sort((a,b)=>b[1]-a[1]);
-  return `<div class="grid">${panel}${graph()}
+  return `<div class="grid">${graph()}
     <article><h2>${L.income+" · BTC"}</h2>${I.series.length?`
       ${pair(L.days,I.series.length)}
       ${pair(L.total,fmt(sum(I.series,p=>p[1])/1e8,8)+' BTC')}
       ${pair(L.last,fmt(I.series.at(-1)[1],0)+' sat')}
       <p>${label(I.main)} · ${L.incomeNote}</p>
       ${I.skipped?L.skipped+' · '+I.skipped:''}`:empty(L.missing+' · Income CSV')}</article>
-    ${data.wars?'':`<article><h2>Miner Wars</h2>${empty(L.importCSV+' · Miner Wars')}</article>`}
+    ${dailyProtection(t)}
     <article><h2>${L.perMiner}</h2>${ranked.length?`<p>${L.details+" · TOP 8"}</p>${ranked.slice(0,8).map(([id,v])=>pair('#'+esc(id),fmt(v,0)+' sat')).join('')}${btn('source-detail',L.details,'link')}`:empty(L.importCSV+' · Income Detail')}</article>
     </div>`;
+}
+function scenarioValues(){
+  const q=feed?.rates;
+  const base={btc:q?.[0]?.value,gmt:q?.[1]?.value,sat:q?.[2]?.value,
+    power:defaults.power,fee:defaults.fee,discount:method==='btc'?0:headerFarm().values[2]};
+  return Object.fromEntries(Object.keys(base).map(k=>[k,edits[k]??String(base[k]??'').replace('.',decimal)]));
+}
+function tomorrowView(t){
+  if(!P.btc.length)return `<article>${empty(L.importCSV+' · Current Miners (TH, W/TH)')}</article>`;
+  if(hidden)return `<article>${empty(L.show,'privacy',L.show)}</article>`;
+  const values=scenarioValues();
+  const labels={...fields,gmt:'GMT · USD'};
+  const input=k=>`<label>${labels[k]}<input id="rp-${k}" value="${esc(values[k])}" inputmode="decimal" autocomplete="off" placeholder="${L.missing}"></label>`;
+  const date=short(day(Date.now()+86400000));
+  return `<div class="grid rp-grid">
+    <article class="rp-form"><div class="between"><h2>${tr('Simulation')}</h2>${btn('rpReset',tr('Reset calculator'),'link')}</div>
+      <small>${date} · UTC · Current Miners</small>
+      <div class="inputs">${['btc','sat','discount'].map(input).join('')}${method==='btc'?'':input('gmt')}</div>
+      <label>${tr('Pay maintenance in')}<select id="rpMethod">${options({gmt:'GMT · '+L.protection,btc:'BTC · '+L.protection,unprotected:'GMT · '+t.off},method)}</select></label>
+      <details><summary>${tr('Electricity')} &amp; ${tr('Service')}</summary><div class="inputs">${input('power')}${input('fee')}</div></details>
+      <small>${t.help} ${L.risk}</small>
+    </article>
+    <div id="rpResult" aria-live="polite">${tomorrowResult(t)}</div>
+  </div>
+  <article class="rp-inventory"><div class="between"><h2>${L.perMiner}</h2>
+    <select id="rpFilter" aria-label="${L.protection}">${options({all:L.all,paused:L.protection,active:method==='unprotected'?tr('BTC received'):t.earning},forecastFilter)}</select></div>
+    <div id="rpRows">${tomorrowRows(t)}</div></article>`;
+}
+function estimate(){
+  const p={method,...Object.fromEntries(Object.entries(scenarioValues()).map(([k,v])=>[k,number(v)]))};
+  return {p,r:forecast(P.btc,p)};
+}
+function tomorrowResult(t){
+  const {p,r}=estimate();
+  if(!r&&feed?.running&&(!p.btc||!p.sat)&&!('btc' in edits||'sat' in edits))return `<article class="rp-summary">${L.loading}</article>`;
+  if(!r)return `<article class="rp-summary"><p class="amber">${L.positive} ${tr('Discount')} · 0–31 %</p></article>`;
+  const skipped=P.items.length-r.rows.length;
+  const share=r.activeTH/P.th*100;
+  const gmt=method!=='btc';
+  const display=unit==='BTC'?cash(r.net/p.btc,'BTC'):
+    unit==='GMT'&&p.gmt>0?cash(r.net/p.gmt,'GMT'):money(r.net);
+  const caption=unit==='USD'?'':usd(r.net)+' · ';
+  const meterLabel=method==='unprotected'?tr('BTC received'):t.earning;
+  const cost=gmt?(r.fee===0?'0 GMT':p.gmt>0?qty(r.fee/p.gmt,5)+' GMT':'GMT · '+L.missing)+' · '+usd(r.fee):qty(r.fee*1e8/p.btc,2)+' sat';
+  return `<article class="rp-summary">
+    <small>${tr('Net profit')} · ${t.tomorrow} · ${caption}${unit}</small>
+    <div class="big ${color(r.net)}">${display}</div>
+    <div class="rp-split"><div><small>${meterLabel} · ${r.active}</small><b>${qty(r.activeTH)} TH</b></div>
+    <div><small>${t.paused} · ${r.stopped}</small><b class="amber">${qty(r.stoppedTH)} TH</b></div></div>
+    <div class="rp-track"><i style="width:${share}%"></i></div>
+    ${pair(tr('Gross rewards'),usd(r.gross))}
+    ${pair(tr('Maintenance'),cost)}
+    ${pair(tr('BTC received'),qty(r.paidSat,2)+' sat','green')}
+    ${r.stopped?pair(t.saved,usd(r.avoided),'amber'):''}
+    ${method==='unprotected'?'':`<small>${L.protection} · ${tr('Gross rewards')} ≤ ${tr('Maintenance')} → 0 sat · 0 ${gmt?'GMT':'BTC'}</small>`}
+    <small>${tr(gmt?'Maintenance paid separately in GOMINING (GMT). Net profit already includes this cost.':'Maintenance already deducted from BTC received.')}</small>
+    ${skipped?`<p>${L.skipped} · ${skipped} (AI / TH / W/TH)</p>`:''}</article>`;
+}
+function tomorrowRows(t){
+  const {r}=estimate();
+  if(!r)return L.missing;
+  return r.rows.filter(x=>forecastFilter==='all'||x.paused===(forecastFilter==='paused')).map(x=>{
+    const m=x.miner;
+    return `<details class="rp-miner"><summary>${rig(m)}<span>${esc(m.name)}<small>#${esc(m.id)} · ${qty(m.h)} TH · ${qty(m.w)} W/TH</small></span>
+      <span class="right"><b class="${x.paused?'amber':color(x.net)}">${x.paused?L.protection:fmt(x.net,4)+' $'}</b><small>${qty(x.paidSat,2)} sat</small></span>${icon('down',15)}</summary>
+      ${pair(L.breakEven+' · BTC',usd(x.be))}
+      ${pair(tr('Gross rewards')+(x.paused?' · '+t.before:''),fmt(x.nominalGross,5)+' $')}
+      ${pair(tr('Maintenance')+(x.paused?' · '+t.before:''),fmt(x.nominalFee,5)+' $')}
+      ${x.paused?pair(tr('Maintenance'),'0 $'):''}
+      ${pair(tr('Net profit'),fmt(x.net,5)+' $')}</details>`;
+  }).join('')||`<p>${L.noResults}</p>`;
+}
+function updateForecast(){
+  if(hidden||!$('rp-btc')||!$('rpResult')||!$('rpRows'))return;
+  const values=scenarioValues();
+  for(const [k,v] of Object.entries(values)){
+    const el=$('rp-'+k);
+    if(el&&document.activeElement!==el&&!(k in edits))el.value=v;
+  }
+  $('rpResult').innerHTML=tomorrowResult(incomeLabels());
+  $('rpRows').innerHTML=tomorrowRows(incomeLabels());
 }
 function miners(){
   return `<article><div class="between"><h2>${L.miners+" ·"} ${P.items.length}</h2>${btn('report',icon('download')+' '+L.report,'link')}</div>
@@ -695,6 +817,7 @@ async function loadFiles(files){
     search=query='';filter='all';source=Object.keys(next.counts)[0];limit=40;chart='income';
     if(next.counts.farm!==undefined)selection='';
     allWeeks=false;
+    if(['farm','detail','daily','wars'].some(k=>k in next.counts))resetIncome();
     const synced=remember(['farm','ai','buys'].some(k=>Object.hasOwn(next.counts,k)));
     refresh();
     openModal(L.done,`<p>${L.local} · ${tabHint()}</p>
@@ -703,7 +826,10 @@ async function loadFiles(files){
       ${next.counts.farm!==undefined||next.counts.ai!==undefined?photoSetting():''}
       ${notes.map(n=>`<p class="amber">${esc(showNote(n))}</p>`).join('')}
       ${hasBank?btn('bankOpen',L.cards+' · '+L.wallet+' →','primary'):''}
-      ${warnings()}${next.counts.wars!==undefined?btn('wars','Miner Wars →','primary'):''}
+      ${warnings()}
+      ${next.counts.farm&&P.btc.length?btn('miningIncome-tomorrow',incomeLabels().tomorrow+' →','primary'):''}
+      ${next.counts.daily||next.counts.detail?btn('miningIncome-history',incomeLabels().mining+' →','primary'):''}
+      ${next.counts.wars!==undefined?btn('wars','Miner Wars →','primary'):''}
       ${P.items.length||next.counts.wars===undefined?btn('show',P.items.length?tr('My Farm')+' →':I.series.length?L.income+' →':L.data+' →','primary'):''}`);
   }catch(e){current.textContent=L.aborted+' '+e.message;current.className='red'}
   finally{busy=false}
@@ -734,7 +860,11 @@ document.addEventListener('click',e=>{
     }
     case 'period':period=+arg;render();break;
     case 'chart':chart=capital?'income':'cost';render();break;
-    case 'wars':go('income');break;
+    case 'wars':incomeMode='wars';go('income');break;
+    case 'incomeMode':incomeMode=arg;render();break;
+    case 'miningView':miningView=arg;chart='income';render();break;
+    case 'rpReset':edits={};method='gmt';forecastFilter='all';render();break;
+    case 'miningIncome':incomeMode='mining';miningView=arg;chart='income';go('income');break;
     case 'weeks':allWeeks=!allWeeks;render();if(!allWeeks)window.scrollTo(0,0);break;
     case 'group':filter=arg;search='';go('miners');break;
     case 'resetFilter':filter='all';search='';render();break;
@@ -748,12 +878,12 @@ document.addEventListener('click',e=>{
     case 'defaults':sim={...defaults};selection='';render();break;
     case 'report':report();break;
     case 'more':limit+=40;listRecords();break;
-    case 'remove':delete data[arg];resetBank([arg]);selection='';remember(['farm','ai','buys'].includes(arg));refresh();uploader();break;
+    case 'remove':if(['farm','detail','daily','wars'].includes(arg))resetIncome();delete data[arg];resetBank([arg]);selection='';remember(['farm','ai','buys'].includes(arg));refresh();uploader();break;
     case 'show':go(P.items.length?'home':I.series.length?'income':'data');break;
     case 'clear':case 'demo':
       if(Object.keys(data).length&&!confirm(L.confirm))break;
       photosEnabled=false;
-      resetBank(['wallet','cards']);bank.units={};demo=cmd==='demo';data=demo?example():{};tf=demo?20:0;notes=[];remember();
+      resetIncome();resetBank(['wallet','cards']);bank.units={};demo=cmd==='demo';data=demo?example():{};tf=demo?20:0;notes=[];remember();
       search=query=selection='';filter='all';sim={...defaults};refresh();go(demo?'home':'data');break;
   }
 });
@@ -762,6 +892,9 @@ $('modal').ondragover=e=>e.preventDefault();
 $('modal').ondrop=e=>{e.preventDefault();if($('drop'))loadFiles([...e.dataTransfer.files])};
 document.addEventListener('input',e=>{
   const {id,value}=e.target;
+  if(/^rp-(btc|sat|discount|power|fee|gmt)$/.test(id)){
+    edits[id.slice(3)]=value;updateForecast();return;
+  }
   if(id==='search'){search=value;listMiners()}
   if(id==='query'){query=value;limit=40;listRecords()}
   if(id.startsWith('p-')){sim[id.slice(2)]=value;calculate()}
@@ -780,6 +913,12 @@ document.addEventListener('change',e=>{
   if(/^walletUnit\d+$/.test(id)){
     bank.units['id:'+data.wallet[Number(id.slice(10))]['Wallet ID']]=value;remember();render();$(id)?.focus({preventScroll:true});return;
   }
+  if(id==='rpDay'){historyDay=value;render();return}
+  if(id==='rpFilter'){forecastFilter=value;$('rpRows').innerHTML=tomorrowRows(incomeLabels());return}
+  if(id==='rpMethod'){
+    if((value==='btc')!==(method==='btc'))delete edits.discount;
+    method=value;forecastFilter='all';render();return;
+  }
   if(id==='currency'){unit=value;render()}
   if(id==='source'){source=value;query='';limit=40;render()}
   if(id==='sort'){sort=value;listMiners()}
@@ -790,13 +929,13 @@ restoreImports();
 // Back/forward cache may hold an older copy after another Hub visit in this tab.
 window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
-  paintProfile();paintQuotes();
+  paintProfile();paintQuotes();if(route()==='income')render();
   if(storageFailed)return;
   try{
     if(sessionStorage.getItem(hubKey)!==snapshot)location.reload();
   }catch{}
 });
-window.addEventListener('storage',e=>{if(!e.key||e.key==='hfDemo3')paintProfile()});
+window.addEventListener('storage',e=>{if(!e.key||e.key==='hfDemo3'){paintProfile();if(route()==='income')updateForecast()}});
 window.onhashchange=()=>{$('modal').close();render();window.scrollTo(0,0)};
 window.onresize=()=>{if($('plot'))draw()};
 refresh();
