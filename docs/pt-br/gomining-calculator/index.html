@@ -75,7 +75,8 @@ input[type=range]{direction:ltr}
 .hf-offer output{display:block;color:#a6f1db;font-size:16px;font-weight:600;margin:6px 0}
 .hf-offer .hf-action{display:inline-flex;max-width:100%;min-height:46px;align-items:center;gap:10px;padding:8px 14px;margin-top:8px;background:#32294c;color:#eee8ff;border:1px solid #625083;border-radius:12px;text-decoration:none;font-weight:600}
 .hf-offer .hf-action:hover,.hf-offer .hf-action:focus-visible{background:#483769}
-.hf-offer .hf-action svg{flex:none}
+.hf-action .miner-icon{position:relative;flex:none;width:52px;height:46px;filter:drop-shadow(0 2px 4px #130d2e99)}
+.hf-action .miner-icon img{position:absolute;left:-15px;top:-19px;width:80px;height:80px;max-width:none;clip-path:polygon(21% 34%,22% 31%,26% 28%,45% 26%,52% 25%,58% 26%,77% 31%,80% 34%,82% 40%,82% 66%,80% 70%,74% 72%,72% 75%,55% 80%,46% 80%,26% 76%,22% 74%,21% 70%)}
 .hf-offer .hf-action:after{content:"→"}
 [dir=rtl] .hf-offer .hf-action:after{content:"←"}
 #discount-preview{margin:0}
@@ -113,12 +114,7 @@ input[type=range]{direction:ltr}
     <span data-i="Net profit">Lucro líquido</span> · <span id="preview-period"></span>
     <output id="preview-net" dir="ltr"></output>
     <div data-offer="eligible">Para novos usuários elegíveis</div>
-    <a class="hf-action" data-promo href="/pt-br/gomining-promocode.html"><svg width="37" height="32" viewBox="0 0 42 36" fill="none" aria-hidden="true">
- <path d="M3 10 16 3h22L25 10Z" fill="#dbceff"/><path d="M25 10 38 3v22l-13 8Z" fill="#785fc5"/>
- <path d="m29 12 6-4m-6 8 6-4m-6 8 6-4m-6 8 6-4" stroke="#382d69" stroke-width="2"/>
- <rect x="2" y="9" width="24" height="24" rx="3" fill="#b69aff"/><circle cx="14" cy="21" r="9" fill="#201936"/>
- <g fill="#e1d7ff"><path d="M14 21q-10-3-3-7 4 0 3 7m0 0q3-10 7-3 0 4-7 3m0 0q10 3 3 7-4 0-3-7m0 0q-3 10-7 3 0-4 7-3"/><circle cx="14" cy="21" r="2"/></g>
- <circle cx="34" cy="25" r="2" fill="#78ffce"/></svg><span data-offer="first">Adquira seu primeiro minerador</span></a>
+    <a class="hf-action" data-promo href="/pt-br/gomining-promocode.html"><span class="miner-icon"><img src="/assets/mining/first-miner.webp" width="80" height="80" alt=""></span><span data-offer="first">Adquira seu primeiro minerador</span></a>
   </details>
   </div>
 </div>
