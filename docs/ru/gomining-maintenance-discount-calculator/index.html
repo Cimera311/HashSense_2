@@ -69,6 +69,16 @@ input[type=range]{direction:ltr}
 #market .network summary{cursor:pointer;display:list-item;list-style:revert;padding:9px 0;font-size:14px;line-height:1.5;min-height:40px}
 #market .network small{display:block;line-height:1.55}
 #market .network p{margin:6px 0 10px}
+.hf-offer{margin:14px 0 0;font-size:14px;line-height:1.45;color:#d9d6ec;overflow-wrap:anywhere}
+.hf-offer summary:after{flex:none}.hf-offer summary{cursor:pointer;padding:12px 0;color:#d5c2ff;font-weight:600;min-height:44px}
+.hf-offer[open]{padding-bottom:10px}
+.hf-offer output{display:block;color:#a6f1db;font-size:16px;font-weight:600;margin:6px 0}
+.hf-offer .hf-action{display:inline-flex;max-width:100%;min-height:46px;align-items:center;gap:10px;padding:8px 14px;margin-top:8px;background:#32294c;color:#eee8ff;border:1px solid #625083;border-radius:12px;text-decoration:none;font-weight:600}
+.hf-offer .hf-action:hover,.hf-offer .hf-action:focus-visible{background:#483769}
+.hf-offer .hf-action svg{flex:none}
+.hf-offer .hf-action:after{content:"→"}
+[dir=rtl] .hf-offer .hf-action:after{content:"←"}
+#discount-preview{margin:0}
 /* Discount-specific layout for the shared calculator theme. */
 .heading h1 { flex: 1; hyphens: auto; overflow-wrap: anywhere }
 .heading button { max-width: 42%; white-space: normal }
@@ -183,6 +193,13 @@ input[type=range]{direction:ltr}
     <div class="ctrl">
       <div class="row"><label for="vip">VIP</label><b id="rank"></b></div>
       <input id="vip" type="range" min="0" max="20" step="1" value="0">
+      <details class="hf-offer" id="discount-preview" ontoggle="if(this.open)paintDiscount()">
+        <summary>Platinum+ · <span data-i="Maintenance">Обслуживание</span></summary>
+        <div><bdi id="preview-rank" dir="ltr"></bdi> · <span data-i="Day">День</span></div>
+        <output id="preview-cost" dir="ltr"></output>
+        <div><span data-offer="eligible">Для новых пользователей при соблюдении условий</span> · <span data-offer="month">Месяц VIP Platinum+ бесплатно.</span> <span data-offer="deadline">У вас 30 дней с регистрации. Проверьте стоимость продления.</span></div>
+        <a class="hf-action" data-promo href="/ru/gomining-promocode.html"><span data-offer="activate">Как активировать Platinum+</span></a>
+      </details>
     </div>
     <div class="ctrl">
       <div class="row"><label for="service"><span data-i="Daily Service">Ежедневный сервис</span></label><b id="streak"></b></div>
@@ -244,9 +261,9 @@ input[type=range]{direction:ltr}
 <a data-locale="zh" lang="zh" hreflang="zh" href="https://hashfarm.me/zh/gomining-maintenance-discount-calculator/">简体中文</a>
 <a data-locale="hi" lang="hi" hreflang="hi" href="https://hashfarm.me/hi/gomining-maintenance-discount-calculator/">हिन्दी</a>
 <a data-locale="ar" lang="ar" hreflang="ar" href="https://hashfarm.me/ar/gomining-maintenance-discount-calculator/">العربية</a></details><script>window.hashfarmDescriptions={"en":"Estimate the GOMINING tokens needed for each maintenance discount and compare daily and monthly savings for your farm.","de":"Berechne den geschätzten GMT-Bedarf für jede Rabattstufe und die tägliche und monatliche Ersparnis deiner GoMining-Farm.","es":"Estima los GMT necesarios para cada descuento de mantenimiento de GoMining y el ahorro diario y mensual.","it":"Stima i GMT necessari per ogni sconto di manutenzione GoMining e il risparmio giornaliero e mensile.","fr":"Estimez les GMT requis pour chaque remise de maintenance GoMining et les économies par jour et par mois.","pt-BR":"Estime os GMT necessários para cada desconto de manutenção GoMining e a economia diária e mensal.","ru":"Оцените количество GMT для каждой скидки на обслуживание GoMining и экономию за день и месяц.","tr":"GoMining bakım indirimleri için gereken GMT miktarını ve günlük ve aylık tasarrufu hesaplayın.","pl":"Oszacuj liczbę GMT potrzebną do każdej zniżki GoMining oraz dzienne i miesięczne oszczędności.","nl":"Bereken hoeveel GMT je per GoMining-kortingsniveau nodig hebt en hoeveel je dagelijks en maandelijks bespaart.","uk":"Оцініть потребу в GMT для кожної знижки GoMining та економію за день і місяць.","ro":"Estimează necesarul de GMT pentru fiecare reducere GoMining și economiile zilnice și lunare.","cs":"Odhadněte potřebné množství GMT pro slevy na údržbu GoMining a denní i měsíční úspory.","id":"Perkirakan GMT untuk tiap diskon pemeliharaan GoMining serta penghematan harian dan bulanan.","vi":"Ước tính GMT cần cho từng mức giảm phí bảo trì GoMining và số tiền tiết kiệm mỗi ngày và tháng.","ja":"GoMiningの各割引に必要なGMTと1日・1か月の節約額を試算します。","ko":"GoMining 유지비 할인 단계별 필요 GMT와 일일 및 월간 절감액을 추정하세요.","zh":"估算 GoMining 各档维护费折扣所需的 GMT 和每日、每月节省的费用。","hi":"GoMining की हर रखरखाव छूट के लिए आवश्यक GMT और दैनिक व मासिक बचत का अनुमान लगाएँ।","ar":"قدّر كمية GMT المطلوبة لكل خصم صيانة في GoMining والتوفير اليومي والشهري."}</script></main>
-<!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-hf="0" href="/ru/about/">О HashFarm</a><a data-hf="1" href="/imprint.html">Правовая информация</a><a data-hf="2" href="/privacy-policy.html">Конфиденциальность</a><a data-hf="3" href="/terms-of-service.html">Условия использования</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Контакты</a></div><div class="hf-note">HashFarm — независимый проект. Оценки не являются инвестиционной рекомендацией. Мы можем получать комиссию по реферальным ссылкам.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
-<script src="/scripts/info-labels.js"></script>
-<dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><a href="/ru/gomining-calculator/" id="miningLink"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i="Mining Calculator">Калькулятор майнинга</span></a><a id="portfolioLink" href="/ru/gomining-portfolio/"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7H21V21H3ZM8 7V3h8v4M3 13h18M12 11v4"/></svg><span>Portfolio Hub</span></a><a href="/ru/gomining-maintenance-discount-calculator/" id="discountLink" aria-current="page"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i="Maintenance Discount Calculator">Калькулятор скидки на обслуживание</span></a><a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a><a id="toolsLink" href="/exports/en.html"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>GoMining Exports</span></a><a id="supportLink" href="/support.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg><span>Support Us</span></a><a id="promoLink" href="/ru/gomining-promocode.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM9 5v3m0 3v2m0 3v3"/></svg><span>Промокод GoMining</span></a><footer><!-- hf:drawer --><a data-hf="0" href="/ru/about/">О HashFarm</a><a data-hf="1" href="/imprint.html">Правовая информация</a><a data-hf="2" href="/privacy-policy.html">Конфиденциальность</a><a data-hf="3" href="/terms-of-service.html">Условия использования</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Контакты</a><!-- /hf:drawer --></footer></dialog>
+<!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-promo href="/ru/gomining-promocode.html"><span data-offer="title">Промокод GoMining</span></a><a data-hf="0" href="/ru/about/">О HashFarm</a><a data-hf="1" href="/imprint.html">Правовая информация</a><a data-hf="2" href="/privacy-policy.html">Конфиденциальность</a><a data-hf="3" href="/terms-of-service.html">Условия использования</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Контакты</a></div><div class="hf-note">HashFarm — независимый проект. Оценки не являются инвестиционной рекомендацией. Мы можем получать комиссию по реферальным ссылкам.</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
+<script src="/scripts/info-labels.js?v=offers1"></script>
+<dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><a href="/ru/gomining-calculator/" id="miningLink"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i="Mining Calculator">Калькулятор майнинга</span></a><a id="portfolioLink" href="/ru/gomining-portfolio/"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7H21V21H3ZM8 7V3h8v4M3 13h18M12 11v4"/></svg><span>Portfolio Hub</span></a><a href="/ru/gomining-maintenance-discount-calculator/" id="discountLink" aria-current="page"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i="Maintenance Discount Calculator">Калькулятор скидки на обслуживание</span></a><a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a><a id="toolsLink" href="/exports/en.html"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>GoMining Exports</span></a><a id="supportLink" href="/support.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg><span>Support Us</span></a><a id="promoLink" href="/ru/gomining-promocode.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM9 5v3m0 3v2m0 3v3"/></svg><span data-offer="title">Промокод GoMining</span></a><footer><!-- hf:drawer --><a data-hf="0" href="/ru/about/">О HashFarm</a><a data-hf="1" href="/imprint.html">Правовая информация</a><a data-hf="2" href="/privacy-policy.html">Конфиденциальность</a><a data-hf="3" href="/terms-of-service.html">Условия использования</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">Контакты</a><!-- /hf:drawer --></footer></dialog>
 <script src="/scripts/hashfarm-i18n.js?v=prices2"></script>
 <script src="/scripts/hashfarm-prices.js?v=2"></script>
 <script src="/scripts/hashfarm-calculations.js"></script>
@@ -272,6 +289,10 @@ locale=i18n.meta[lang].locale
 document.documentElement.dir=i18n.meta[lang].dir
 document.documentElement.lang=lang
 const info=window.hfInfoLabels?.[lang]
+if(info?.offer){
+ document.querySelectorAll('[data-offer]').forEach(el=>el.textContent=info.offer[el.dataset.offer])
+ document.querySelectorAll('#promoLink,[data-promo]').forEach(el=>el.href=info.offer.url)
+}
 if(info){
  document.querySelectorAll('[data-hf]').forEach(a=>{const [href,label]=info.links[a.dataset.hf];a.href=href;a.textContent=label})
  document.querySelector('.hf-note').textContent=info.note
@@ -280,7 +301,7 @@ const prefix='/'+lang.toLowerCase()+'/'
 document.getElementById('portfolioLink').href=prefix+'gomining-portfolio/'
 for(const [id,file,en,de] of [['supportLink','support.html','Support Us','Unterstützen'],['promoLink','gomining-promocode.html','Promo Codes','Promo-Codes']]){
  const link=document.getElementById(id)
- if(id==='promoLink' && fixedLanguage)continue
+ if(id==='promoLink' && info?.offer)continue
  link.href=(lang==='de'?'/de/':id==='promoLink'&&lang!=='en'?'/'+lang.toLowerCase()+'/':'/')+file
  link.querySelector('span').textContent=lang==='de'?de:en
 }
@@ -371,11 +392,20 @@ function pct(){return (v[6]>0?'+':'')+num(v[6])+'%'}
 const fields=['vip','service','solo','liquid','locked','target']
 function paintDiscount(){
  const value=id=>Number(q(id).value)
- const r=calculations.calculateMaintenanceDiscount({
+ const simulateDiscount=vipLevel=>calculations.calculateMaintenanceDiscount({
    hashrateTH:v[3],efficiencyWPerTH:v[4],btcUsd:v[0],gmtUsd:v[1],
-   vipLevel:value('vip'),serviceDays:value('service'),soloPct:value('solo'),
+   vipLevel,serviceDays:value('service'),soloPct:value('solo'),
    walletGMT:value('liquid'),lockedGMT:value('locked')
  })
+ const level=value('vip')
+ const r=simulateDiscount(level)
+ if(q('discount-preview').open){
+   // Platinum+ grants at least Platinum I. Preserve a higher existing tier.
+   const preview=simulateDiscount(Math.max(7,level))
+   q('preview-rank').textContent=r.vipName+' → '+preview.vipName
+   const cost=x=>num(x.daily.usd,6)+' USD'
+   q('preview-cost').textContent=cost(r)+' → '+cost(preview)
+ }
  const percent=n=>num(n)+'%'
  for(const id of ['vip','service','solo','target']){
    const slider=q(id)
@@ -419,6 +449,7 @@ for(const id of fields){
  el.onblur=()=>{if(!el.value){el.value=0;paintDiscount()}}
 }
 function resetCalc(){
+ q('discount-preview').open=false
  for(const id of fields)q(id).value=q(id).defaultValue
  v.splice(3,2,...defaults.slice(3,5))
  q('message').textContent=''
@@ -497,7 +528,7 @@ function calc(){q('controls').replaceChildren();[3,4].forEach(i=>control('contro
 
 function profile(){q('profile').textContent=num(saved[0])+' TH · '+num(saved[1])+' W/TH'}
 q('save').onclick=()=>{saved=draft.slice();profile();q('farm').open=false;try{localStorage.hfDemo3=JSON.stringify(saved);sessionStorage.removeItem('hfHubFarm');q('message').textContent=t('Farm saved on this device.')}catch{q('message').textContent=t('Saved for this session only.')}}
-q('take').onclick=()=>{v.splice(3,2,...saved.slice(0,2));calc();q('farm').open=false;q('message').textContent=t('Farm copied. Changes here stay in the calculator.')}
+q('take').onclick=()=>{document.querySelector('.hf-offer').open=false;v.splice(3,2,...saved.slice(0,2));calc();q('farm').open=false;q('message').textContent=t('Farm copied. Changes here stay in the calculator.')}
 ;[0,1,2].forEach(i=>{let b=document.createElement('button');q('prices').append(b);b.onclick=()=>show(openIndex===i?-1:i);control('edit',i+3,draft,i)})
 
 
