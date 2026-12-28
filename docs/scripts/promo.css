@@ -83,3 +83,27 @@
 #bonus-examples th:first-child{text-align:left}
 #bonus-examples td:first-of-type{color:var(--mint)}
 .promo-sources .more{display:inline-block;margin:12px 16px 0 0;padding-block:6px}
+
+#promo-lang{max-width:clamp(90px,29vw,176px);height:42px;min-width:0;text-overflow:ellipsis}
+.promo-languages{margin-block:24px;color:#d3bcff}
+.promo-languages summary{padding:12px 0}
+.promo-languages a{display:inline-block;padding:12px 14px 12px 0;color:inherit}
+.redeem{flex-wrap:wrap}
+.redeem .copy{min-width:min(100%,190px)}
+#drawer a{overflow-wrap:anywhere}
+#drawer svg{flex-shrink:0}
+[dir=rtl] .whale{right:auto;left:1%}
+[dir=rtl] .offer:before{transform:scaleX(-1)}
+[dir=rtl] .perks>div:first-child{padding:0 0 0 10px}
+[dir=rtl] .perks>div+div{padding:0 14px 0 0;border-left:0;border-right:1px solid #ffffff26}
+[dir=rtl] .community-grid :is(ol,ul){padding-right:22px;padding-left:0}
+[dir=rtl] #drawer{margin-left:auto;margin-right:0}
+[dir=rtl] #bar .brand{margin-inline:0 auto}
+[dir=rtl] :is(#bonus,#total,#bonus-examples table){direction:ltr}
+[dir=rtl] #total{unicode-bidi:plaintext}
+@media(max-width:420px){
+ #bar nav{gap:6px}
+ #promo-lang{padding-inline:5px}
+ #bar .brand{font-size:18px}
+ #bar .brand img{width:30px;height:30px}
+}

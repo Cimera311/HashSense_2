@@ -24,3 +24,36 @@ for(const file of pages){
 }
 assert.ok(count>=89)
 console.log(count+' pages checked')
+
+// Validate the published language cluster, including the static (no JS) paths.
+const promoUrls=Array.from(fs.readFileSync(path.join(docs,'sitemap.xml'),'utf8')
+  .matchAll(/<loc>([^<]+\/gomining-promocode\.html)<\/loc>/g),m=>m[1])
+const languages=new Set()
+for(const url of promoUrls){
+ const html=fs.readFileSync(path.join(docs,new URL(url).pathname),'utf8')
+ const lang=html.match(/<html lang="([^"]+)"/)[1]
+ assert(!languages.has(lang),lang)
+ languages.add(lang)
+ assert(!/\bundefined\b|\[object Object\]/.test(html),url)
+ const alternates=[...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
+ assert.equal(alternates.length,promoUrls.length+1,url)
+ assert.equal(html.match(/<option value="\/[^"]*gomining-promocode.html"/g)?.length,promoUrls.length)
+ for(const target of promoUrls){
+  const href=new URL(target).pathname
+  assert(alternates.some(m=>m[2]===target) && html.includes('<a href="'+href+'" hreflang='),target)
+ }
+ const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])
+ assert.equal(schema.inLanguage,lang)
+ assert.equal(schema.mainEntity.length,16)
+ for(const q of schema.mainEntity){
+  assert(q.name && q.acceptedAnswer.text && html.includes('<summary>'+q.name+'</summary><p>'+q.acceptedAnswer.text+'</p>'),url)
+ }
+ assert.equal(html.match(/<th scope="row">/g)?.length,7)
+ assert(html.includes('ICjK3')&&html.includes("Your friend's code")&&html.includes('Enter promo code'),url)
+ for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculator']){
+  const calc=fs.readFileSync(path.join(docs,lang.toLowerCase(),slug,'index.html'),'utf8')
+  assert(calc.includes('id="promoLink" href="'+new URL(url).pathname+'"'),lang)
+ }
+}
+assert.equal(languages.size,fs.readdirSync(new URL('./promos/',import.meta.url)).filter(p=>p.endsWith('.json')).length+2)
+console.log(languages.size+' promo locales, '+languages.size*16+' FAQ pairs checked')

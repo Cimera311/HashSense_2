@@ -68,9 +68,9 @@ const faq = [
    "For both benefits, use ICjK3 in two places. Enter it under “Enter promo code” at your first BTC miner checkout and save it under “Your friend's code” in your profile for the free Platinum+ month. You can claim either benefit independently."]
 ]
 
-export function promoInfo(lang, t, origin) {
+export function promoInfo(lang, t, origin, locale) {
   const offset = lang === 'de' ? 0 : 2
-  const questions = faq.map(row => row.slice(offset,offset+2))
+  const questions = locale?.questions ?? faq.map(row => row.slice(offset,offset+2))
   const schema = {
     '@type':['WebPage','FAQPage'], dateModified:reviewed, lastReviewed:reviewed,
     publisher:{'@type':'Organization',name:'HashFarm',url:origin+'/'},
@@ -78,44 +78,43 @@ export function promoInfo(lang, t, origin) {
   }
   const summary = `<p class="promo-summary">${t(
     'Mit dem GoMining-Promo-Code <strong>ICjK3</strong> von HashFarm kannst du beim ersten BTC-Miner-Kauf 5 % zusätzliche Leistung (bis zu 25 TH) erhalten. Den kostenlosen Monat VIP Platinum+ aktivierst du separat im Profil. Für beide Vorteile hast du ab Registrierung 30 Tage Zeit.',
-    'Eligible new users can enter HashFarm’s GoMining promo code <strong>ICjK3</strong> at first BTC miner checkout for 5% extra power (up to 25 TH). Activate your free month of VIP Platinum+ separately in your profile. Both offers have a 30-day window from registration.'
-  )}</p>`
+    'Eligible new users can enter HashFarm’s GoMining promo code <strong>ICjK3</strong> at first BTC miner checkout for 5% extra power (up to 25 TH). Activate your free month of VIP Platinum+ separately in your profile. Both offers have a 30-day window from registration.','summary')}</p>`
   const fmt = new Intl.NumberFormat(lang,{maximumFractionDigits:2})
-  const examples = `<details id="bonus-examples"><summary>${t('7 Rechenbeispiele','7 bonus examples')}</summary>
-    <table aria-labelledby="example-caption"><caption id="example-caption">${t('Leistung in TH','Power in TH')}</caption>
-    <thead><tr><th scope="col">${t('Kauf','Purchase')}</th><th scope="col">Bonus</th><th scope="col">${t('Gesamt','Total')}</th></tr></thead>
+  const examples = `<details id="bonus-examples"><summary>${t('7 Rechenbeispiele','7 bonus examples','examples')}</summary>
+    <table aria-labelledby="example-caption"><caption id="example-caption">${t('Leistung in TH','Power in TH','powerUnit')}</caption>
+    <thead><tr><th scope="col">${t('Kauf','Purchase','buy')}</th><th scope="col">${locale?.values.reward??'Bonus'}</th><th scope="col">${t('Gesamt','Total','total')}</th></tr></thead>
     <tbody>${[1,10,25,50,100,500,1000].map(th=>{
       const bonus = Math.min(th/20,25)
       return `<tr><th scope="row">${fmt.format(th)}</th><td>+${fmt.format(bonus)}</td><td>${fmt.format(th+bonus)}</td></tr>`
     }).join('')}</tbody></table></details>`
   const benefits = [
-    t('2,1 % Wartungsrabatt für BTC-Miner','2.1% maintenance discount on BTC miners'),
-    t('1,2× Multiplikator für Simple Earn','1.2× Simple Earn multiplier'),
-    t('3 % Cashback auf berechtigte GoMining-Card-Umsätze, maximal 10 TH pro Kalendermonat','3% cashback on eligible GoMining Card purchases, up to 10 TH per calendar month'),
-    t('12 % Vergütung für berechtigte Empfehlungen','12% referral royalty rate'),
-    t('Launchpad-Zuteilung auf Stufe 6','Tier 6 Launchpad allocation'),
-    t('Persönlicher VIP-Manager','Personal VIP manager'),
-    t('Eigenen Miner-Wars-Clan gründen (gekaufter Digital Miner erforderlich)','Create a Miner Wars clan with a paid Digital Miner')
+    t('2,1 % Wartungsrabatt für BTC-Miner','2.1% maintenance discount on BTC miners','maintenance'),
+    t('1,2× Multiplikator für Simple Earn','1.2× Simple Earn multiplier','earn'),
+    t('3 % Cashback auf berechtigte GoMining-Card-Umsätze, maximal 10 TH pro Kalendermonat','3% cashback on eligible GoMining Card purchases, up to 10 TH per calendar month','cash'),
+    t('12 % Vergütung für berechtigte Empfehlungen','12% referral royalty rate','royalty'),
+    t('Launchpad-Zuteilung auf Stufe 6','Tier 6 Launchpad allocation','tier'),
+    t('Persönlicher VIP-Manager','Personal VIP manager','manager'),
+    t('Eigenen Miner-Wars-Clan gründen (gekaufter Digital Miner erforderlich)','Create a Miner Wars clan with a paid Digital Miner','clan')
   ]
   const links = [
-    ['promos/referral-program',t('Empfehlungsprogramm','Referral program')],
-    ['promos/offers',t('Angebote und Codes','Offers and codes')],
+    ['promos/referral-program',t('Empfehlungsprogramm','Referral program','program')],
+    ['promos/offers',t('Angebote und Codes','Offers and codes','offers')],
     ['subscriptions/vip-subscription','VIP Platinum+']
   ]
   const details = `<section class="faq vip"><details>
-    <summary>${t('Welche Vorteile bietet Platinum+?','What are the Platinum+ benefits?')}</summary>
-    <h3>${t('Für alle VIP-Stufen','All VIP tiers')}</h3>
-    <ul><li>${t('15 % Rabatt auf Miner-Wars-Boosts. Bei einem Avatar-Rabatt gilt der höhere der beiden Rabatte.','15% off Miner Wars boosts. If you have an avatar discount, the higher discount applies.')}</li>
-    <li>${t('GoMining Card · Wechselkursaufschlag von 1 % für BTC und GOMINING, 0 % für USDT und USDC.','GoMining Card · 1% conversion markup on BTC and GOMINING, 0% on USDT and USDC.')}</li></ul>
-    <h3>${t('Zusätzlich bei Bronze, Silber oder Gold','Additional benefits for Bronze, Silver or Gold')}</h3>
+    <summary>${t('Welche Vorteile bietet Platinum+?','What are the Platinum+ benefits?','vip')}</summary>
+    <h3>${t('Für alle VIP-Stufen','All VIP tiers','all')}</h3>
+    <ul><li>${t('15 % Rabatt auf Miner-Wars-Boosts. Bei einem Avatar-Rabatt gilt der höhere der beiden Rabatte.','15% off Miner Wars boosts. If you have an avatar discount, the higher discount applies.','boost')}</li>
+    <li>${t('GoMining Card · Wechselkursaufschlag von 1 % für BTC und GOMINING, 0 % für USDT und USDC.','GoMining Card · 1% conversion markup on BTC and GOMINING, 0% on USDT and USDC.','conversion')}</li></ul>
+    <h3>${t('Zusätzlich bei Bronze, Silber oder Gold','Additional benefits for Bronze, Silver or Gold','tiers')}</h3>
     <ul>${benefits.map(b=>'<li>'+b+'</li>').join('')}</ul>
-    <small>${t('Deine VIP-Stufe bleibt gleich. Die Vorteile gelten während des Abos und hängen vom Land ab. Prüfe vorab die Verlängerungskosten.','Your VIP tier stays the same. Benefits apply during the subscription and vary by region. Check renewal costs before activating.')}</small>
+    <small>${t('Deine VIP-Stufe bleibt gleich. Die Vorteile gelten während des Abos und hängen vom Land ab. Prüfe vorab die Verlängerungskosten.','Your VIP tier stays the same. Benefits apply during the subscription and vary by region. Check renewal costs before activating.','region')}</small>
     </details></section>
-    <section class="faq" id="promo-faq"><h2>${t('Häufige Fragen','Frequently asked questions')}</h2>
+    <section class="faq" id="promo-faq"><h2>${t('Häufige Fragen','Frequently asked questions','faq')}</h2>
     ${questions.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('\n    ')}
     </section>
-    <section class="faq promo-sources"><h2>${t('Quellen und Transparenz','Sources and disclosure')}</h2>
+    <section class="faq promo-sources"><h2>${t('Quellen und Transparenz','Sources and disclosure','sources')}</h2>
     ${links.map(([path,label])=>`<a class="more" href="https://docs.gomining.com/en/product/${path}" target="_blank" rel="noopener noreferrer">GoMining · ${label} ↗</a>`).join(' ')}
-    <small>${t('HashFarm ist unabhängig und kann für die Nutzung von ICjK3 eine Vergütung erhalten. Inhalt geprüft am','HashFarm is independent and may earn a referral reward when you use ICjK3. Content reviewed on')} <time datetime="${reviewed}">${t('28. Dezember 2026','28 December 2026')}</time>.</small></section>`
+    <small>${t('HashFarm ist unabhängig und kann für die Nutzung von ICjK3 eine Vergütung erhalten. Inhalt geprüft am','HashFarm is independent and may earn a referral reward when you use ICjK3. Content reviewed on','notice')} <time datetime="${reviewed}">${t('28. Dezember 2026','28 December 2026','date')}</time>.</small></section>`
   return {summary,examples,details,schema}
 }

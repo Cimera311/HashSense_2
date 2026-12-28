@@ -1,3 +1,4 @@
+import {promoPath,promoLocale} from './info/promo-locales.mjs'
 // Build deterministic, crawlable pages from registered calculator templates.
 import {community} from './community.mjs';
 import {metadata,portfolios,exportsSite,sitemap} from './info/search.mjs';
@@ -60,18 +61,19 @@ for(const c of config.calculators){
    .replace(/<span data-i>([^<]*)<\/span>/g,(_,key)=>'<span data-i="'+esc(key)+'">'+esc(translate(lang,key))+'</span>')
    .replace('<!-- LOCALIZED_CONTENT -->',body);
   if(lang==='de')html=html.replace('href="/support.html"','href="/de/support.html"').replace('href="/gomining-promocode.html"','href="/de/gomining-promocode.html"').replace('>Support Us<','>Unterstützen<').replace('>Promo Codes<','>Promo-Codes<');
+  if(lang!=='de'&&lang!=='en')html=html.replace('href="/gomining-promocode.html"','href="/'+promoPath(lang)+'"').replace('>Promo Codes<','>'+promoLocale(lang).values.title+'<')
   const dest=path.join(docs,lang.toLowerCase(),c.slug,'index.html');
   fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);
  }
  console.log(c.slug+': '+languages.length+' pages, indexable='+c.indexable);
 }
 // Keep independent tools and guides. Aliases, prototypes and old variants are not sitemap targets.
-community(docs,info,config.origin);
-const standalone=['','de/support.html','de/gomining-promocode.html','HashSense.html','GoBoxMatrix.html','reinvest-calculator.html','reinvest-calculator_enh.html',
+community(docs,info,config.origin,context.window.HashFarmI18n);
+const standalone=['','de/support.html','HashSense.html','GoBoxMatrix.html','reinvest-calculator.html','reinvest-calculator_enh.html',
  'reinvest-calculator_enh_mw.html','HelpingSkripts.html',
- 'checkminer.html','minercheck.html','support.html','gomining-promocode.html','how-to-copy-paste-miners.html'];
+ 'checkminer.html','minercheck.html','support.html','how-to-copy-paste-miners.html'];
 const calculators=config.calculators.filter(c=>c.indexable).flatMap(c=>languages.map(l=>config.origin+'/'+l.toLowerCase()+'/'+c.slug+'/'));
 sitemap(docs,config.origin,[
- ...standalone.map(name=>config.origin+'/'+name),...calculators,...portfolios(docs,config.origin,meta,info),
+ ...standalone.map(name=>config.origin+'/'+name),...languages.map(l=>config.origin+'/'+promoPath(l)),...calculators,...portfolios(docs,config.origin,meta,info),
  ...exportsSite(docs,config.origin,info),...info.pages
 ]);

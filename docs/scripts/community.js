@@ -33,6 +33,8 @@
     if(typeof gtag==='function')gtag('event',name,{event_category:category,value:1});
   }
   byId('invite')?.addEventListener('click',()=>track('click_referral_link','Referral'));
+  const labels=byId('notice').dataset
+  byId('promo-lang')?.addEventListener('change',e=>location.assign(e.target.value))
   let timer;
   function notify(message){
     byId('notice').textContent=message;
@@ -44,13 +46,13 @@
       const code=button.previousElementSibling;
       try{
         await navigator.clipboard.writeText(code.textContent);
-        notify(de?'Kopiert':'Copied');
+        notify(labels.copied || (de?'Kopiert':'Copied'));
         if(code.textContent.startsWith('0x'))track('copy_wallet','Donation');
         else if(code.textContent==='ICjK3')track(byId('power')?'copy_promo_code':'copy_referral_code_profile','Referral');
       }catch{
         const selection=window.getSelection(), range=document.createRange();
         range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);
-        notify(de?'Markierten Text bitte manuell kopieren.':'Copy the selected text manually.');
+        notify(labels.manual || (de?'Markierten Text bitte manuell kopieren.':'Copy the selected text manually.'));
       }
     };
   }
@@ -64,15 +66,15 @@
   }
   const power=byId('power');
   if(!power)return;
-  const format=new Intl.NumberFormat(de?'de-DE':'en-US',{maximumFractionDigits:6});
+  const format=new Intl.NumberFormat(document.documentElement.lang,{maximumFractionDigits:6});
   power.oninput=()=>{
-    const input=power.value.trim().replace(',','.');
+    const input=power.value.trim().normalize('NFKC').replace(/[٠-٩۰-۹०-९]/g,c=>String(c.charCodeAt(0)-(c<='٩'?1632:c<='۹'?1776:2406))).replace(/[,٫]/,'.');
     const n=Number(input),valid=/^\d+(?:\.\d{1,4})?$/.test(input)&&n>0&&n<=1e9;
     power.setAttribute('aria-invalid',String(!valid));
     const extra=Math.min(n/20,25);
     byId('bonus').textContent=valid?'+'+format.format(extra)+' TH':'–';
-    byId('total').textContent=valid?(de?'Gesamt':'Total')+' · '+format.format(n+extra)+' TH':
-      (de?'Gib einen positiven TH-Wert ohne Tausendertrennzeichen ein.':'Enter a positive TH value without thousands separators.');
+    byId('total').textContent=valid?(labels.total || (de?'Gesamt':'Total'))+' · '+format.format(n+extra)+' TH':
+      labels.invalid || (de?'Gib einen positiven TH-Wert ohne Tausendertrennzeichen ein.':'Enter a positive TH value without thousands separators.');
   };
   power.oninput();
 })();
