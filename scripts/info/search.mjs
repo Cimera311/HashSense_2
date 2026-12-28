@@ -94,6 +94,10 @@ export function exportsSite(docs,origin,info){
  return pages
 }
 export function sitemap(docs,origin,urls){
+ // HashFarm publishes a single global crawl policy. Flag changes for review.
+ const rules=fs.readFileSync(path.join(docs,'robots.txt'),'utf8').split(/\r?\n/)
+  .map(line=>line.split('#')[0].trim()).filter(Boolean)
+ assert.deepEqual(rules,['User-agent: *','Allow: /','Sitemap: '+origin+'/sitemap.xml'],'Review public crawler access and sitemap location')
  const pages=new Set(urls)
  assert.equal(pages.size,urls.length,'Repeated sitemap URL')
  const out=[],titles=new Set(),descriptions=new Set(),graph=new Map(),alternateSets=new Map()
@@ -112,13 +116,22 @@ export function sitemap(docs,origin,urls){
   const alternates=Object.fromEntries([...head.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(([,lang,href])=>[lang,href]))
   alternateSets.set(url,alternates)
   const staticHtml=html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+  const heading=staticHtml.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
+  assert(heading?.replace(/<[^>]+>/g,'').trim(),'Missing static heading '+url)
+  if(url.endsWith('/gomining-promocode.html')){
+   for(const token of ['<code>ICjK3</code>','Platinum+','id="bonus-check"','/scripts/eligibility.mjs'])
+    assert(staticHtml.includes(token)|| (token.endsWith('.mjs')&&head.includes(token)),url+' missing '+token)
+  }
   const targets=new Set()
   for(const [,href] of staticHtml.matchAll(/<a\s[^>]*?href="([^"]+)"/gi)){
    const target=new URL(href,url);target.hash='';target.search=''
    if(pages.has(target.href))targets.add(target.href)
   }
   graph.set(url,targets)
-  for(const [,json] of head.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi))JSON.parse(json)
+  for(const [,json] of head.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)){
+   const item=JSON.parse(json)
+   if(item.url)assert.equal(item.url,url,'Structured URL mismatch '+url)
+  }
   out.push('  <url><loc>'+esc(url)+'</loc></url>')
  }
  for(const [url,set] of alternateSets){

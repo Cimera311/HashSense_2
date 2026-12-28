@@ -49,3 +49,17 @@
  .community-grid .offer{padding:16px}
  .perks strong{font-size:15px}
 }
+
+#bonus-check{grid-column:1/-1;padding-block:12px}
+#bonus-check details{margin:0;border:0;padding:0}
+#bonus-check summary{cursor:pointer;color:#d3bcff;padding:12px 0;font-size:18px}
+#bonus-check [hidden]{display:none}
+#bonus-check form{max-width:640px}
+#bonus-check select{display:block;width:100%;margin-top:7px;min-height:46px;padding:8px 10px;background:#111320;color:#fff;border:1px solid #555773;border-radius:10px;font-size:16px}
+#bonus-check [role=status]{border-block:1px solid var(--line);margin-top:20px;padding:16px 0}
+#bonus-check [role=status] div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:5px 0}
+#bonus-check strong{color:#d3bcff}
+#bonus-check [data-state=possible]{color:var(--mint)}
+#bonus-check [data-state=check]{color:#ffda8b}
+#bonus-check button{background:none;color:#d3bcff;border:0;padding:10px 0;min-height:44px;cursor:pointer}
+#bonus-check :focus-visible{outline:2px solid var(--mint);outline-offset:3px}

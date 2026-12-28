@@ -6,6 +6,9 @@ on:
       - 'docs/hashsense3.html'
       - 'scripts/discount-view.*'
       - 'scripts/info/**'
+      - 'scripts/community.mjs'
+      - 'docs/scripts/eligibility.mjs'
+      - 'docs/robots.txt'
       - 'docs/scripts/hashfarm-i18n.js'
       - 'docs/scripts/hashfarm-calculations.js'
       - 'scripts/test-hashfarm-calculations.mjs'
@@ -35,6 +38,8 @@ jobs:
         run: node scripts/test-hashfarm-calculations.mjs
       - name: Test prices and network estimates
         run: node scripts/test-hashfarm-prices.mjs
+      - name: Test referral eligibility
+        run: node scripts/info/test-eligibility.mjs
       - name: Generate HTML pages and sitemap
         run: node scripts/generate-localized-pages.mjs
       - name: Check footer links and localized pages

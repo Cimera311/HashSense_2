@@ -57,6 +57,11 @@ export function infoSite(docs,{meta,translate},origin){
 <link rel="canonical" href="${origin+page}">
 ${alternate}
 <link rel="alternate" hreflang="x-default" href="${origin+url('en',key)}">
+<script type="application/ld+json">${JSON.stringify({
+  '@context':'https://schema.org','@type':key==='about'?'AboutPage':'WebPage',
+  name:title,url:origin+page,inLanguage:l,description,
+  isPartOf:{'@type':'WebSite',name:'HashFarm',url:origin+'/'}
+}).replaceAll('<','\\u003c')}</script>
 ${style}<script defer src="/scripts/info.js"></script>
 </head><body class="hf-page">
 <header><div><a class="brand" href="/"><b>Hash</b>Farm</a>
