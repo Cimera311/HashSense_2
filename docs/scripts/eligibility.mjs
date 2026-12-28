@@ -14,6 +14,14 @@ export function eligibility({age, purchase, referral, ad, used}) {
   return [power, vip, next]
 }
 
+export function guidance([power, vip, next]) {
+  const linked = next === 'linked'
+  return {
+    vip: vip === 'used' || power === 'closed' ? null : linked ? 'linkedActivate' : 'activate',
+    power: power === 'closed' ? null : linked || next === 'verify' ? 'linkedCheckout' : 'checkout'
+  }
+}
+
 function mount(form) {
   const result = form.querySelector('[role=status]')
   const fields = [...form.querySelectorAll('select')]
@@ -33,9 +41,16 @@ function mount(form) {
     result.hidden = !ready
     if (!ready) return
     const values = eligibility(answers)
+    const message = key => form.querySelector('template[data-key="'+key+'"]').content.textContent
+    const steps = guidance(values)
+    result.querySelectorAll('[data-step]').forEach(node => {
+      const key = steps[node.dataset.step]
+      node.hidden = !key
+      node.textContent = key ? message(key) : ''
+    })
     result.querySelectorAll('[data-answer]').forEach((node,i) => {
       node.dataset.state = values[i]
-      node.textContent = form.querySelector('template[data-key="'+values[i]+'"]').content.textContent
+      node.textContent = message(values[i])
     })
   }
   for (const [i, field] of fields.entries()) field.addEventListener('change', () => {

@@ -13,11 +13,15 @@ export function checker(t) {
     closed:t('Kein Erstkaufbonus mehr','First purchase bonus unavailable'),
     expired:t('Frist abgelaufen','Window closed'),
     used:t('Bereits aktiviert','Already activated'),
-    register:t('Registriere dich über den Link oben. Prüfe vor dem ersten Kauf die Zuordnung im Profil und den TH-Bonus im Checkout.','Register using the link above. Before buying, check the referral in your profile and the power bonus at checkout.'),
-    enter:t('Trage ICjK3 vor dem ersten Kauf im GoMining-Profil ein. Prüfe den TH-Bonus vor der Zahlung.','Enter ICjK3 in your GoMining profile before buying. Check the power bonus before payment.'),
-    verify:t('Prüfe Frist und Zuordnung im GoMining-Profil vor dem Kauf. Eine Werbeaktion oder eine frühere Empfehlung kann einen neuen Code ausschließen.','Check timing and referral status in your GoMining profile before buying. A campaign or previous referral may prevent linking a new code.'),
-    linked:t('Deine bestehende Empfehlung gilt. Prüfe den TH-Bonus vor dem Bezahlen. Du brauchst keinen weiteren Code.','Keep your existing referral. Check the power bonus before paying. No additional code is needed.'),
-    profile:t('Öffne dein GoMining-Profil und prüfe, ob du den Platinum+-Gratismonat noch aktivieren kannst. Nach dem Kauf lässt sich keine neue Empfehlung zuordnen.','Open your GoMining profile to see if you can still activate your free month of Platinum+. You cannot link a new referral after purchase.'),
+    register:t('Wenn du frühere Cookies ausschließen möchtest, öffne den Link oben in einem neuen privaten Fenster (Inkognito). Der Link wird dort eventuell nicht zugeordnet. Prüfe deshalb nach der Registrierung dein Profil.','To avoid existing cookies, open the link above in a fresh private (incognito) window. The referral link may not track there, so check your profile after signing up.'),
+    enter:t('Auch wenn du dich über einen Link registriert hast, prüfe vor dem ersten Kauf die Zuordnung im Profil.','Even if you signed up through a link, check your referral in your profile before buying.'),
+    verify:t('Prüfe zuerst die 30-Tage-Frist und die Zuordnung im Profil. Eine Werbeaktion oder eine frühere Empfehlung kann einen neuen Code ausschließen.','First check the 30-day window and your referral in your profile. An ad campaign or an existing referral may prevent linking a new code.'),
+    linked:t('Deine Empfehlung ist bereits hinterlegt. Verwende nur den zugehörigen Code.','Your referral is already linked. Use only the code for that referral.'),
+    checkout:t('Für 5 % mehr Leistung gib ICjK3 beim ersten Miner-Kauf im Feld „Promo-Code“ ein, falls der Bonus fehlt. Prüfe vor dem Bezahlen, ob die zusätzlichen TH angezeigt werden.','For 5% extra power, enter ICjK3 in the “Promo code” field at your first miner checkout if the bonus is missing. Check the extra TH before paying.'),
+    linkedCheckout:t('Fehlen die 5 % beim ersten Miner-Kauf? Gib den zu deiner Empfehlung passenden Code im Feld „Promo-Code“ ein und prüfe die zusätzlichen TH vor dem Bezahlen.','Missing the 5% bonus at your first miner checkout? Enter the code matching your referral in the “Promo code” field and check the extra TH before paying.'),
+    activate:t('Für Platinum+ öffne vor dem Kauf dein persönliches Profil → Referral / My Friends. Ist noch keine Empfehlung hinterlegt, trage dort ICjK3 ein. Prüfe dann, ob du den Gratismonat aktivieren kannst.','For Platinum+, open your personal profile → Referral / My Friends before buying. If no referral is linked, enter ICjK3 there. Then check whether you can activate your free month.'),
+    linkedActivate:t('Für Platinum+ öffne dein persönliches Profil → Referral / My Friends. Prüfe dort deine Empfehlung und aktiviere den Gratismonat, falls angeboten.','For Platinum+, open your personal profile → Referral / My Friends. Check your referral and activate the free month if offered.'),
+    profile:t('Öffne dein persönliches Profil → Referral / My Friends. Prüfe, ob du den Platinum+-Gratismonat noch aktivieren kannst. Falls GoMining den Code dafür abfragt, verwende deinen bisherigen Empfehlungscode. Nach dem Kauf ist keine neue Zuordnung möglich.','Open your personal profile → Referral / My Friends to check whether you can still activate your free month of Platinum+. If prompted, use your existing referral code. You cannot link a new referral after purchase.'),
     done:t('Dein Gratismonat wurde bereits aktiviert. Prüfe die Laufzeit im Profil.','You already activated the free month. Check the subscription dates in your profile.'),
     late:t('Die 30-Tage-Frist für eine neue Zuordnung und die Aktivierung ist vorbei. Bereits aktivierte Vorteile bleiben davon unberührt.','The 30-day window for linking a referral and activating the offer has closed. Existing benefits are unaffected.')
   }
@@ -36,6 +40,8 @@ export function checker(t) {
         <div>${t('+5 % BTC-Mining-Leistung','+5% BTC mining power')} <strong data-answer></strong></div>
         <div>${t('1 Monat Platinum+','1 month Platinum+')} <strong data-answer></strong></div>
         <p data-answer></p>
+        <p data-step="vip" hidden></p>
+        <p data-step="power" hidden></p>
       </div>
       <button type="reset">${t('Zurücksetzen','Reset')}</button>
       ${Object.entries(messages).map(([key,msg])=>`<template data-key="${key}">${msg}</template>`).join('')}
