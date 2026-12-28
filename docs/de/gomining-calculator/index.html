@@ -158,7 +158,8 @@ const prefix='/'+lang.toLowerCase()+'/'
 document.getElementById('portfolioLink').href=prefix+'gomining-portfolio/'
 for(const [id,file,en,de] of [['supportLink','support.html','Support Us','Unterstützen'],['promoLink','gomining-promocode.html','Promo Codes','Promo-Codes']]){
  const link=document.getElementById(id)
- link.href=(lang==='de'?'/de/':'/')+file
+ if(id==='promoLink' && fixedLanguage)continue
+ link.href=(lang==='de'?'/de/':id==='promoLink'&&lang!=='en'?'/'+lang.toLowerCase()+'/':'/')+file
  link.querySelector('span').textContent=lang==='de'?de:en
 }
 const tools=document.getElementById('toolsLink')
