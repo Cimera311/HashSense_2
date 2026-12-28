@@ -30,7 +30,7 @@
     else if(e.target===drawer&&e.clientX>drawer.getBoundingClientRect().right)drawer.close();
   });
   function track(name,category){
-    if(typeof gtag==='function')gtag('event',name,{event_category:category,value:1});
+    window.hfTrack?.(name,category);
   }
   byId('invite')?.addEventListener('click',()=>track('click_referral_link','Referral'));
   const labels=byId('notice').dataset

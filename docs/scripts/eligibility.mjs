@@ -52,11 +52,23 @@ function mount(form) {
       node.textContent = message(values[i])
     })
   }
+  let started=false, completed=false
   for (const [i, field] of fields.entries()) field.addEventListener('change', () => {
     fields.slice(i+1).forEach(f => f.value = '')
     refresh()
+    if (!started && field.value) {
+      started=true
+      globalThis.hfTrack?.('eligibility_start')
+    }
+    if (!completed && !result.hidden) {
+      completed=true
+      globalThis.hfTrack?.('eligibility_complete')
+    }
   })
-  form.addEventListener('reset', () => queueMicrotask(refresh))
+  form.addEventListener('reset', () => {
+    started=completed=false
+    queueMicrotask(refresh)
+  })
   refresh()
   form.hidden = false
 }

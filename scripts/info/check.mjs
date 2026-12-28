@@ -1,3 +1,4 @@
+import "./test-events.mjs"
 import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
@@ -9,6 +10,10 @@ let count=0
 for(const file of pages){
  const html=fs.readFileSync(path.join(docs,file),'utf8')
  const generated=/\/gomining-(?:maintenance-discount-)?calculator\/index\.html$/.test(file)
+ if(generated||file.endsWith("gomining-promocode.html")||file.endsWith("support.html")){
+  assert.equal(html.split("/scripts/referral-events.js?").length,2,file)
+  assert.equal(html.split("/src/scripts/cookie-consent.js?").length,2,file)
+ }
  if(!html.includes('hf:footer')&&!html.includes('class="hf-page"')&&!generated)continue
  assert.ok(html.includes('class="hf-links"><a data-promo href="'),file)
  assert.equal(html.match(/class="hf-info"/g)?.length,1,file)

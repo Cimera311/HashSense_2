@@ -79,7 +79,7 @@ ${body}
   if(l!=='de'&&l!=='en')continue
   for(const [key,sections] of Object.entries(content(de))){
    const title=data[l].links[1+Object.keys(legal).indexOf(key)][1]
-   let body='<p class="date">'+(de?'Stand 21. Dezember 2026':'Updated 21 December 2026')+' · <a href="'+url(de?'en':'de',key)+'">'+(de?'English':'Deutsch')+'</a></p>'
+   let body='<p class="date">'+(key==='privacy-policy'?(de?'Stand 28. Dezember 2026':'Updated 28 December 2026'):(de?'Stand 21. Dezember 2026':'Updated 21 December 2026'))+' · <a href="'+url(de?'en':'de',key)+'">'+(de?'English':'Deutsch')+'</a></p>'
    for(const [i,[heading,...text]] of sections.entries()){
     body+='<section><h2>'+heading+'</h2>'+text.map(t=>'<p>'+t+'</p>').join('')+'</section>\n'
     if(key==='privacy-policy'&&i===1){

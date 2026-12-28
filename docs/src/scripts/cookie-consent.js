@@ -3,7 +3,8 @@
 const GA_MEASUREMENT_ID = 'G-VQ2RT4JL4L';
 
 function initCookieConsent() {
-    const consent = localStorage.getItem('cookie_consent');
+    let consent;
+    try { consent = localStorage.getItem('cookie_consent'); } catch { return; }
 
     if (consent === 'accepted') {
         loadAnalytics();
@@ -13,6 +14,7 @@ function initCookieConsent() {
 }
 
 function showCookieBanner() {
+    if (window.hfConsentBanner) return window.hfConsentBanner(acceptCookies,rejectCookies);
     const banner = document.createElement('div');
     banner.id = 'cookie-banner';
     banner.innerHTML = `
@@ -42,13 +44,13 @@ function showCookieBanner() {
 }
 
 function acceptCookies() {
-    localStorage.setItem('cookie_consent', 'accepted');
+    try { localStorage.setItem('cookie_consent', 'accepted'); } catch { return; }
     hideCookieBanner();
     loadAnalytics();
 }
 
 function rejectCookies() {
-    localStorage.setItem('cookie_consent', 'rejected');
+    try { localStorage.setItem('cookie_consent', 'rejected'); } catch { return; }
     hideCookieBanner();
 }
 
@@ -70,10 +72,15 @@ function loadAnalytics() {
     script.id = 'ga-script';
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-    script.onload = () => {
-        gtag('js', new Date());
-        gtag('config', GA_MEASUREMENT_ID, { anonymize_ip: true });
-    };
+    // Queue configuration before any interaction, even while the tag is loading.
+    gtag('js', new Date());
+    const config = { anonymize_ip: true };
+    if (window.hfTrack) {
+        config.page_location = location.origin + location.pathname;
+        config.allow_google_signals = false;
+        config.allow_ad_personalization_signals = false;
+    }
+    gtag('config', GA_MEASUREMENT_ID, config);
     document.head.appendChild(script);
 }
 
@@ -97,6 +104,17 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+window.addEventListener('storage', event => {
+    if (!window.hfTrack) return;
+    if (event.key !== 'cookie_consent' && event.key !== null) return;
+    if (event.newValue !== 'accepted') window['ga-disable-' + GA_MEASUREMENT_ID] = true;
+    else {
+        window['ga-disable-' + GA_MEASUREMENT_ID] = false;
+        loadAnalytics();
+    }
+    hideCookieBanner();
+});
 
 // Initialize on page load
 if (document.readyState === 'loading') {
