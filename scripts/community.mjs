@@ -92,7 +92,7 @@ export function community(docs,info,origin){
 <link rel="stylesheet" href="/exports/export-theme.css"><link rel="stylesheet" href="/scripts/community.css"><link rel="stylesheet" href="/scripts/info.css">
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,url:origin+url(name),description,inLanguage:lang})}</script>
 ${isPromo?'<script defer data-domain="hashfarm.me" src="https://plausible.io/js/script.js"></script>':''}
-<script src="/src/scripts/cookie-consent.js"></script><script defer src="/scripts/community.js"></script>${isPromo?'<link rel="stylesheet" href="/scripts/promo.css"><script type="module" src="/scripts/eligibility.mjs"></script>':''}</head>
+<script src="/src/scripts/cookie-consent.js"></script><script defer src="/scripts/community.js"></script>${isPromo?'<link rel="stylesheet" href="/scripts/promo.css?v=2"><script type="module" src="/scripts/eligibility.mjs"></script>':''}</head>
 <body class="community">
 <header id="bar"><nav class="frame"><button id="openMenu" aria-haspopup="dialog" aria-controls="drawer" aria-label="${t('Menü','Menu')}"><svg width="24" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><a class="brand" href="/${lang}/gomining-calculator/">${brand}</a><a class="switch" lang="${de?'en':'de'}" href="${de?'/':'/de/'}${name}">${t('English','Deutsch')}</a></nav></header>
 <dialog id="drawer" aria-label="${t('Menü','Menu')}"><div><strong class="brand">${brand}</strong><button aria-label="${t('Schließen','Close')}">×</button></div>${links}<footer>${legal}</footer></dialog>
