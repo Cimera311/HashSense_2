@@ -1,0 +1,573 @@
+<!doctype html><html lang="zh" dir="ltr" data-locale="zh">
+<head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+
+<title>GoMining · 实时挖矿热力图 | HashFarm</title>
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://hashfarm.me/zh/gomining-heatmap/">
+<link rel="alternate" hreflang="en" href="https://hashfarm.me/en/gomining-heatmap/">
+<link rel="alternate" hreflang="de" href="https://hashfarm.me/de/gomining-heatmap/">
+<link rel="alternate" hreflang="es" href="https://hashfarm.me/es/gomining-heatmap/">
+<link rel="alternate" hreflang="it" href="https://hashfarm.me/it/gomining-heatmap/">
+<link rel="alternate" hreflang="fr" href="https://hashfarm.me/fr/gomining-heatmap/">
+<link rel="alternate" hreflang="pt-BR" href="https://hashfarm.me/pt-br/gomining-heatmap/">
+<link rel="alternate" hreflang="ru" href="https://hashfarm.me/ru/gomining-heatmap/">
+<link rel="alternate" hreflang="tr" href="https://hashfarm.me/tr/gomining-heatmap/">
+<link rel="alternate" hreflang="pl" href="https://hashfarm.me/pl/gomining-heatmap/">
+<link rel="alternate" hreflang="nl" href="https://hashfarm.me/nl/gomining-heatmap/">
+<link rel="alternate" hreflang="uk" href="https://hashfarm.me/uk/gomining-heatmap/">
+<link rel="alternate" hreflang="ro" href="https://hashfarm.me/ro/gomining-heatmap/">
+<link rel="alternate" hreflang="cs" href="https://hashfarm.me/cs/gomining-heatmap/">
+<link rel="alternate" hreflang="id" href="https://hashfarm.me/id/gomining-heatmap/">
+<link rel="alternate" hreflang="vi" href="https://hashfarm.me/vi/gomining-heatmap/">
+<link rel="alternate" hreflang="ja" href="https://hashfarm.me/ja/gomining-heatmap/">
+<link rel="alternate" hreflang="ko" href="https://hashfarm.me/ko/gomining-heatmap/">
+<link rel="alternate" hreflang="zh" href="https://hashfarm.me/zh/gomining-heatmap/">
+<link rel="alternate" hreflang="hi" href="https://hashfarm.me/hi/gomining-heatmap/">
+<link rel="alternate" hreflang="ar" href="https://hashfarm.me/ar/gomining-heatmap/">
+<link rel="alternate" hreflang="x-default" href="https://hashfarm.me/en/gomining-heatmap/">
+<meta name="description" content="按能效、折扣和 BTC 价格比较扣除电费及服务费后的 GoMining 奖励。点击单元格查看盈亏平衡价格。">
+<meta property="og:title" content="GoMining · 实时挖矿热力图 | HashFarm">
+<meta property="og:description" content="按能效、折扣和 BTC 价格比较扣除电费及服务费后的 GoMining 奖励。点击单元格查看盈亏平衡价格。">
+<meta property="og:url" content="https://hashfarm.me/zh/gomining-heatmap/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HashFarm">
+<meta property="og:image" content="https://hashfarm.me/assets/mining/hashfarm.webp">
+<script id="calc-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GoMining · 实时挖矿热力图","url":"https://hashfarm.me/zh/gomining-heatmap/","description":"按能效、折扣和 BTC 价格比较扣除电费及服务费后的 GoMining 奖励。点击单元格查看盈亏平衡价格。","inLanguage":"zh","isPartOf":{"@type":"WebSite","name":"HashFarm","url":"https://hashfarm.me/"},"operatingSystem":"Web","applicationCategory":"UtilitiesApplication"}</script>
+<script defer src="/scripts/referral-events.js?v=1"></script><script defer src="/src/scripts/cookie-consent.js?v=hf1"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f6fc;background:#10121b;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#191c29;border-bottom:1px solid #323548}section,main{max-width:660px;margin:auto;padding:0 18px}.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}button,input{font:inherit;color:inherit;min-width:0}button,summary{cursor:pointer;background:none;border:0;padding:0;min-height:42px}button:active{opacity:.6}button:hover,summary:hover{color:#c3acff}strong{font-size:21px;letter-spacing:-.7px}b,em{color:#bfa4ff;font-style:normal}small,label{font-size:14px;color:#b9bdcf}nav{height:60px}nav button{width:36px;font-size:23px}nav strong{margin-right:auto}nav small{font-size:12px;letter-spacing:1.6px}svg{vertical-align:middle}.markets{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 15px;border-bottom:1px solid #333748}.markets button{text-align:left;font-size:19px;font-weight:600}.markets button+button{padding-left:14px;border-left:1px solid #383b4c}.markets small{display:block;font-weight:500;margin-bottom:5px}.markets button:first-child small{color:#ffb862}.markets button:nth-child(2) small{color:#bc9afa}.markets button:last-child small{color:#83dec8}.markets button[aria-expanded=true]{color:#c0a3ff}summary{display:flex;align-items:center;gap:10px;list-style:none;padding:13px 0}summary::-webkit-details-marker{display:none}summary:after{content:"";width:7px;height:7px;border:solid #a4a8ba;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 4px auto}summary small{margin-left:auto}summary small+span{display:none}details[open]>summary:after{transform:rotate(225deg)}h1{font-size:clamp(18px,5vw,25px);letter-spacing:-.6px;margin:0}.action{font-size:14px;background:#302942;border-radius:9px;color:#d0bbff;padding:0 11px;font-weight:600}.heading{margin:15px 0}.result{position:sticky;top:4px;z-index:2;background:linear-gradient(112deg,#302750,#21213a);border:1px solid #504474;border-radius:15px;padding:15px 17px;box-shadow:0 5px 16px #10121b66}.big{font-size:clamp(27px,8vw,40px);font-weight:600;letter-spacing:-1px;margin:4px 0;overflow-wrap:anywhere}.tabs{display:flex;gap:2px}.tabs button{font-size:14px;min-width:32px;border-radius:8px;min-height:34px}.on{background:#c2a6ff;color:#201830!important}.result small{color:#d5cfe8}.ctrl{padding:13px 0 9px;border-bottom:1px solid #303344}.step{display:flex;align-items:center;background:#242735;border-radius:9px}.step button{width:36px;font-size:20px;color:#c4acff}.step small{font-size:12px}input[type=number]{background:transparent;border:none;width:87px;text-align:center;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input[type=range]{appearance:none;width:100%;margin:4px 0 0;height:32px;background:linear-gradient(to right,#af8bff var(--p),#383b50 var(--p)) center/100% 5px no-repeat}input::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border-radius:50%;background:#ece6ff;box-shadow:0 1px 5px #1117}input::-moz-range-thumb{background:#ece6ff;border-radius:50%;width:21px;height:21px}.links{padding:8px 0}.links button{font-size:14px;color:#c6aeff}dialog{background:#1b1d2b;color:white;border:0;margin:0;width:min(310px,88vw);height:100dvh;max-height:none;padding:20px}dialog::backdrop{background:#050611ae}dialog>button{display:block;text-align:left;width:100%;padding:10px;border-bottom:1px solid #36384a}p{line-height:1.55;color:#b9bdcf;font-size:14px}main{padding-bottom:50px}#breakdown .row{padding:7px 0}#breakdown{padding:12px 0}h2{font-size:18px}#status{color:#f9c587}#save{margin:10px 0;width:100%}#message{font-size:14px;color:#9be2ce}#message:not(:empty){padding:8px 0} @media(max-width:365px){section,main{padding-inline:11px}.step input[type=number]{width:69px}.step button{width:31px}.markets button{font-size:17px}.action{padding:0 7px}.result{padding:12px}.tabs button{min-width:26px}}
+#sim{display:block;color:#b1ebdd;font-size:13px;margin:6px 0 0}#sim:empty{display:none}#prices button:last-child{padding-left:9px}#prices button:last-child small:after{content:" ⌄"}#trend{background:#232838;margin-top:8px;padding:12px;border-radius:10px;font-size:14px;line-height:1.55}#trend strong{color:#92e7d2;font-size:18px}#presets button{border:1px solid #474659;border-radius:8px;flex:1;font-size:14px}#presets{margin:6px 0}#presets .on{background:#c2a6ff}#prices button{align-self:start}#jump{width:100%;text-align:left;color:#c6aeff;font-size:14px;margin-top:6px}#prices{grid-template-columns:1fr 1.08fr 1.15fr} .switch{display:flex;gap:3px;padding:3px;background:#1f2231;border-radius:11px}.switch button{flex:1;font-size:14px;font-weight:600;min-height:38px;border-radius:8px;padding:0 10px}.payline{margin:16px 0 10px;flex-wrap:wrap}.payline .switch button{flex:auto}#ledger .row,#wallet .row{align-items:baseline;gap:6px}#ledger span,#wallet span{overflow-wrap:anywhere;min-width:0;text-align:right}#ledger label,#wallet label{flex-shrink:0}#ledger{margin-top:12px}#ledger .row:last-child{padding-top:14px;margin-top:6px;border-top:1px solid #393d51;font-weight:600}#wallet{border-left:3px solid #bda2ff;padding:6px 12px;background:#1c1e2d;border-radius:0 10px 10px 0}#wallet small{display:block;padding:6px 0}#wallet .row:first-of-type span{color:#b0f3db}#wallet .row:nth-of-type(2) span{color:#ffc19c}#net[data-mode=BTC]{font-size:clamp(23px,6.6vw,34px)}#breakdown{scroll-margin-top:155px}#breakdown h2{margin:4px 0 12px}.result{padding:10px 16px}#unit{overflow-wrap:anywhere}#drawer[open]{display:flex;flex-direction:column;gap:20px;padding-bottom:max(16px,env(safe-area-inset-bottom))}#drawer>button{display:flex;align-items:center;gap:12px;background:#302942;color:#d4beff;border:none;border-radius:10px;font-weight:600;min-height:48px}#drawer footer{margin-top:auto;border-top:1px solid #393d51;padding-top:10px}#drawer a{color:#c3c6d6;font-size:14px;display:flex;align-items:center;min-height:44px;text-decoration:none}#drawer a:hover{text-decoration:underline;color:white}#lang{margin-left:6px;border:1px solid #474659;background:#242735;color:white;font:inherit;border-radius:8px;height:40px;padding:0 6px}#ledger .row:nth-child(3){border-top:1px solid #555769;padding-top:12px;margin:6px 0;font-weight:600}#ledger .row:nth-child(3) label,#ledger .row:last-child label{color:inherit}#ledger .row:nth-child(3) span{color:#ffc19c}#ledger label,#wallet label{flex-shrink:1;overflow-wrap:anywhere}.heading,.links,.ctrl .row{flex-wrap:wrap}.step{margin-left:auto}.heading button{margin-left:auto}#profile{text-align:right}#ledger span,#wallet span{max-width:65%}@media(max-width:390px){nav small{display:none}.heading h1{font-size:17px}.heading button{font-size:14px}.ctrl label{max-width:32%;overflow-wrap:anywhere}} /* Responsive localizations and right-to-left layout */
+#lang{max-width:100px;min-width:0;width:88px;margin-inline-start:6px;margin-left:0;flex-shrink:0}
+nav strong{margin-inline-end:auto;margin-right:0}nav small{display:none}
+.markets button{text-align:start;overflow-wrap:anywhere}
+.markets button+button{border-left:0;border-inline-start:1px solid #383b4c;padding-left:0;padding-inline-start:8px}
+#sim{line-height:1.2;font-size:12px}
+#profile{margin-left:0;margin-inline-start:auto;text-align:end;min-width:0;overflow-wrap:anywhere}
+summary>svg{flex-shrink:0}
+summary:after{margin-inline-start:auto;flex-shrink:0}
+.step{direction:ltr;margin-left:0;margin-inline-start:auto}
+.ctrl label{min-width:0;overflow-wrap:anywhere;max-width:40%}
+input[type=range]{direction:ltr}
+#ledger span,#wallet span{direction:ltr;unicode-bidi:isolate;text-align:end}
+#net,#unit{direction:ltr;unicode-bidi:isolate;text-align:start}
+#drawer{inset-inline-start:0;inset-inline-end:auto}
+#drawer>button{text-align:start}#drawer footer a{text-align:start}#drawer[open]{gap:10px;overflow-y:auto}#drawer>button,#drawer>a{flex-shrink:0}#drawer footer a{overflow-wrap:anywhere}
+#wallet{border-left:0;border-inline-start:3px solid #bda2ff;border-radius:10px}
+.heading button{margin-left:0;margin-inline-start:auto}
+#jump{text-align:start;overflow-wrap:anywhere}
+.result .row{flex-wrap:wrap}
+.tabs button{padding-inline:3px;min-width:27px}
+.tabs{flex-shrink:0}
+.payline label,.links button{overflow-wrap:anywhere}
+[dir=rtl] #prices button:last-child{padding-left:0;padding-inline-start:8px}
+[dir=rtl] #ledger span,[dir=rtl] #wallet span,[dir=rtl] #net,[dir=rtl] #unit{text-align:right}
+#locale-links a{color:#c6aeff;display:inline-block;padding:8px;min-height:44px;font-size:14px}#locale-links{margin-top:20px}#about-calculator{margin-top:20px}#drawer>a{font-size:16px;gap:12px;padding:10px;font-weight:600}#drawer>a svg{flex-shrink:0}#drawer>a[aria-current]{background:#302942;color:#d4beff;border-radius:10px}#status.current{color:#86e6cb}
+.quote{gap:10px;flex-wrap:wrap}
+.quote small{color:#bcc5da;overflow-wrap:anywhere;flex:1}
+.quote button{color:#a7e9d9;font-size:13px;min-height:42px}
+.quote button:disabled{opacity:.65}
+#market .network{background:none;border:none;margin:0;padding:0;color:#b9c3d6}
+#market .network summary{cursor:pointer;display:list-item;list-style:revert;padding:9px 0;font-size:14px;line-height:1.5;min-height:40px}
+#market .network small{display:block;line-height:1.55}
+#market .network p{margin:6px 0 10px}
+.hf-offer{margin:14px 0 0;font-size:14px;line-height:1.45;color:#d9d6ec;overflow-wrap:anywhere}
+.hf-offer summary:after{flex:none}.hf-offer summary{cursor:pointer;padding:12px 0;color:#d5c2ff;font-weight:600;min-height:44px}
+.hf-offer[open]{padding-bottom:10px}
+.hf-offer output{display:block;color:#a6f1db;font-size:16px;font-weight:600;margin:6px 0}
+.hf-offer .hf-action{display:inline-flex;max-width:100%;min-height:46px;align-items:center;gap:10px;padding:8px 14px;margin-top:8px;background:#32294c;color:#eee8ff;border:1px solid #625083;border-radius:12px;text-decoration:none;font-weight:600}
+.hf-offer .hf-action:hover,.hf-offer .hf-action:focus-visible{background:#483769}
+.hf-action .miner-icon{position:relative;flex:none;width:52px;height:46px;filter:drop-shadow(0 2px 4px #130d2e99)}
+.hf-action .miner-icon img{position:absolute;left:-15px;top:-19px;width:80px;height:80px;max-width:none;clip-path:polygon(21% 34%,22% 31%,26% 28%,45% 26%,52% 25%,58% 26%,77% 31%,80% 34%,82% 40%,82% 66%,80% 70%,74% 72%,72% 75%,55% 80%,46% 80%,26% 76%,22% 74%,21% 70%)}
+.hf-offer .hf-action:after{content:"→"}
+[dir=rtl] .hf-offer .hf-action:after{content:"←"}
+#discount-preview{margin:0}
+.heading h1{font-size:clamp(21px,5vw,36px);margin:18px 0}
+.lav,#exportBox .lav{background:#c9afff;color:#19102f;font-weight:700}
+#openShare{display:flex;align-items:center;gap:7px;flex-shrink:0}
+#exportBox{color:#f7f5ff;background:#191925;border:1px solid #474357;border-radius:20px;padding:18px;width:min(820px,96vw);max-height:94dvh;overscroll-behavior:contain}
+#exportBox::backdrop{background:#05040bd9}
+#closeBox{font-size:27px;line-height:1}
+#shareTitle{font-size:21px}
+#types{margin:10px 0 16px;display:flex}
+#types button{flex:1}
+#art{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:8px}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.actions{display:flex;flex-direction:column;gap:9px}
+.actions button{background:#323245;font-weight:600;min-height:44px}
+.actions button:hover,#openShare:hover{filter:brightness(1.15)}
+#exportBox small{color:#b4b1c9;font-size:13px;display:block;line-height:1.4}
+#feedback,#snapshot,#live,#openX{color:#cdb6ff;font-size:14px}
+#live{text-decoration:underline}
+#tweet,#urlOut{width:100%;background:#10101c;color:white;border:1px solid #5b5871;border-radius:8px;padding:8px;font:16px/1.35 system-ui}
+#draftPost .row{margin:5px 0}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:650px){.layout{grid-template-columns:1fr;gap:10px}#exportBox{padding:12px}#art{max-width:380px;margin-inline:auto}.actions{display:grid;grid-template-columns:1fr 1fr}.actions>*:not(button){grid-column:1/-1}.actions button{padding:4px}#types{margin:4px 0 10px}}
+#exportBox{margin:auto;height:auto;inset:0}
+#hm [hidden]{display:none}
+#hm button{border-radius:10px;padding:7px 10px;font-size:14px;overflow-wrap:anywhere}
+#hm .opts{display:flex;gap:4px;background:#1a1c2a;border-radius:12px;padding:4px}
+#hm .opts button{flex:1}
+#hm .opts [aria-pressed=true]{background:#42375d;color:#e2d3ff}
+#hm #fine,#hm #diffView{color:#d6baff}
+#hm .viewport{overflow-x:auto}
+#heatGrid{border-spacing:3px;table-layout:fixed;width:100%;font-size:14px}
+#heatGrid td,#heatGrid th{padding:0;text-align:center;overflow-wrap:anywhere}
+#heatGrid th{height:36px;color:#c6c6d9}
+#hm td button{font-size:15px;display:block;width:100%;padding:3px 1px;border-radius:6px;min-height:40px;font-weight:600;letter-spacing:-.3px}
+#hm td button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white}
+#hm td button:hover{filter:brightness(1.2);color:white}
+#heatGrid .picked{color:#dfc4ff}
+#resultBar{position:sticky;bottom:6px;padding:14px;background:#242437;border:1px solid #49445c;border-radius:12px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px}
+#hm a{color:#cdb6ff}
+.heading{flex-wrap:wrap}
+#openShare{justify-content:center}
+#hm #closeBox{font-size:24px}
+@media(max-width:540px){#heatGrid{border-spacing:2px;font-size:12px}#hm td button{font-size:clamp(11px,3.3vw,14px)}#hm #heatGrid.wide{min-width:355px}#heatGrid .pc{display:none}#hm .opts button{padding:5px;font-size:13px}#resultBar{padding:10px;font-size:13px}}
+.hmExample{width:100%;margin-block:12px;text-align:center;border-collapse:collapse}
+.hmExample td,.hmExample th{padding:7px;border-bottom:1px solid #44445a}
+#exportBox .layout>*{min-width:0}
+#exportBox .actions button{padding-inline:6px}
+body:has(#status.current) #heatLink::after{content:"LIVE";color:#78ebc4;font-size:11px;letter-spacing:1px;margin-inline-start:auto}</style>
+<link rel="stylesheet" href="/scripts/info.css">
+</head><body>
+<header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><select id="lang" aria-label="Language" data-language-switch><option value="en">English</option></select></nav>
+<div class=markets id=prices></div><div id=market></div><small id=status role="status"></small>
+<details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">我的矿场</span><small id=profile></small></summary><div id=edit></div><button class=action id=save><span data-i="Save my Farm">保存矿场</span></button></details></section></header>
+<main><div class="row heading"><h1>GoMining · 实时挖矿热力图</h1><button class=action id=take><span data-i="Take my Farm">使用我的矿场</span></button></div><div id=message role=status></div>
+<div id="hm">
+<div class="opts"><button id="netView">净收益占比</button><button id="pricesView">BTC 价格</button><button class="lav" id="openShare">↥ 分享</button></div>
+<div class="row"><button id="diffView"><span data-i="Difficulty">难度</span> <b id="hmDiff"></b> ⌄</button><button onclick="resetMarket()"><span data-i="Reset market">重置价格</span></button></div>
+<div id="priceControls" hidden><div id="hmDiscount"></div><div class="opts" id="units"><button>USD / <span data-i="Day">日</span></button><button>USD / 30 d</button><button>sat / <span data-i="Day">日</span></button></div></div>
+<div class="row"><span id="axes"></span><button id="fine"></button></div>
+<div class="viewport"><table dir="ltr" id="heatGrid"><thead></thead><tbody></tbody></table></div>
+<div id="resultBar" dir="ltr" aria-live="polite"></div>
+<dialog id="exportBox" aria-labelledby="shareTitle">
+<div class="row"><strong id="shareTitle">分享</strong><button id="closeBox" aria-label="Close">×</button></div>
+<div class="opts" id="types"><button id="marketArt">Market</button><button id="farmArt"><span data-i="My Farm">我的矿场</span></button></div>
+<div class="layout"><div><canvas id="art" dir="ltr" width="1600" height="1600" aria-label="GoMining Heatmap"></canvas><small id="caption"></small></div>
+<div class="actions">
+<button class="lav" id="download">保存 PNG</button>
+<button id="sendImage">分享图片</button>
+<button id="makePost">𝕏 撰写 X 帖子</button>
+<div id="draftPost" hidden><textarea rows="7" dir="ltr" aria-label="撰写 X 帖子" id="tweet" maxlength="280"></textarea><div class="row"><button id="copyText">复制文本</button><a id="openX" target="_blank" rel="noopener noreferrer">打开 X ↗</a></div><small>请在 X 添加 PNG。</small></div>
+<button id="copyLink">复制场景链接</button><input id="urlOut" readonly hidden aria-label="复制场景链接">
+<small>链接会保留输入值。我的矿场还会包含选中的单元格。</small><div role="status" id="feedback"></div></div></div></dialog>
+</div>
+
+<section id="about-calculator"><h2>扣除维护费后还剩多少？</h2><p>按能效、折扣和 BTC 价格比较扣除电费及服务费后的 GoMining 奖励。点击单元格查看盈亏平衡价格。</p><p>净收益占比 = (总收益 − 维护费) ÷ 总收益 × 100</p><p>电费为 0.05 USD/kWh，服务费为每 TH 每天 0.0089 USD。折扣适用于两项费用。每月按 30 天计算。</p><details><summary>模拟 · 17 W/TH · 20%</summary><p dir="ltr">BTC $50,000 · 50 sat/TH · 100 TH<br>总收益 $2.50 − 维护费 $2.344 = 净利润 $0.156 · +6.24%</p><table dir="ltr" class="hmExample"><thead><tr><th>W/TH</th><th>净收益占比</th><th>Break-even BTC</th></tr></thead><tbody><tr><th scope="row">12</th><td>25.44%</td><td>$37,280</td></tr><tr><th scope="row">15</th><td>13.92%</td><td>$43,040</td></tr><tr><th scope="row">17</th><td>6.24%</td><td>$46,880</td></tr><tr><th scope="row">20</th><td>-5.28%</td><td>$52,640</td></tr><tr><th scope="row">25</th><td>-24.48%</td><td>$62,240</td></tr><tr><th scope="row">28</th><td>-36%</td><td>$68,000</td></tr></tbody></table></details></section><details id="locale-links"><summary>语言</summary><a data-locale="en" lang="en" hreflang="en" href="https://hashfarm.me/en/gomining-heatmap/">English</a> <a data-locale="de" lang="de" hreflang="de" href="https://hashfarm.me/de/gomining-heatmap/">Deutsch</a> <a data-locale="es" lang="es" hreflang="es" href="https://hashfarm.me/es/gomining-heatmap/">Español</a> <a data-locale="it" lang="it" hreflang="it" href="https://hashfarm.me/it/gomining-heatmap/">Italiano</a> <a data-locale="fr" lang="fr" hreflang="fr" href="https://hashfarm.me/fr/gomining-heatmap/">Français</a> <a data-locale="pt-BR" lang="pt-BR" hreflang="pt-BR" href="https://hashfarm.me/pt-br/gomining-heatmap/">Português (Brasil)</a> <a data-locale="ru" lang="ru" hreflang="ru" href="https://hashfarm.me/ru/gomining-heatmap/">Русский</a> <a data-locale="tr" lang="tr" hreflang="tr" href="https://hashfarm.me/tr/gomining-heatmap/">Türkçe</a> <a data-locale="pl" lang="pl" hreflang="pl" href="https://hashfarm.me/pl/gomining-heatmap/">Polski</a> <a data-locale="nl" lang="nl" hreflang="nl" href="https://hashfarm.me/nl/gomining-heatmap/">Nederlands</a> <a data-locale="uk" lang="uk" hreflang="uk" href="https://hashfarm.me/uk/gomining-heatmap/">Українська</a> <a data-locale="ro" lang="ro" hreflang="ro" href="https://hashfarm.me/ro/gomining-heatmap/">Română</a> <a data-locale="cs" lang="cs" hreflang="cs" href="https://hashfarm.me/cs/gomining-heatmap/">Čeština</a> <a data-locale="id" lang="id" hreflang="id" href="https://hashfarm.me/id/gomining-heatmap/">Bahasa Indonesia</a> <a data-locale="vi" lang="vi" hreflang="vi" href="https://hashfarm.me/vi/gomining-heatmap/">Tiếng Việt</a> <a data-locale="ja" lang="ja" hreflang="ja" href="https://hashfarm.me/ja/gomining-heatmap/">日本語</a> <a data-locale="ko" lang="ko" hreflang="ko" href="https://hashfarm.me/ko/gomining-heatmap/">한국어</a> <a data-locale="zh" lang="zh" hreflang="zh" href="https://hashfarm.me/zh/gomining-heatmap/">简体中文</a> <a data-locale="hi" lang="hi" hreflang="hi" href="https://hashfarm.me/hi/gomining-heatmap/">हिन्दी</a> <a data-locale="ar" lang="ar" hreflang="ar" href="https://hashfarm.me/ar/gomining-heatmap/">العربية</a></details></main>
+<!-- hf:footer --><div class="hf-info" role="contentinfo"><div class="hf-links"><a data-promo href="/zh/gomining-promocode.html"><span data-offer="title">GoMining 优惠码</span></a><a data-hf="0" href="/zh/about/">关于 HashFarm</a><a data-hf="1" href="/imprint.html">法律信息</a><a data-hf="2" href="/privacy-policy.html">隐私政策</a><a data-hf="3" href="/terms-of-service.html">服务条款</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">联系我们</a></div><div class="hf-note">HashFarm 是独立项目。估算结果不构成投资建议。我们可能通过推荐链接获得佣金。</div><div class="hf-credit">© 2026 HashFarm.me</div></div><!-- /hf:footer -->
+<script src="/scripts/info-labels.js?v=offers1"></script>
+<dialog id=drawer><div class=row><strong><b>Hash</b>Farm</strong><button style="font-size:26px;width:42px" onclick="q('drawer').close()" aria-label="Close">×</button></div><a href="/zh/gomining-calculator/" id="miningLink"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="2" y="1" width="16" height="20" rx="3"/><path d="M5 6h10M5 11h2m2 0h2m2 0h2M5 16h2m2 0h2m2 0h2"/></svg><span data-i="Mining Calculator">挖矿计算器</span></a><a id="portfolioLink" href="/zh/gomining-portfolio/"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7H21V21H3ZM8 7V3h8v4M3 13h18M12 11v4"/></svg><span>Portfolio Hub</span></a><a id="heatLink" href="/zh/gomining-heatmap/" aria-current="page"><svg width="20" height="20" viewBox="0 0 20 20" fill="#c6a9ff" aria-hidden="true"><path d="M1 1h8v8H1zM11 11h8v8h-8z"/><path opacity=".5" d="M11 1h8v8h-8zM1 11h8v8H1z"/></svg><span>实时挖矿热力图</span></a><a href="/zh/gomining-maintenance-discount-calculator/" id="discountLink"><svg width="20" height="22" stroke="currentColor" fill="none" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.5"/></svg><span data-i="Maintenance Discount Calculator">维护费折扣计算器</span></a><a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a><a id="toolsLink" href="/exports/"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>GoMining Exports</span></a><a id="supportLink" href="/support.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/></svg><span>Support Us</span></a><a id="promoLink" href="/zh/gomining-promocode.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM9 5v3m0 3v2m0 3v3"/></svg><span data-offer="title">GoMining 优惠码</span></a><footer><!-- hf:drawer --><a data-hf="0" href="/zh/about/">关于 HashFarm</a><a data-hf="1" href="/imprint.html">法律信息</a><a data-hf="2" href="/privacy-policy.html">隐私政策</a><a data-hf="3" href="/terms-of-service.html">服务条款</a><a data-hf="4" href="mailto:HashFarmme@gmail.com">联系我们</a><!-- /hf:drawer --></footer></dialog>
+<script src="/scripts/hashfarm-i18n.js?v=prices2"></script>
+<script src="/scripts/hashfarm-prices.js?v=2"></script>
+<script src="/scripts/hashfarm-calculations.js"></script>
+<script>
+const i18n=window.HashFarmI18n
+const languages=Object.keys(i18n.meta)
+const fixedLanguage=document.documentElement.dataset.locale
+let lang=fixedLanguage||i18n.detect(navigator.languages||[navigator.language])
+try{if(!fixedLanguage&&languages.includes(localStorage.hfLanguage))lang=localStorage.hfLanguage}catch{}
+let locale
+function t(key){return i18n.translate(lang,key)}
+const langSelect=document.getElementById('lang')
+langSelect.replaceChildren(...languages.map(code=>{
+ const option=document.createElement('option')
+ option.value=code;option.textContent=i18n.meta[code].name;option.lang=code;option.dir='auto'
+ return option
+}))
+function fixed(value,digits){return value.toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:false})}
+const labels=[...document.querySelectorAll('[data-i]')].map(el=>[el,el.dataset.i||el.textContent])
+const aria=[...document.querySelectorAll('[aria-label]')].map(el=>[el,el.dataset.iAria||el.getAttribute('aria-label')])
+function localize(){
+locale=i18n.meta[lang].locale
+document.documentElement.dir=i18n.meta[lang].dir
+document.documentElement.lang=lang
+const info=window.hfInfoLabels?.[lang]
+if(info?.offer){
+ document.querySelectorAll('[data-offer]').forEach(el=>el.textContent=info.offer[el.dataset.offer])
+ document.querySelectorAll('#promoLink,[data-promo]').forEach(el=>el.href=info.offer.url)
+}
+if(info){
+ document.querySelectorAll('[data-hf]').forEach(a=>{const [href,label]=info.links[a.dataset.hf];a.href=href;a.textContent=label})
+ document.querySelector('.hf-note').textContent=info.note
+}
+const prefix='/'+lang.toLowerCase()+'/'
+document.getElementById('heatLink').href=prefix+'gomining-heatmap/'
+document.querySelector('#heatLink span').textContent={"en":"Live mining heatmap","de":"Live-Mining-Heatmap","es":"Mapa de calor de minería en vivo","it":"Mappa termica del mining in tempo reale","fr":"Carte thermique du minage en direct","pt-BR":"Mapa de calor da mineração ao vivo","ru":"Тепловая карта майнинга онлайн","tr":"Canlı madencilik ısı haritası","pl":"Mapa cieplna wydobycia na żywo","nl":"Live heatmap voor mining","uk":"Теплова карта майнінгу онлайн","ro":"Harta termică a minării în timp real","cs":"Živá tepelná mapa těžby","id":"Peta panas penambangan langsung","vi":"Bản đồ nhiệt khai thác trực tiếp","ja":"マイニングのリアルタイムヒートマップ","ko":"실시간 채굴 히트맵","zh":"实时挖矿热力图","hi":"लाइव माइनिंग हीटमैप","ar":"خريطة حرارية مباشرة للتعدين"}[lang]
+document.getElementById('portfolioLink').href=prefix+'gomining-portfolio/'
+for(const [id,file,en,de] of [['supportLink','support.html','Support Us','Unterstützen'],['promoLink','gomining-promocode.html','Promo Codes','Promo-Codes']]){
+ const link=document.getElementById(id)
+ if(id==='promoLink' && info?.offer)continue
+ link.href=(lang==='de'?'/de/':id==='promoLink'&&lang!=='en'?'/'+lang.toLowerCase()+'/':'/')+file
+ link.querySelector('span').textContent=lang==='de'?de:en
+}
+const tools=document.getElementById('toolsLink')
+tools.href=lang==='de'?'/exports/':'/exports/en.html'
+tools.querySelector('span').textContent=lang==='de'?'Export-Werkzeuge':'GoMining Exports'
+document.getElementById('discountLink').href=prefix+'gomining-maintenance-discount-calculator/'
+document.getElementById('miningLink').href=prefix+'gomining-calculator/'
+document.title='GoMining · '+"实时挖矿热力图"+' | HashFarm'
+document.getElementById('lang').value=lang
+labels.forEach(([el,key])=>el.textContent=t(key))
+aria.forEach(([el,key])=>el.setAttribute('aria-label',t(key)))
+}
+localize()
+document.querySelector('#drawer [aria-current]').onclick=e=>{
+ e.preventDefault();document.getElementById('drawer').close();document.querySelector('.heading').scrollIntoView()
+}
+
+const q=id=>document.getElementById(id),defaults=[46821,.3222,50,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,31,0.1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
+// Follow the market until the user edits a price. Reset always takes the newest quote.
+const examples=defaults.slice(0,3),manual=[false,false,false]
+let syncEditor=null
+const marketFeed=window.HashFarmPrices?.create((index,rate)=>{
+ if(index!==undefined){
+  defaults[index]=rate?.value??examples[index]
+  if(!manual[index]){
+   v[index]=defaults[index]
+   if(openIndex===index)syncEditor?.()
+  }
+ }
+ render()
+})
+// The tab's inventory takes precedence until the user explicitly saves a farm.
+function readFarm(){
+ let farm=[500,18,20]
+ try{
+  const a=JSON.parse(localStorage.hfDemo3||'null')
+  if(Array.isArray(a)&&a.length===3&&a.every(Number.isFinite))farm=a
+ }catch{}
+ try{
+  const pair=JSON.parse(sessionStorage.getItem('hfHubFarm'))
+  if(Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isFinite(n)&&n>0))return [...pair,farm[2]]
+ }catch{}
+ return farm
+}
+let saved=readFarm(),openIndex=-1,days=1
+const draft=saved.slice()
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted)return
+ const incoming=readFarm()
+ if(incoming.every((n,i)=>n===saved[i]))return
+ saved=incoming;draft.splice(0,3,...saved);profile()
+ q('edit').replaceChildren()
+ ;[3,4,5].forEach((i,j)=>control('edit',i,draft,j))
+})
+function control(parent,i,a=v,j=i){
+let [min,max,step,u]=spec[i],box=document.createElement('div')
+box.className='ctrl';box.innerHTML='<div class=row><label for="'+parent+i+'">'+t(names[i])+'</label><div class=step><button aria-label="'+t('Decrease')+' '+t(names[i])+'">−</button><input id="'+parent+i+'" type=number step=any inputmode=decimal><small>'+u+'</small><button aria-label="'+t('Increase')+' '+t(names[i])+'">+</button></div></div><input type=range aria-label="'+t(names[i])+'" step=any>'
+q(parent).append(box)
+let [field,slider]=box.querySelectorAll('input'),[minus,plus]=box.querySelectorAll('button')
+function sync(typing=false){
+if(!typing&&field!==document.activeElement)field.value=a[j]
+slider.min=Math.min(min,a[j]);slider.max=Math.max(max,a[j]);slider.value=a[j];slider.style.setProperty('--p',100*(a[j]-slider.min)/(slider.max-slider.min)+'%')
+}
+if(parent==='market'&&i<3)syncEditor=sync
+function update(n,typing=false){
+a[j]=+n.toFixed(5)
+if(a===v&&i<3)manual[i]=true; if(a===v&&i===2)roundedNetwork=false
+sync(typing)
+if(a===v)render()
+}
+let lo=i===6?-30:i===5?0:.00001,hi=i>=5?max:1e9
+if(i===6)field.step='1';field.oninput=()=>{let n=field.valueAsNumber;if(n>=lo&&n<=hi&&(i!==6||Number.isInteger(n)))update(n,true)}
+field.onchange=field.onblur=()=>{field.value=a[j];sync()}
+slider.oninput=()=>update(Math.round(+slider.value/(i===0?100:i===1?.0001:step))*(i===0?100:i===1?.0001:step))
+minus.onclick=()=>update(Math.max(i===4?Math.min(12,a[j]):i===3?Math.min(1,a[j]):lo,a[j]-step))
+plus.onclick=()=>update(Math.min(hi,a[j]+step))
+sync()
+if(a===v)render()
+}
+const calculations=window.HashFarmCalculations
+function satBase(){return !manual[2]&&marketFeed?.rates[2] ? marketFeed.rates[2].raw : v[2]}
+function effectiveSat(){
+ const result=calculations.calculateEffectiveSatPerTH(satBase(),v[6])
+ return (!manual[2]&&marketFeed?.rates[2] || roundedNetwork) ? Math.round(result) : result
+}
+function pct(){return (v[6]>0?'+':'')+num(v[6])+'%'}
+
+function quoteTime(rate){
+ const date=new Date(rate.at)
+ if(rate.daily)return date.toLocaleDateString(locale,{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'})
+ return date.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'})
+}
+function paintPrices(){
+ const status=q('status'),rates=marketFeed?.rates||[null,null,null]
+ const pending=marketFeed?.running
+ const missing=rates.findIndex((r,i)=>!r&&!manual[i])
+ const old=r=>r&&!r.daily&&Date.now()-r.at>15*60000
+ const dated=rates.findIndex((r,i)=>!manual[i]&&(r?.daily||old(r)))
+ const simulated=manual.some(Boolean)||v[6]!==0
+ const describe=(r,i)=>!r?(pending?'…':i===2?t('Simulation'):t('Demo prices')):
+  (r.daily?t('Daily price'):old(r)?t('Last price'):i===2?t('Network estimate'):t('Prices'))+' · '+r.source+' · '+
+  (old(r)?new Date(r.at).toLocaleString(locale):quoteTime(r))
+ const details=rates.map((r,i)=>names[i]+' · '+(manual[i]?t('Simulation')+' · ':'')+describe(r,i))
+ status.title=details.join('\n')
+ status.className=''
+ if(missing!==-1){
+  const one=rates.filter((r,i)=>!r&&!manual[i]).length===1
+  status.textContent=(one?names[missing]+' · ':'')+(pending?t('Prices')+' …':missing===2?t('Simulation'):t('Demo prices'))
+ }else if(dated!==-1){
+  const r=rates[dated]
+  status.textContent=(r.daily?t('Daily price'):t('Last price'))+' · '+(old(r)?new Date(r.at).toLocaleDateString(locale):quoteTime(r))
+ }else if(simulated){
+  status.textContent=v[6]?t('Simulation')+' · '+pct():manual[2]?t('Simulation'):t('Simulated market')
+ }else{
+  status.className='current'
+  status.textContent=t('Prices')+' · '+quoteTime(rates[0].at<rates[1].at?rates[0]:rates[1])
+ }
+ const info=q('priceInfo')
+ if(info){
+  const latest=rates[openIndex]
+  if(openIndex===2 && q('satDetails'))q('satDetails').parentElement.hidden=!latest
+  if(openIndex===2 && latest && q('satDetails')){
+   info.textContent=t('Base')+' · '+num(latest.raw,4)+' → '+latest.value+' SAT/TH'
+   q('satDetails').textContent=latest.source+' · '+quoteTime(latest)+' · #'+latest.height+' · '+t('Difficulty')+' '+num(latest.difficulty/1e12,3)+' T · '+t('Fees')+' Ø '+num(latest.average/1e8,6)+' BTC ('+latest.count+' '+t('blocks')+')'
+  }else info.textContent=describe(latest,openIndex)+(latest?' · $'+num(latest.value,4):'')
+  q('refreshPrices').disabled=!!pending||!marketFeed
+  q('refreshPrices').textContent=t('Refresh')+(pending?' …':'')
+ }
+}
+function paintHeader(){
+const sat=satBase(),diff=v[6]
+Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(manual[i]||defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
+q('prices').lastElementChild.innerHTML='<small>SAT/TH'+(manual[2]?' *':'')+'</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
+paintPrices()
+if(q('trend')){
+q('trend').innerHTML=t('Base')+' '+num(sat,4)+' SAT/TH &nbsp; ÷ &nbsp; '+num(1+diff/100,5)+'<br><strong>'+num(effectiveSat())+' SAT/TH</strong> &nbsp; '+(diff<0?'+':'')+num((1/(1+diff/100)-1)*100)+'% '+t('reward')
+Array.from(q('presets').children).forEach(b=>b.classList.toggle('on',+b.value===diff))
+}
+}
+
+function show(i){syncEditor=null;openIndex=i;q('market').replaceChildren();if(i>=0){control('market',i);
+q('market').insertAdjacentHTML('beforeend','<div class="row quote"><small id="priceInfo"></small><button id="refreshPrices"></button></div>')
+q('refreshPrices').onclick=()=>marketFeed?.refresh()
+if(i===2){
+q('market').querySelector('label').textContent=t('Base')+' SAT/TH'
+q('market').insertAdjacentHTML('beforeend','<details class="network"><summary>'+t('Network estimate')+' · mempool.space</summary><small id="satDetails"></small><p>'+t('Daily estimate rounded to the nearest satoshi. Pool payouts may differ.')+'</p></details>')
+q('market').insertAdjacentHTML('beforeend','<div id=extra></div><div class=row id=presets></div><div id=trend></div><p>'+t('Estimate with unchanged block rewards. Reset difficulty to 0% to use the base rate.')+'</p>')
+control('extra',6)
+for(const n of [-10,-5,0,5,10]){
+let btn=document.createElement('button');btn.value=n;btn.textContent=(n>0?'+':'')+n+'%';btn.onclick=()=>{v[6]=n;show(2)};q('presets').append(btn)}
+}
+q('market').insertAdjacentHTML('beforeend','<div class="row links"><button onclick="resetMarket()">'+t('Reset market')+'</button><button onclick="show(-1)">'+t('Done')+'</button></div>')}render()}
+function resetMarket(){roundedNetwork=false;history.replaceState(null,"",location.pathname);manual.fill(false);v[6]=0;v.splice(0,3,...defaults.slice(0,3));show(openIndex)}
+
+function profile(){q('profile').textContent=num(saved[0])+' TH · '+num(saved[1])+' W/TH'}
+q('save').onclick=()=>{saved=draft.slice();profile();q('farm').open=false;try{localStorage.hfDemo3=JSON.stringify(saved);sessionStorage.removeItem('hfHubFarm');q('message').textContent=t('Farm saved on this device.')}catch{q('message').textContent=t('Saved for this session only.')}}
+;[0,1,2].forEach(i=>{let b=document.createElement('button');q('prices').append(b);b.onclick=()=>show(openIndex===i?-1:i);control('edit',i+3,draft,i)})
+
+const words=["实时挖矿热力图","净收益占比","BTC 价格","分享","保存 PNG","分享图片","复制场景链接","撰写 X 帖子","复制文本","打开 X","已复制","请在 X 添加 PNG。","扣除维护费后还剩多少？","按能效、折扣和 BTC 价格比较扣除电费及服务费后的 GoMining 奖励。点击单元格查看盈亏平衡价格。","链接会保留输入值。我的矿场还会包含选中的单元格。","精简","请保存 PNG 并从文件中分享。"]
+const baseRows=[12,13,14,15,16,17,18,19,20,22,24,26,28],discounts=[0,10,15,20,25,31],changes=[-20,-10,0,10,20]
+const params=new URLSearchParams(location.hash.slice(1))
+const param=(key,min,max,def)=>params.get(key)?.trim()&&+params.get(key)>=min&&+params.get(key)<=max?+params.get(key):def
+let roundedNetwork=false
+let share=params.get('view')!=='price',fine=params.get('fine')==='1',mode=Math.round(param('mode',0,2,0)),col=Math.round(param('col',0,4,2))
+let watt=param('w',.00001,1e9,17),rate=param('rate',0,31,20)
+let ownW=params.has('w')?watt:null,ownD=params.has('rate')?rate:null
+if(param('btc',.00001,1e9,0)&&param('sat',.00001,1e9,0)){
+ v[0]=+params.get('btc');v[2]=+params.get('sat')
+ manual[0]=manual[2]=true
+ roundedNetwork=params.get('network')==='1'&&v[2]>=1
+ v[6]=Math.round(param('difficulty',-30,30,0))
+}
+v[5]=param('discount',0,31,20)
+const mergeRow=(a,x)=>x===null?a:[...new Set([...a,x])].sort((a,b)=>a-b)
+const rowList=(fine,x)=>mergeRow(fine?Array.from({length:33},(_,i)=>12+i/2):baseRows,x)
+const calc=(w,p,s,d)=>calculations.calculateMining({hashrateTH:100,efficiencyWPerTH:w,btcUsd:p,gmtUsd:1,satPerTH:s,maintenanceDiscountPct:d})
+const press=(id,on)=>q(id).setAttribute('aria-pressed',String(on))
+function scenario(personal){
+ const hash=new URLSearchParams({btc:v[0],sat:satBase(),difficulty:v[6],view:share?'net':'price',fine:+fine})
+ if(roundedNetwork||!manual[2]&&marketFeed?.rates[2])hash.set('network',1)
+ if(!share){hash.set('mode',mode);hash.set('discount',v[5])}
+ if(personal){hash.set('w',watt);hash.set('rate',rate);hash.set('col',col)}
+ return '#'+hash
+}
+q('lang').onchange=()=>{
+ const next=q('lang').value
+ try{localStorage.hfLanguage=next}catch{}
+ location.assign('/'+next.toLowerCase()+'/gomining-heatmap/'+(manual[0]||manual[2]||v[6]||ownW!==null||fine||!share||watt!==17||rate!==20?scenario(true):''))
+}
+window.addEventListener('hashchange',()=>location.reload())
+function render(){
+ paintHeader()
+ const grid=q('heatGrid'),s=effectiveSat(),b=v[0]
+ const rows=rowList(fine,ownW),cols=share?mergeRow(discounts,ownD):changes.map(k=>b*(100+k)/100)
+ if(!rows.includes(watt))watt=rows.reduce((a,x)=>Math.abs(a-watt)<=Math.abs(x-watt)?a:x)
+ const unit=share?'%':['USD','USD','sat'][mode]
+ q('priceControls').hidden=share
+ q('axes').textContent=share?t('Discount')+' · '+words[1]+' (%)':'BTC (USD) · 100 TH'
+ q('hmDiff').textContent=pct()+' · '+num(s,4)+' sat/TH'
+ q('fine').textContent=fine?words[15]:num(.5)+' W/TH'
+ press('netView',share);press('pricesView',!share);press('fine',fine)
+ Array.from(q('units').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===mode))
+ grid.classList.toggle('wide',cols.length>6)
+ grid.setAttribute('aria-label',words[share?1:2])
+ grid.tHead.innerHTML='<tr><th scope="col">W/TH</th>'+cols.map((x,j)=>'<th scope="col" class="'+((share?x===rate:j===col)?'picked':'')+'">'+(share?num(x,5)+'%':num(x,x<100?3:0))+'</th>').join('')+'</tr>'
+ grid.tBodies[0].innerHTML=rows.map(w=>'<tr><th scope="row" class="'+(w===watt?'picked':'')+'">'+num(w,5)+'</th>'+cols.map((x,j)=>{
+  const r=calc(w,share?b:x,s,share?x:v[5]),ratio=r.net.usd/r.gross.usd*100
+  const val=share?ratio:mode===2?r.net.sats:r.net.usd*(mode===1?30:1)
+  const signed=n=>(val>0?'+':'')+num(val,n)
+  const active=w===watt&&(share?x===rate:j===col)
+  const context=num(w,5)+' W/TH · '+(share?num(x,5)+'%':'$'+num(x))
+  const result=signed(mode===2&&!share?0:2)+' '+unit
+  if(active)q('resultBar').innerHTML='<span>'+context+'</span><b style="color:'+(val>=0?'#84f1cc':'#ffa6be')+'">'+result+'</b><span>Break-even BTC $'+num(r.maintenance.usd*1e8/r.dailyRewardSats,0)+'</span>'
+  const bg=Math.abs(ratio)<1e-8?'#37334c':ratio>0?'hsl(165 65% '+(16+Math.min(14,ratio*.4))+'%)':'hsl(345 52% '+(20+Math.min(18,-ratio*.45))+'%)'
+  return '<td><button data-w="'+w+'" data-j="'+j+'" data-x="'+x+'" aria-pressed="'+active+'" aria-label="'+context+' · '+result+'" style="background:'+bg+'">'+signed(share?(Math.abs(val)<.5?2:0):mode===2?0:2)+(share?'<span class="pc">%</span>':'')+'</button></td>'
+ }).join('')+'</tr>').join('')
+}
+q('heatGrid').onclick=e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ watt=+btn.dataset.w
+ if(share)rate=+btn.dataset.x
+ else col=+btn.dataset.j
+ render();q('heatGrid').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
+q('fine').onclick=()=>{fine=!fine;render()}
+q('diffView').onclick=()=>{show(2);q('prices').scrollIntoView()}
+q('netView').onclick=()=>{share=true;render()}
+q('pricesView').onclick=()=>{share=false;render()}
+Array.from(q('units').children).forEach((el,i)=>el.onclick=()=>{mode=i;render()})
+q('take').onclick=()=>{
+ q('farm').open=false
+ ownW=watt=Math.max(.00001,saved[1])
+ ownD=rate=v[5]=Math.min(31,Math.max(0,saved[2]))
+ col=2;share=true
+ q('hmDiscount').replaceChildren();control('hmDiscount',5)
+ q('message').textContent=t('Farm copied. Changes here stay in the calculator.')
+}
+control('hmDiscount',5)
+
+;(()=>{
+const $=q
+const canvas=$('art'),ctx=canvas.getContext('2d'),miner=new Image()
+miner.src='/assets/mining/first-miner.webp'
+const en=(v,n=2)=>v.toLocaleString('en-US',{maximumFractionDigits:n})
+const signedEn=(v,n)=>Math.abs(v)<1e-8?'0':(v>0?'+':'−')+en(Math.abs(v),n)
+let data,personal=false,file,version=0
+function capture(){
+ const btc=v[0],sat=v[2],diff=v[6],feed=marketFeed
+ const now=new Date(),fresh=[0,2].every(i=>!manual[i]&&feed.rates[i]&&!feed.rates[i].daily&&now-feed.rates[i].at<900000)
+ return {btc,sat,diff,s:effectiveSat(),farmHash:scenario(true),marketHash:scenario(false),now,
+ label:fresh&&!diff?'LIVE ESTIMATE':'SIMULATION',watt,col,rate,share,mode,fine,discount:v[5]}
+}
+function link(){return location.origin+location.pathname+(personal?data.farmHash:data.marketHash)}
+function draw(){
+ const {btc,s,diff,now,label,watt,col,rate,share,mode,fine,discount}=data
+ const rows=rowList(fine,personal?watt:null)
+ const columns=share?mergeRow(discounts,personal?rate:null):changes.map(k=>btc*(100+k)/100)
+ const height=1600+Math.max(0,rows.length-13)*72
+ canvas.height=height
+ const purple='#c8adff',white='#faf9ff',muted='#c2bdd5'
+ function text(x,y,str,size,color=white,width=1450,align='left',weight=700){
+  ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial, sans-serif';ctx.textAlign=align;ctx.fillText(str,x,y,width)
+ }
+ ctx.fillStyle='#100d21';ctx.fillRect(0,0,1600,height)
+ if(miner.naturalWidth){
+  ctx.drawImage(miner,1040,-110,560,560)
+  for(const [x,y,a,b] of [[1040,0,1240,0],[0,235,0,378]]){
+   const g=ctx.createLinearGradient(x,y,a,b);g.addColorStop(0,x?'#100d21':'#100d2100');g.addColorStop(1,x?'#100d2100':'#100d21')
+   ctx.fillStyle=g;ctx.fillRect(1040,0,560,450)
+  }
+ }
+ const date=now.toISOString().slice(0,16).replace(' ','T').replace('T',' ')
+ text(58,72,'HashFarm',52,white,245);text(314,72,'Hub',52,purple,105)
+ text(465,69,label+'   /   '+date+' UTC',28,muted,645)
+ text(54,181,'GoMining heatmap',96,white,1000)
+ text(60,251,'BTC  $'+en(btc,5)+'    /    '+en(s,4)+' sat/TH per day'+(diff?'    /    Difficulty '+signedEn(diff,0)+'%':''),43,purple,1050)
+ const unit=share?'Net share of gross rewards by maintenance discount':(['Daily USD','30-day USD','Daily sats'][mode]+' net per 100 TH   /   '+en(discount)+'% discount   /   BTC price in USD')
+ text(60,324,unit,36,white,1460,'left',500)
+ const dx=1340/columns.length
+ text(58,395,'W/TH',36,muted,137)
+ columns.forEach((v,j)=>text(206+(j+.5)*dx,395,share?en(v,5)+'%':'$'+en(v,2),40,white,dx-15,'center'))
+ let selected
+ rows.forEach((w,i)=>{
+  const y=420+i*72
+  text(174,y+51,en(w,5),41,white,128,'right')
+  columns.forEach((v,j)=>{
+   const x=206+j*dx,r=calc(w,share?btc:v,s,share?v:discount)
+   const pct=r.net.usd/r.gross.usd*100
+   const val=share?pct:mode===2?r.net.sats:r.net.usd*(mode===1?30:1)
+   const active=personal&&w===watt&&(share?v===rate:j===col)
+   if(active)selected={pct,val,v}
+   const intensity=Math.min(1,Math.abs(pct)/45)**.73
+   const rgb=(pct>0?[8,114,86]:[156,38,77]).map((a,k)=>Math.round(a*intensity+[47,38,65][k]*(1-intensity)))
+   ctx.fillStyle='rgb('+rgb.join(',')+')'
+   ctx.beginPath();ctx.roundRect(x+4,y+4,dx-8,64,13);ctx.fill()
+   if(active){ctx.strokeStyle=white;ctx.lineWidth=5;ctx.stroke()}
+   const precision=share?Math.abs(val)<.5?2:0:mode===2?0:2
+   const small=Math.abs(val)>1e-8&&Math.abs(val)<.5*10**(-precision)
+   const str=(small?(val<0?'−':' +')+'<'+10**(-precision):signedEn(val,precision))+(share?'%':'')
+   text(x+dx/2,y+51,str,42,white,dx-26,'center')
+  })
+ })
+ const at17=calc(17,btc,s,0),threshold=(1-at17.gross.usd/at17.maintenance.usd)*100
+ let insight=threshold<=0?'17 W/TH covers costs even without a discount.':threshold>31?'At 17 W/TH, even 31% off falls short of costs.':'17 W/TH breaks even at ~'+en(threshold,2)+'% discount.'
+ let title='Market  /  Break-even'
+ if(personal){
+  title='My Farm  /  '+watt+' W/TH  ·  '+en(share?selected.v:discount,5)+'% discount'+(share?'':'  ·  BTC $'+en(selected.v))
+  const p=selected.pct
+  insight=Math.abs(p)<1e-8?'Gross rewards cover costs exactly.':p>0?'I keep '+(p<.005?'<0.01':en(p))+'% of gross rewards.':'Costs exceed gross rewards by '+(-p<.005?'<0.01':en(-p))+'%.'
+ }
+ const y=height-169
+ ctx.fillStyle=purple;ctx.fillRect(60,y-38,8,105)
+ text(94,y,title,37,purple,1390)
+ text(94,y+61,insight,48,white,1070)
+ text(1540,y+61,'HashFarm.me',45,purple,336,'right')
+ text(94,y+119,'Net after electricity and service fees   ·   $0.05/kWh   ·   $0.0089/TH/day',31,muted,1440,'left',400)
+ return ['GoMining '+(personal?'· '+title:'heatmap')+' · '+label.toLowerCase(),'BTC $'+en(btc,5)+' · '+en(s,4)+' sat/TH/day'+(diff?' · Difficulty '+signedEn(diff,0)+'%':''),insight,'HashFarm.me  #GoMining #BitcoinMining'].join('\n\n')
+}
+function render(isFarm){
+ personal=isFarm;const token=++version
+ $('marketArt').setAttribute('aria-pressed',!personal);$('farmArt').setAttribute('aria-pressed',personal)
+ $('draftPost').hidden=$('urlOut').hidden=true
+ $('feedback').textContent=''
+ $('download').disabled=$('sendImage').disabled=true
+ file=null
+ $('tweet').value=draw()
+ $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · EN'
+ canvas.toBlob(blob=>{
+  if(token!==version)return
+  if(!blob){$('feedback').textContent=words[16];return}
+  file=new File([blob],'HashFarm-'+(personal?'My-Farm':'Market')+'-'+data.now.toISOString().slice(0,16).replace(':','')+'.png',{type:'image/png'})
+  $('download').disabled=$('sendImage').disabled=false
+ },'image/png')
+}
+$('openShare').onclick=async()=>{
+
+ data=capture()
+ await miner.decode().catch(()=>{})
+ render(false);$('exportBox').showModal();$('exportBox').scrollTop=0
+}
+$('marketArt').onclick=()=>render(false)
+$('farmArt').onclick=()=>render(true)
+$('closeBox').onclick=()=>$('exportBox').close()
+$('download').onclick=()=>{
+ const a=document.createElement('a'),url=URL.createObjectURL(file)
+ a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+$('sendImage').onclick=async()=>{
+ const payload={files:[file]}
+ try{
+  if(!navigator.share||!navigator.canShare?.(payload)){
+   $('feedback').textContent=words[16]
+   return
+  }
+  await navigator.share(payload)
+ }catch(e){if(e.name!=='AbortError')$('feedback').textContent=words[16]}
+}
+async function copy(el,msg){
+ try{await navigator.clipboard.writeText(el.value);$('feedback').textContent=msg}
+ catch{el.hidden=false;el.focus();el.select();$('feedback').textContent=words[8]}
+}
+$('copyLink').onclick=()=>{$('urlOut').value=link();copy($('urlOut'),words[10])}
+$('copyText').onclick=()=>copy($('tweet'),words[10])
+$('tweet').oninput=()=>{$('openX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent($('tweet').value)}
+$('makePost').onclick=()=>{
+ $('draftPost').hidden=false;$('tweet').oninput();$('draftPost').scrollIntoView({block:'nearest'})
+}
+})()
+
+profile();render();marketFeed?.start()
+</script></body></html>
