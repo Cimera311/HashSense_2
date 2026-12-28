@@ -1,11 +1,20 @@
 const fields=['vip','service','solo','liquid','locked','target']
 function paintDiscount(){
  const value=id=>Number(q(id).value)
- const r=calculations.calculateMaintenanceDiscount({
+ const simulateDiscount=vipLevel=>calculations.calculateMaintenanceDiscount({
    hashrateTH:v[3],efficiencyWPerTH:v[4],btcUsd:v[0],gmtUsd:v[1],
-   vipLevel:value('vip'),serviceDays:value('service'),soloPct:value('solo'),
+   vipLevel,serviceDays:value('service'),soloPct:value('solo'),
    walletGMT:value('liquid'),lockedGMT:value('locked')
  })
+ const level=value('vip')
+ const r=simulateDiscount(level)
+ if(q('discount-preview').open){
+   // Platinum+ grants at least Platinum I. Preserve a higher existing tier.
+   const preview=simulateDiscount(Math.max(7,level))
+   q('preview-rank').textContent=r.vipName+' → '+preview.vipName
+   const cost=x=>num(x.daily.usd,6)+' USD'
+   q('preview-cost').textContent=cost(r)+' → '+cost(preview)
+ }
  const percent=n=>num(n)+'%'
  for(const id of ['vip','service','solo','target']){
    const slider=q(id)
@@ -49,6 +58,7 @@ for(const id of fields){
  el.onblur=()=>{if(!el.value){el.value=0;paintDiscount()}}
 }
 function resetCalc(){
+ q('discount-preview').open=false
  for(const id of fields)q(id).value=q(id).defaultValue
  v.splice(3,2,...defaults.slice(3,5))
  q('message').textContent=''

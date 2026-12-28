@@ -1,3 +1,4 @@
+import {offer,localOffers} from './offers.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {content,email,mail} from './legal.mjs'
@@ -22,10 +23,10 @@ export function infoSite(docs,{meta,translate},origin){
   const c=copy[lang]
   const labels=[c.about,...Object.values(legal).map(key=>lang==='en'&&key==='Impressum'?'Legal notice':translate(lang,key)),c.contact]
   const urls=['about',...Object.keys(legal)].map(k=>url(lang,k)).concat('mailto:'+email)
-  data[lang]={note:c.note,links:urls.map((href,i)=>[href,labels[i]])}
+  data[lang]={offer:offer(lang),note:c.note,links:urls.map((href,i)=>[href,labels[i]])}
  }
  const links=l=>data[l].links.map(([href,label],i)=>'<a data-hf="'+i+'" href="'+href+'">'+label+'</a>').join('')
- const foot=l=>'<div class="hf-info" role="contentinfo"><div class="hf-links">'+links(l)+'</div><div class="hf-note">'+copy[l].note+'</div><div class="hf-credit">© 2026 HashFarm.me</div></div>'
+ const foot=l=>'<div class="hf-info" role="contentinfo"><div class="hf-links"><a data-promo href="'+data[l].offer.url+'"><span data-offer="title">'+data[l].offer.title+'</span></a>'+links(l)+'</div><div class="hf-note">'+copy[l].note+'</div><div class="hf-credit">© 2026 HashFarm.me</div></div>'
  const write=(file,html)=>{
   const dest=path.join(docs,file)
   fs.mkdirSync(path.dirname(dest),{recursive:true})
@@ -91,7 +92,7 @@ ${body}
  }
  write('scripts/info-labels.js','window.hfInfoLabels='+JSON.stringify(data,null,2)+';\n')
  function decorate(html,l){
-  return patch(patch(html,'drawer',links(l)),'footer',foot(l))
+  return localOffers(patch(patch(html,'drawer',links(l)),'footer',foot(l)),l)
  }
  for(const file of [...fs.readdirSync(docs).filter(f=>f.endsWith('.html')),...fs.readdirSync(path.join(docs,'exports')).filter(f=>f.endsWith('.html')).map(f=>'exports/'+f)]){
   const html=fs.readFileSync(path.join(docs,file),'utf8')

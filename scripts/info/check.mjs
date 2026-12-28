@@ -10,6 +10,7 @@ for(const file of pages){
  const html=fs.readFileSync(path.join(docs,file),'utf8')
  const generated=/\/gomining-(?:maintenance-discount-)?calculator\/index\.html$/.test(file)
  if(!html.includes('hf:footer')&&!html.includes('class="hf-page"')&&!generated)continue
+ assert.ok(html.includes('class="hf-links"><a data-promo href="'),file)
  assert.equal(html.match(/class="hf-info"/g)?.length,1,file)
  const links=Array.from(html.matchAll(/data-hf="(\d)" href="([^"]+)"/g))
  assert.equal(links.length,generated||file==='hashsense3.html'?10:5,file)
@@ -52,6 +53,8 @@ for(const url of promoUrls){
  assert(html.includes('ICjK3')&&html.includes("Your friend's code")&&html.includes('Enter promo code'),url)
  for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculator']){
   const calc=fs.readFileSync(path.join(docs,lang.toLowerCase(),slug,'index.html'),'utf8')
+  assert.equal(calc.split('data-promo href="'+new URL(url).pathname+'"').length,3,lang)
+  assert(!calc.includes('data-offer="first"></span>')&&!calc.includes('data-offer="activate"></span>'),lang)
   assert(calc.includes('id="promoLink" href="'+new URL(url).pathname+'"'),lang)
  }
 }

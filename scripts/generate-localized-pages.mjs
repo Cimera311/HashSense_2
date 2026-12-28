@@ -1,4 +1,4 @@
-import {promoPath,promoLocale} from './info/promo-locales.mjs'
+import {promoPath} from './info/promo-locales.mjs'
 // Build deterministic, crawlable pages from registered calculator templates.
 import {community} from './community.mjs';
 import {metadata,portfolios,exportsSite,sitemap} from './info/search.mjs';
@@ -60,8 +60,7 @@ for(const c of config.calculators){
    .replace('src="scripts/hashfarm-calculations.js"','src="/scripts/hashfarm-calculations.js"')
    .replace(/<span data-i>([^<]*)<\/span>/g,(_,key)=>'<span data-i="'+esc(key)+'">'+esc(translate(lang,key))+'</span>')
    .replace('<!-- LOCALIZED_CONTENT -->',body);
-  if(lang==='de')html=html.replace('href="/support.html"','href="/de/support.html"').replace('href="/gomining-promocode.html"','href="/de/gomining-promocode.html"').replace('>Support Us<','>Unterstützen<').replace('>Promo Codes<','>Promo-Codes<');
-  if(lang!=='de'&&lang!=='en')html=html.replace('href="/gomining-promocode.html"','href="/'+promoPath(lang)+'"').replace('>Promo Codes<','>'+promoLocale(lang).values.title+'<')
+  if(lang==='de')html=html.replace('href="/support.html"','href="/de/support.html"').replace('>Support Us<','>Unterstützen<')
   const dest=path.join(docs,lang.toLowerCase(),c.slug,'index.html');
   fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,html);
  }

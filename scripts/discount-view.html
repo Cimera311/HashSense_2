@@ -15,6 +15,13 @@
     <div class="ctrl">
       <div class="row"><label for="vip">VIP</label><b id="rank"></b></div>
       <input id="vip" type="range" min="0" max="20" step="1" value="0">
+      <details class="hf-offer" id="discount-preview" ontoggle="if(this.open)paintDiscount()">
+        <summary>Platinum+ · <span data-i>Maintenance</span></summary>
+        <div><bdi id="preview-rank" dir="ltr"></bdi> · <span data-i>Day</span></div>
+        <output id="preview-cost" dir="ltr"></output>
+        <div><span data-offer="eligible"></span> · <span data-offer="month"></span> <span data-offer="deadline"></span></div>
+        <a class="hf-action" data-promo href="/gomining-promocode.html"><span data-offer="activate"></span></a>
+      </details>
     </div>
     <div class="ctrl">
       <div class="row"><label for="service"><span data-i>Daily Service</span></label><b id="streak"></b></div>
