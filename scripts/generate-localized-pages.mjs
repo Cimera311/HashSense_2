@@ -1,3 +1,4 @@
+import {heatmaps,addHeatLink} from './info/heatmap/build.mjs'
 import {methods} from './info/methods.mjs'
 import {promoPath} from './info/promo-locales.mjs'
 // Build deterministic, crawlable pages from registered calculator templates.
@@ -53,7 +54,7 @@ for(const c of config.calculators){
   const seo=metadata(urls,lang,title.replace(' | HashFarm',''),c.descriptions[lang],'WebApplication',c.indexable);
   const links=languages.map(l=>'<a data-locale="'+l+'" lang="'+l+'" hreflang="'+l+'" href="'+urls[l]+'">'+esc(meta[l].name)+'</a>').join('\n');
   const body='<section id="about-calculator"><h2>GoMining · <span data-i="'+esc(titleKey)+'">'+esc(translate(lang,titleKey))+'</span></h2><p id="localized-description">'+esc(c.descriptions[lang])+'</p>'+example(lang)+'</section><details id="locale-links"><summary><span data-i="Language">'+esc(translate(lang,'Language'))+'</span></summary>'+links+'</details><script>window.hashfarmDescriptions='+JSON.stringify(c.descriptions).replaceAll('<','\\u003c')+'</script>';
-  let html=info.decorate(template,lang).replace('<html lang="en">','<html lang="'+lang+'" dir="'+meta[lang].dir+'" data-locale="'+lang+'">')
+  let html=info.decorate(addHeatLink(template,lang),lang).replace('<html lang="en">','<html lang="'+lang+'" dir="'+meta[lang].dir+'" data-locale="'+lang+'">')
    .replace(/<title>[^<]*<\/title>/,'')
    .replace('<meta name="robots" content="noindex,follow">','')
    .replace('<!-- LOCALIZED_SEO -->',seo)
@@ -77,6 +78,7 @@ const standalone=['','de/support.html','HashSense.html','GoBoxMatrix.html','rein
  'checkminer.html','minercheck.html','support.html','how-to-copy-paste-miners.html'];
 const calculators=config.calculators.filter(c=>c.indexable).flatMap(c=>languages.map(l=>config.origin+'/'+l.toLowerCase()+'/'+c.slug+'/'));
 sitemap(docs,config.origin,[
+ ...heatmaps({shell:fs.readFileSync(path.join(docs,"hashsense3.html"),"utf8"),info,metadata,docs,languages,origin:config.origin,meta,translate}),
  ...standalone.map(name=>config.origin+'/'+name),...languages.map(l=>config.origin+'/'+promoPath(l)),...calculators,...portfolios(docs,config.origin,meta,info),
  ...exportsSite(docs,config.origin,info),...info.pages
 ]);

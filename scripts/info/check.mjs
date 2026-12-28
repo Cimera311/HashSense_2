@@ -9,7 +9,7 @@ const pages=fs.readdirSync(docs,{recursive:true}).filter(p=>p.endsWith('.html'))
 let count=0
 for(const file of pages){
  const html=fs.readFileSync(path.join(docs,file),'utf8')
- const generated=/\/gomining-(?:maintenance-discount-)?calculator\/index\.html$/.test(file)
+ const generated=file.endsWith('/gomining-heatmap/index.html')||/\/gomining-(?:maintenance-discount-)?calculator\/index\.html$/.test(file)
  if(generated||file.endsWith("gomining-promocode.html")||file.endsWith("support.html")){
   assert.equal(html.split("/scripts/referral-events.js?").length,2,file)
   assert.equal(html.split("/src/scripts/cookie-consent.js?").length,2,file)
@@ -89,3 +89,18 @@ for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculat
  }
 }
 console.log('Static and interactive calculator examples match in all languages')
+
+for(const lang of languages){
+ const prefix='/'+lang.toLowerCase()+'/'
+ for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculator','gomining-heatmap']){
+  const page=fs.readFileSync(path.join(docs,prefix,slug,'index.html'),'utf8')
+  assert(page.includes('id="heatLink" href="'+prefix+'gomining-heatmap/"'),lang)
+  if(slug!=='gomining-heatmap')continue
+  assert(page.includes('id="heatLink" href="'+prefix+'gomining-heatmap/" aria-current="page"'))
+  assert(page.includes('id="heatGrid"')&&page.includes('id="exportBox"')&&!/@\d+@/.test(page))
+  assert.equal(page.match(/class="hmExample"/g)?.length,1)
+  assert.equal(page.match(/<link rel="alternate"/g)?.length,languages.size+1)
+  assert(page.includes('https://hashfarm.me'+prefix+slug+'/'))
+ }
+}
+console.log(languages.size+' heatmap languages and calculator menus checked')

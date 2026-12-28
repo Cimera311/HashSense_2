@@ -16,7 +16,7 @@ export function community(docs,info,origin,{meta,translate}){
   const html=read(docs,lang.toLowerCase()+'/gomining-calculator/index.html');
   const drawer=html.match(/<dialog id=drawer>(.*?)<\/dialog>/s)[1];
   const links=drawer.slice(drawer.indexOf('<a '),drawer.indexOf('<footer>')).replace(/ (?:id|data-i|aria-current)="[^"]*"/g,'').replace('href="/'+file+'"','aria-current="page" href="/'+file+'"');
-  if((links.match(/<a /g)||[]).length!==8)throw Error('Check calculator navigation');
+  if((links.match(/<a /g)||[]).length!==9)throw Error('Check calculator navigation');
   const legal=drawer.match(/<footer>(.*?)<\/footer>/s)[1].replace(/ data-hf="\d+"/g,'').replace(/<!--.*?-->/g,'');
   return {links,legal};
  }

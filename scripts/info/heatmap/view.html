@@ -1,0 +1,19 @@
+<div id="hm">
+<div class="opts"><button id="netView">@1@</button><button id="pricesView">@2@</button><button class="lav" id="openShare">↥ @3@</button></div>
+<div class="row"><button id="diffView"><span data-i>Difficulty</span> <b id="hmDiff"></b> ⌄</button><button onclick="resetMarket()"><span data-i>Reset market</span></button></div>
+<div id="priceControls" hidden><div id="hmDiscount"></div><div class="opts" id="units"><button>USD / <span data-i>Day</span></button><button>USD / 30 d</button><button>sat / <span data-i>Day</span></button></div></div>
+<div class="row"><span id="axes"></span><button id="fine"></button></div>
+<div class="viewport"><table dir="ltr" id="heatGrid"><thead></thead><tbody></tbody></table></div>
+<div id="resultBar" dir="ltr" aria-live="polite"></div>
+<dialog id="exportBox" aria-labelledby="shareTitle">
+<div class="row"><strong id="shareTitle">@3@</strong><button id="closeBox" aria-label="Close">×</button></div>
+<div class="opts" id="types"><button id="marketArt">Market</button><button id="farmArt"><span data-i>My Farm</span></button></div>
+<div class="layout"><div><canvas id="art" dir="ltr" width="1600" height="1600" aria-label="GoMining Heatmap"></canvas><small id="caption"></small></div>
+<div class="actions">
+<button class="lav" id="download">@4@</button>
+<button id="sendImage">@5@</button>
+<button id="makePost">𝕏 @7@</button>
+<div id="draftPost" hidden><textarea rows="7" dir="ltr" aria-label="@7@" id="tweet" maxlength="280"></textarea><div class="row"><button id="copyText">@8@</button><a id="openX" target="_blank" rel="noopener noreferrer">@9@ ↗</a></div><small>@11@</small></div>
+<button id="copyLink">@6@</button><input id="urlOut" readonly hidden aria-label="@6@">
+<small>@14@</small><div role="status" id="feedback"></div></div></div></dialog>
+</div>
