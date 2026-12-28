@@ -1,0 +1,20 @@
+en|At 15 W/TH, 100 TH earns {net} USD per day after maintenance with a 20% discount.|At 15 W/TH, daily maintenance for 100 TH falls from {raw} to {cost} USD with a 20% discount.
+de|100 TH bei 15 W/TH bringen nach Wartung mit 20 % Rabatt täglich {net} USD.|Für 100 TH bei 15 W/TH sinken die täglichen Wartungskosten mit 20 % Rabatt von {raw} auf {cost} USD.
+es|Con 100 TH a 15 W/TH quedan {net} USD al día tras pagar el mantenimiento con un 20 % de descuento.|Para 100 TH a 15 W/TH, un descuento del 20 % reduce el mantenimiento diario de {raw} a {cost} USD.
+it|Con 100 TH a 15 W/TH restano {net} USD al giorno dopo la manutenzione scontata del 20%.|Per 100 TH a 15 W/TH, lo sconto del 20% riduce la manutenzione giornaliera da {raw} a {cost} USD.
+fr|Avec 100 TH à 15 W/TH, il reste {net} USD par jour après déduction des frais de maintenance réduits de 20 %.|Pour 100 TH à 15 W/TH, une remise de 20 % fait passer la maintenance quotidienne de {raw} à {cost} USD.
+pt-BR|Com 100 TH a 15 W/TH, sobram {net} USD por dia após a manutenção com 20% de desconto.|Para 100 TH a 15 W/TH, o desconto de 20% reduz a manutenção diária de {raw} para {cost} USD.
+ru|При 100 TH и 15 W/TH после оплаты обслуживания со скидкой 20 % остаётся {net} USD в день.|Для 100 TH при 15 W/TH скидка 20 % снижает ежедневную плату с {raw} до {cost} USD.
+tr|100 TH ve 15 W/TH için %20 indirimli bakım sonrası günde {net} USD kalır.|100 TH ve 15 W/TH için %20 indirimle günlük bakım ücreti {raw} USD yerine {cost} USD olur.
+pl|Przy 100 TH i 15 W/TH po opłaceniu utrzymania z rabatem 20% zostaje {net} USD dziennie.|Dla 100 TH przy 15 W/TH rabat 20% obniża dzienny koszt utrzymania z {raw} do {cost} USD.
+nl|Bij 100 TH en 15 W/TH blijft na onderhoud met 20% korting dagelijks {net} USD over.|Bij 100 TH en 15 W/TH dalen de onderhoudskosten met 20% korting van {raw} naar {cost} USD per dag.
+uk|За 100 TH і 15 W/TH після оплати обслуговування зі знижкою 20 % залишається {net} USD на день.|Для 100 TH за 15 W/TH знижка 20 % зменшує щоденну плату з {raw} до {cost} USD.
+ro|La 100 TH și 15 W/TH rămân {net} USD pe zi după întreținerea cu reducere de 20%.|La 100 TH și 15 W/TH, reducerea de 20% scade costul zilnic de la {raw} la {cost} USD.
+cs|Při 100 TH a 15 W/TH zbývá po úhradě údržby se slevou 20 % denně {net} USD.|Pro 100 TH při 15 W/TH sníží sleva 20 % denní údržbu z {raw} na {cost} USD.
+id|Dengan 100 TH pada 15 W/TH, tersisa {net} USD per hari setelah biaya perawatan dengan diskon 20%.|Untuk 100 TH pada 15 W/TH, diskon 20% mengurangi biaya harian dari {raw} menjadi {cost} USD.
+vi|Với 100 TH ở 15 W/TH, sau khi trả phí bảo trì được giảm 20%, bạn còn {net} USD mỗi ngày.|Với 100 TH ở 15 W/TH, mức giảm 20% đưa phí bảo trì hằng ngày từ {raw} xuống {cost} USD.
+ja|100 TH・15 W/TH の場合、20%割引後の維持費を引くと1日あたり {net} USD が残ります。|100 TH・15 W/TH の場合、20%割引で1日の維持費は {raw} USD から {cost} USD になります。
+ko|100 TH, 15 W/TH 기준으로 20% 할인된 유지비를 빼면 하루 {net} USD가 남습니다.|100 TH, 15 W/TH 기준으로 20% 할인을 적용하면 하루 유지비가 {raw} USD에서 {cost} USD로 줄어듭니다.
+zh|100 TH、15 W/TH 时，扣除享受 20% 折扣的维护费后，每天剩余 {net} 美元。|100 TH、15 W/TH 时，享受 20% 折扣后，每天的维护费从 {raw} 美元降至 {cost} 美元。
+hi|100 TH और 15 W/TH पर 20% छूट वाला रखरखाव खर्च घटाने के बाद रोज़ {net} USD बचते हैं।|100 TH और 15 W/TH पर 20% छूट से रोज़ का रखरखाव खर्च {raw} से घटकर {cost} USD हो जाता है।
+ar|عند 100 TH وكفاءة 15 W/TH يبقى {net} دولار يوميًا بعد دفع رسوم الصيانة بخصم 20٪.|عند 100 TH وكفاءة 15 W/TH يخفض خصم 20٪ رسوم الصيانة اليومية من {raw} إلى {cost} دولار.

@@ -1,3 +1,4 @@
+import {methods} from './info/methods.mjs'
 import {promoPath} from './info/promo-locales.mjs'
 // Build deterministic, crawlable pages from registered calculator templates.
 import {community} from './community.mjs';
@@ -40,6 +41,9 @@ function discountTemplate(shell){
 for(const c of config.calculators){
  let template=fs.readFileSync(path.join(docs,c.template),'utf8');
  if(c.view==='discount')template=discountTemplate(template);
+ const example=methods(c.view==='discount',context.window.HashFarmI18n)
+ const css=fs.readFileSync(path.join(root,'scripts/info/methods.css'),'utf8')
+ template=template.replace('</style>',css+'</style>').replace('function localize(){','function localize(){\nupdateMethod(lang)')
  const titleKey=c.title||'Mining Calculator';
  if(!template.includes('<!-- LOCALIZED_SEO -->')||!template.includes('<!-- LOCALIZED_CONTENT -->'))throw Error('Missing template markers: '+c.template);
  const urls=Object.fromEntries(languages.map(l=>[l,config.origin+'/'+l.toLowerCase()+'/'+c.slug+'/']));
@@ -48,7 +52,7 @@ for(const c of config.calculators){
   const title='GoMining · '+translate(lang,titleKey)+' | HashFarm';
   const seo=metadata(urls,lang,title.replace(' | HashFarm',''),c.descriptions[lang],'WebApplication',c.indexable);
   const links=languages.map(l=>'<a data-locale="'+l+'" lang="'+l+'" hreflang="'+l+'" href="'+urls[l]+'">'+esc(meta[l].name)+'</a>').join('\n');
-  const body='<section id="about-calculator"><h2>GoMining · <span data-i="'+esc(titleKey)+'">'+esc(translate(lang,titleKey))+'</span></h2><p id="localized-description">'+esc(c.descriptions[lang])+'</p></section><details id="locale-links"><summary><span data-i="Language">'+esc(translate(lang,'Language'))+'</span></summary>'+links+'</details><script>window.hashfarmDescriptions='+JSON.stringify(c.descriptions).replaceAll('<','\\u003c')+'</script>';
+  const body='<section id="about-calculator"><h2>GoMining · <span data-i="'+esc(titleKey)+'">'+esc(translate(lang,titleKey))+'</span></h2><p id="localized-description">'+esc(c.descriptions[lang])+'</p>'+example(lang)+'</section><details id="locale-links"><summary><span data-i="Language">'+esc(translate(lang,'Language'))+'</span></summary>'+links+'</details><script>window.hashfarmDescriptions='+JSON.stringify(c.descriptions).replaceAll('<','\\u003c')+'</script>';
   let html=info.decorate(template,lang).replace('<html lang="en">','<html lang="'+lang+'" dir="'+meta[lang].dir+'" data-locale="'+lang+'">')
    .replace(/<title>[^<]*<\/title>/,'')
    .replace('<meta name="robots" content="noindex,follow">','')

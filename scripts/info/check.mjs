@@ -65,3 +65,27 @@ for(const url of promoUrls){
 }
 assert.equal(languages.size,fs.readdirSync(new URL('./promos/',import.meta.url)).filter(p=>p.endsWith('.json')).length+2)
 console.log(languages.size+' promo locales, '+languages.size*16+' FAQ pairs checked')
+
+// Compare server-rendered examples with every in-place language switch.
+for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculator']){
+ const examples=new Map()
+ let update
+ for(const lang of languages){
+  const html=fs.readFileSync(path.join(docs,lang.toLowerCase(),slug,'index.html'),'utf8')
+  const block=html.match(/<details id="hf-method"[^>]*>([\s\S]*?)<\/details>/)?.[1]
+  assert(block && !/undefined|NaN|\{net\}|\{cost\}|\{raw\}/.test(block),lang)
+  assert.equal(block.match(/scope="row"/g)?.length,5)
+  assert(block.includes('docs.gomining.com/en/product/miners/maintenance-fees-and-discounts'))
+  const spans=[...block.matchAll(/data-method="([^"]+)">([^<]+)</g)].map(([,method,value])=>({dataset:{method},textContent:value}))
+  assert(spans.some(s=>s.dataset.method==='answer'))
+  examples.set(lang,spans)
+  if(!update)update=new vm.Script(html.match(/<script>(\s*function updateMethod[\s\S]*?)<\/script>/)[1]+';updateMethod')
+ }
+ const nodes=structuredClone(examples.get('en'))
+ const switchTo=update.runInNewContext({document:{querySelectorAll:()=>nodes}})
+ for(const [lang,expected] of examples){
+  switchTo(lang)
+  assert.deepEqual(nodes,expected,slug+' '+lang)
+ }
+}
+console.log('Static and interactive calculator examples match in all languages')
