@@ -1,3 +1,4 @@
+import {promoInfo} from './info/promo.mjs'
 import {checker} from './info/checker.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,6 +36,7 @@ export function community(docs,info,origin){
   const prefix=de?'de/':'',url=file=>'/'+prefix+file;
   for(const name of [support,promo]){
    const isPromo=name===promo,file=prefix+name;
+   const extra=isPromo?promoInfo(lang,t,origin):null;
    const {links,legal}=menu(lang,file);
    const title=isPromo?t('GoMining Promo-Code ICjK3','GoMining promo code ICjK3'):t('HashFarm unterstützen','Support HashFarm');
    const description=isPromo?t('GoMining-Code ICjK3 für berechtigte Neukunden. Berechne deinen 5 % TH-Bonus und erfahre, wie du einen Monat VIP Platinum+ gratis aktivierst.','GoMining code ICjK3 for eligible new users. Calculate your 5% TH bonus and find out how to activate a free month of VIP Platinum+.'):t('Empfiehl HashFarm weiter, sende Feedback oder unterstütze die kostenlosen GoMining-Rechner mit einer freiwilligen Spende.','Share HashFarm, send feedback or make a voluntary contribution to help maintain the free GoMining calculators.');
@@ -61,17 +63,14 @@ export function community(docs,info,origin){
     <label for="power">${t('Erster BTC-Miner','First BTC miner')} · TH</label>
     <input id="power" inputmode="decimal" value="20" maxlength="14" autocomplete="off">
     <output for="power" id="bonus" aria-live="polite">+1 TH</output>
-    <p id="total">${t('Gesamt','Total')} · 21 TH</p><small>${t('Beispielrechnung. AI-Miner können ausgeschlossen sein.','Illustration only. AI miners may be excluded.')}</small>`:
+    <p id="total">${t('Gesamt','Total')} · 21 TH</p><small>${t('Beispiel für BTC-Miner. Der Bonus ist auf 25 TH begrenzt.','BTC miners only. The bonus is capped at 25 TH.')}</small>${extra.examples}`:
     `<h2>${t('HashFarm teilen','Share HashFarm')}</h2><p>${t('Kennst du jemanden, der seine Mining-Kosten durchrechnen möchte? Teile den Rechner direkt.','Know someone comparing mining costs? Send them a direct link to the calculator.')}</p>
     ${copy(origin+'/'+lang+'/gomining-calculator/','HashFarm')}<button class="secondary" id="share" hidden>${t('Link teilen','Share link')} ↗</button>`;
    const more=isPromo?`<section><h2>${t('So löst du den Code ein','How to use the code')}</h2>
     <ol><li>${t('Registriere dich über den Link oder melde dich mit deinem bestehenden Konto an.','Follow the link to register or sign in to your existing account.')}</li>
     <li>${t("Öffne „Your account“ → „Referred by“ → „Your friend's code“. Trage dort <strong>ICjK3</strong> ein und speichere den Code. Damit aktivierst du deinen Gratismonat für VIP Platinum+.","Go to “Your account” → “Referred by” → “Your friend's code”. Enter <strong>ICjK3</strong> and save it to activate your free month of VIP Platinum+.")} ${t('Dafür hast du ab der Registrierung <strong>30 Tage</strong> Zeit.','You have <strong>30 days</strong> from registration to do this.')}</li>
     <li>${t('Wähle beim ersten Miner-Kauf „Enter promo code“. Gib <strong>ICjK3</strong> ein und tippe auf „Apply“. So erhältst du <strong>5 % zusätzliche TH</strong> (maximal 25 TH).','At checkout for your first miner, select “Enter promo code”. Enter <strong>ICjK3</strong> and tap “Apply” to get <strong>5% extra TH</strong> (up to 25 TH).')}</li></ol></section>
-    <section class="faq"><h2>${t('Häufige Fragen','Common questions')}</h2>
-    <details><summary>${t('Warum wird der Code abgelehnt?','Why might the code be rejected?')}</summary><p>${t('GoMining kann den Code ablehnen, wenn du schon etwas gekauft, einen anderen Code verwendet oder an einer Werbeaktion teilgenommen hast oder dein Konto älter als 30 Tage ist.','GoMining may reject the code if you already made a purchase, used another code, joined a promotion or registered more than 30 days ago.')}</p></details>
-    ${t('<details><summary>Wie lange kann ich Platinum+ aktivieren?</summary><p>Berechtigte Nutzer können einen kostenlosen Monat innerhalb von 30 Tagen nach Registrierung aktivieren. Prüfe vorher Verlängerung und Kosten in GoMining.</p></details>','<details><summary>When can I activate Platinum+?</summary><p>Eligible users can activate one free month within 30 days of registering. Review renewal and pricing in GoMining first.</p></details>')}
-    <a class="more" href="https://docs.gomining.com/${lang}/product/promos/referral-program" target="_blank" rel="noopener noreferrer">${t('Offizielle Bedingungen bei GoMining','Official GoMining terms')} ↗</a></section>`:
+    ${extra.details}`:
     `<section><h2>${t('GoMining empfehlen','GoMining referral')}</h2><p>${t('Du planst deinen ersten Miner? Auf der Promo-Seite findest du den Code, die Voraussetzungen und einen TH-Bonusrechner.','Planning your first miner? The promo page includes the code, eligibility details and a TH bonus calculator.')}</p>
     ${copy(code,'GoMining')}<small>${disclosure}</small><a id="invite" class="more" href="https://gomining.com/?ref=${code}" rel="sponsored noopener noreferrer" target="_blank">${t('Zu GoMining','Go to GoMining')} ↗</a><br><a class="more"  href="${url(promo)}">${t('Zum Promo-Code','View promo code')} →</a></section>
     <section><h2>${t('Weitere Möglichkeiten','More ways to help')}</h2>
@@ -90,13 +89,13 @@ export function community(docs,info,origin){
 <meta property="og:url" content="${origin+url(name)}"><meta property="og:image" content="${origin}/assets/preview.png">
 <meta name="theme-color" content="#11131c"><link rel="icon" href="/assets/mining/hashfarm.webp">
 <link rel="stylesheet" href="/exports/export-theme.css"><link rel="stylesheet" href="/scripts/community.css"><link rel="stylesheet" href="/scripts/info.css">
-<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,url:origin+url(name),description,inLanguage:lang})}</script>
+<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,url:origin+url(name),description,inLanguage:lang,...extra?.schema})}</script>
 ${isPromo?'<script defer data-domain="hashfarm.me" src="https://plausible.io/js/script.js"></script>':''}
-<script src="/src/scripts/cookie-consent.js"></script><script defer src="/scripts/community.js"></script>${isPromo?'<link rel="stylesheet" href="/scripts/promo.css?v=2"><script type="module" src="/scripts/eligibility.mjs?v=2"></script>':''}</head>
+<script src="/src/scripts/cookie-consent.js"></script><script defer src="/scripts/community.js"></script>${isPromo?'<link rel="stylesheet" href="/scripts/promo.css?v=3"><script type="module" src="/scripts/eligibility.mjs?v=3"></script>':''}</head>
 <body class="community">
 <header id="bar"><nav class="frame"><button id="openMenu" aria-haspopup="dialog" aria-controls="drawer" aria-label="${t('Menü','Menu')}"><svg width="24" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><a class="brand" href="/${lang}/gomining-calculator/">${brand}</a><a class="switch" lang="${de?'en':'de'}" href="${de?'/':'/de/'}${name}">${t('English','Deutsch')}</a></nav></header>
 <dialog id="drawer" aria-label="${t('Menü','Menu')}"><div><strong class="brand">${brand}</strong><button aria-label="${t('Schließen','Close')}">×</button></div>${links}<footer>${legal}</footer></dialog>
-<main class="frame"><div class="community-grid"><section class="lead${isPromo?' offer':''}">${hero}</section>${isPromo?checker(t):''}<section>${side}</section>${more}</div>
+<main class="frame"><div class="community-grid"><section class="lead${isPromo?' offer':''}">${hero}</section>${isPromo?extra.summary+checker(t):''}<section>${side}</section>${more}</div>
 <a class="more" href="${url(isPromo?support:promo)}">${isPromo?t('HashFarm unterstützen','Support Us'):t('Promo-Codes','Promo Codes')} →</a>
 <div role="status" id="notice"></div></main>
 <!-- hf:footer -->${info.foot(lang)}<!-- /hf:footer --></body></html>

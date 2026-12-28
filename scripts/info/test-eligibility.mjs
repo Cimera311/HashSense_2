@@ -1,38 +1,47 @@
 import assert from 'node:assert/strict'
-import {eligibility, guidance} from '../../docs/scripts/eligibility.mjs'
-const fresh={age:'recent',purchase:'no',referral:'none',ad:'no',used:'no'}
-const check=(patch,expected)=>assert.deepEqual(eligibility({...fresh,...patch}),expected)
-check({age:'new'},['possible','possible','register'])
-check({age:'expired'},['closed','expired','late'])
-check({},['possible','possible','enter'])
-check({ad:'yes'},['check','check','verify'])
-check({age:'unknown'},['check','check','verify'])
-check({referral:'linked'},['possible','possible','linked'])
-check({purchase:'yes'},['closed','check','profile'])
-check({purchase:'yes',referral:'linked'},['closed','possible','profile'])
-check({purchase:'yes',used:'yes'},['closed','used','done'])
-check({purchase:'yes',used:'unknown'},['closed','check','profile'])
-check({used:'yes'},['possible','used','enter'])
-console.log('11 bonus scenarios passed')
-
-const steps = patch => guidance(eligibility({...fresh,...patch}))
-assert.deepEqual(steps({age:'new'}),{vip:'activate', power:'checkout'})
-assert.deepEqual(steps({referral:'linked'}),{vip:'linkedActivate', power:'linkedCheckout'})
-assert.deepEqual(steps({used:'yes'}),{vip:null, power:'checkout'})
-assert.deepEqual(steps({purchase:'yes'}),{vip:null, power:null})
-assert.deepEqual(steps({age:'expired'}),{vip:null, power:null})
-console.log('5 guidance scenarios passed')
-
+import {eligibility, guidance, ask} from '../../docs/scripts/eligibility.mjs'
 import {checker} from './checker.mjs'
-for (const lang of [0,1]) {
-  const html = checker((...labels) => labels[lang])
-  assert.doesNotMatch(html, /My Friends|Zuordnung|attribution|check the extra TH/i)
-  for (const key of ['checkout','linkedCheckout']) {
-    const text = html.split('data-key="'+key+'">')[1].split('</template>')[0]
-    assert.match(text,/Enter promo code.*Apply.*Verified/)
+import {promoInfo} from './promo.mjs'
+
+const cases = [
+  [{age:'new',miner:'btc'},'possible','possible','register'],
+  [{age:'new',miner:'ai'},'ai','possible','register'],
+  [{},'possible','possible','enter'],
+  [{purchase:'yes'},'closed','possible','after'],
+  [{purchase:'yes',used:'yes'},'closed','used','done'],
+  [{purchase:'yes',used:'unknown'},'closed','check','after'],
+  [{miner:'ai'},'ai','possible','aiInfo'],
+  [{miner:'ai',used:'yes'},'ai','used','aiInfo'],
+  [{age:'unknown'},'check','check','verify'],
+  [{age:'unknown',purchase:'yes'},'closed','check','verify'],
+  [{age:'expired'},'expired','expired','late'],
+  [{used:'yes'},'possible','used','enter']
+]
+for(const lang of ['en','de']){
+  const t=(de,en)=>lang==='de'?de:en
+  const html=checker(t)
+  assert.doesNotMatch(html,/My Friends|Zuordnung|name="referral"|attribution|check the extra TH/i)
+  const fields=Array.from(html.matchAll(/<select name="(.*?)"/g),m=>m[1])
+  assert.deepEqual(fields,['age','purchase','miner','used'])
+  const copy=Object.fromEntries(Array.from(html.matchAll(/<template data-key="(.*?)">(.*?)<\/template>/g),m=>[m[1],m[2]]))
+  assert.match(copy.checkout,/Enter promo code.*Apply.*Verified/)
+  assert.match(copy.activate,/Your account.*Referred by.*Your friend's code.*ICjK3/)
+  for(const [patch,...expected] of cases){
+    const inputs={age:'recent',purchase:'no',miner:'btc',used:'no',...patch}
+    const answers={}
+    for(const key of fields)if(ask(key,answers))answers[key]=inputs[key]
+    const values=eligibility(answers)
+    assert.deepEqual(values,expected)
+    const steps=guidance(values)
+    assert.equal(steps.power,['possible','check'].includes(expected[0])?'checkout':null)
+    assert.equal(steps.vip,['possible','check'].includes(expected[1])?'activate':null)
+    for(const key of [...values,...Object.values(steps)])if(key)assert.ok(copy[key])
   }
-  for (const key of ['profile','activate','linkedActivate']) {
-    const text = html.split('data-key="'+key+'">')[1].split('</template>')[0]
-    assert.match(text,/Your account.*Referred by.*Your friend's code/)
-  }
+  const {schema,details,examples}=promoInfo(lang,t,'https://hashfarm.me')
+  assert.equal(schema.mainEntity.length,16)
+  assert.equal((details.match(/<details>/g)||[]).length,17)
+  for(const q of schema.mainEntity)assert.ok(details.includes('<summary>'+q.name+'</summary><p>'+q.acceptedAnswer.text+'</p>'))
+  assert.equal((examples.match(/<th scope="row">/g)||[]).length,7)
+  assert.equal((examples.match(/<td>\+25<\/td>/g)||[]).length,2)
 }
+console.log('DE + EN bonus paths, instructions, FAQ data and examples passed')
