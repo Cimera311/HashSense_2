@@ -80,6 +80,7 @@ function applyLanguage(code){
     <button id="closeMenu" class="plain" aria-label="${tr('Close')}">${icon('x',22)}</button></div>
     <a href="${base}gomining-calculator/">${icon('lab')}${tr('Mining Calculator')}</a>
     <a href="#home" aria-current="page">${icon('home')}Portfolio Hub</a>
+    <a href="${base}gomining-heatmap/">${icon('chip')}${info.card?.[0]||'Live Heatmap'}</a>
     <a href="${base}gomining-maintenance-discount-calculator/">${icon('bolt')}${tr('Maintenance Discount Calculator')}</a>
     <a href="/reinvest-calculator_enh.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Beta</span></a><a href="/reinvest-calculator_enh_mw.html"><svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6M8 13l3-3 3 3"/></svg><span>Reinvest · Alpha (Miner Wars)</span></a>
     <a href="${toolsUrl()}">${icon('download')}GoMining · ${L.exports}</a>
@@ -179,14 +180,19 @@ function farmEditor(){
     <div class="inputs">${values.map((n,i)=>`<label>${labels[i]}<input id="hfValue${i}" value="${String(n).replace('.',decimal)}" inputmode="decimal" autocomplete="off"></label>`).join('')}</div>
     <div role="status" id="hfSaveNote"></div>
     ${btn('saveFarm',tr('Save my Farm'),'primary')}
+    ${window.HashFarmCard?btn('shareProfile',icon('upload')+' '+HashFarmCard.label(lang),'soft'):''}
     <a class="soft link" href="/${lang.toLowerCase()}/gomining-calculator/">${tr('Mining Calculator')} ${icon('arrow',15)}</a>`);
 }
-function saveProfile(){
+function saveProfile(shareOnly=false){
   const values=[0,1,2].map(i=>number($('hfValue'+i).value));
   const bad=values.findIndex((v,i)=>!valid(v)||(i===2?v<0||v>31:v<0.00001||v>1e9));
   if(bad!==-1){
     $('hfSaveNote').textContent=bad===2?tr('Discount')+' · 0–31 %':tr(bad?'Efficiency':'Hashrate')+' · '+qty(0.00001,5)+' – '+qty(1e9);
     $('hfValue'+bad).focus();return;
+  }
+  if(shareOnly){
+    if(!hidden)HashFarmCard.open(lang,{th:values[0],w:values[1],discount:values[2],demo:headerFarm().tag==='Demo'&&values.every((n,i)=>n===headerFarm().values[i])})
+    return
   }
   sessionProfile=values;
   let note=tr('Saved for this session only.');
@@ -304,7 +310,8 @@ function efficiency(){
   return `<article class="eff"><div class="between"><h2>${tr('Efficiency')}</h2>${info()}</div>
     <div class="donut"><div class="ring"><svg viewBox="0 0 120 120" stroke-width="11" fill="none">${arcs}</svg>
       <div class="private"><strong>${fmt(P.w)}</strong><small>Ø W/TH</small></div></div><div>${legend}</div></div>
-    <small class="center">${L.distribution}</small></article>`;
+    <small class="center">${L.distribution}</small>
+    ${!hidden&&window.HashFarmCard?btn('sharePortfolio',icon('upload')+' '+HashFarmCard.label(lang)+' · Portfolio','soft'):''}</article>`;
 }
 let photosEnabled=false;
 function photoSetting(){
@@ -848,6 +855,13 @@ document.addEventListener('click',e=>{
     case 'farmProfile':if(hidden)openModal(tr('My Farm'),btn('revealFarm',L.show,'primary'));else farmEditor();break;
     case 'revealFarm':hidden=false;document.body.classList.toggle('hidden',false);if(!demo)remember();render();farmEditor();break;
     case 'saveFarm':saveProfile();break;
+    case 'shareProfile':saveProfile(true);break;
+    case 'sharePortfolio':{
+      if(hidden||!(P.th>0))break;
+      const shares=groups.map((_,i)=>100*sum(P.btc.filter(m=>group(m.w)===i),m=>m.h)/P.th);
+      HashFarmCard.open(lang,{w:P.w,th:P.th,shares,demo,partial:P.items.some(m=>!m.ai&&!(m.h>0&&m.w>0))});
+      break;
+    }
     case 'privacy':hidden=!hidden;if(!demo)remember();document.body.classList.toggle('hidden',hidden);render();break;
     case 'info':sources();break;
     case 'import':uploader();break;

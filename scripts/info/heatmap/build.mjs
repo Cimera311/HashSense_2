@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import vm from 'node:vm'
 const read=file=>fs.readFileSync(new URL(file,import.meta.url),'utf8')
-const texts=Object.fromEntries(read('languages.txt').trim().split(/\r?\n/).map(line=>{
+export const texts=Object.fromEntries(read('languages.txt').trim().split(/\r?\n/).map(line=>{
  const [code,...words]=line.split('|')
  if(words.length!==17) throw Error(code)
  return [code,words]

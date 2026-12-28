@@ -1,3 +1,4 @@
+import {texts} from './heatmap/build.mjs'
 import {offer,localOffers} from './offers.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -23,7 +24,7 @@ export function infoSite(docs,{meta,translate},origin){
   const c=copy[lang]
   const labels=[c.about,...Object.values(legal).map(key=>lang==='en'&&key==='Impressum'?'Legal notice':translate(lang,key)),c.contact]
   const urls=['about',...Object.keys(legal)].map(k=>url(lang,k)).concat('mailto:'+email)
-  data[lang]={offer:offer(lang),note:c.note,links:urls.map((href,i)=>[href,labels[i]])}
+  data[lang]={card:texts[lang],offer:offer(lang),note:c.note,links:urls.map((href,i)=>[href,labels[i]])}
  }
  const links=l=>data[l].links.map(([href,label],i)=>'<a data-hf="'+i+'" href="'+href+'">'+label+'</a>').join('')
  const foot=l=>'<div class="hf-info" role="contentinfo"><div class="hf-links"><a data-promo href="'+data[l].offer.url+'"><span data-offer="title">'+data[l].offer.title+'</span></a>'+links(l)+'</div><div class="hf-note">'+copy[l].note+'</div><div class="hf-credit">© 2026 HashFarm.me</div></div>'
