@@ -96,7 +96,7 @@ export function openCycle({weeks,lang,locale,L,tr,demo}){
   <div class="switcher" dir="ltr"><button class="soft older" aria-label="${label} −">←</button><select aria-label="${label}"></select><button class="soft newer" aria-label="${label} +">→</button></div>
   <canvas width="1600" height="900" dir="ltr" aria-label="My Cycle"></canvas>
   <div class="prefs"><label>${label} # <input type="text" inputmode="numeric" maxlength="6" placeholder="—"></label>
-  <label><input type="checkbox">${L.comparison} · 6 ${L.weeks}</label></div>
+  <label><input type="checkbox">${L.income} · BTC · 6 ${L.weeks}</label></div>
   <small>${L.warsNote}</small>
   <div class="actions"><button class="primary save">${words[4]}</button><button class="soft share">${words[5]}</button><button class="soft post">${words[7]}</button></div>
   <div hidden class="postBox"><textarea dir="ltr" maxlength="280" rows="6" aria-label="${words[7]}"></textarea><div class="actions"><button class="soft copy">${words[8]}</button><a class="link" target="_blank" rel="noopener noreferrer">${words[9]} ↗</a></div><small>${words[11]}</small></div>
