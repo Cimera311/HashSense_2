@@ -152,6 +152,7 @@ function refresh(){
 const priceNames=['BTC','GMT','SAT/TH'];
 const feed=window.HashFarmPrices?.create((i)=>{
   paintQuotes();
+  if(window.hfHubHeader)window.dispatchEvent(new Event('hf:quotes'));
   if((i!==undefined||!feed.running)&&route()==='income')updateForecast();
 });
 let sessionProfile=null;
@@ -247,7 +248,8 @@ function quoteDialog(i){
 function render(){
   paintProfile();
   const page=route();
-  factor=unit==='USD'?1:unit==='EUR'?latest.EUR.v:1/latest[unit].v;
+  const fx=window.hfHubHeader?.fx,quotes=window.hfHubHeader?.values;
+  factor=unit==='USD'?1:unit==='EUR'?fx||latest.EUR.v:1/(quotes?.[unit==='BTC'?0:1]||latest[unit].v);
   paintQuotes();
   const currencies={USD:'USD'};
   for(const k of ['EUR','BTC','GMT'])if(latest[k].v)currencies[k]=k;
@@ -562,7 +564,8 @@ function miningHistory(t){
 }
 function scenarioValues(){
   const q=feed?.rates;
-  const base={btc:q?.[0]?.value,gmt:q?.[1]?.value,sat:q?.[2]?.value??49,
+  const header=window.hfHubHeader?.values;
+  const base={btc:header?.[0]??q?.[0]?.value,gmt:header?.[1]??q?.[1]?.value,sat:header?.[2]??q?.[2]?.value??49,
     power:defaults.power,fee:defaults.fee,discount:method==='btc'?0:headerFarm().values[2]};
   return Object.fromEntries(Object.keys(base).map(k=>[k,edits[k]??String(base[k]??'').replace('.',decimal)]));
 }
@@ -884,7 +887,7 @@ document.addEventListener('click',e=>{
     case 'quote':quoteDialog(+arg);break;
     case 'refreshQuotes':feed?.refresh();break;
     case 'farmProfile':if(hidden)openModal(tr('My Farm'),btn('revealFarm',L.show,'primary'));else farmEditor();break;
-    case 'revealFarm':hidden=false;document.body.classList.toggle('hidden',false);if(!demo)remember();render();farmEditor();break;
+    case 'revealFarm':hidden=false;window.dispatchEvent(new Event('hf:privacy'));document.body.classList.toggle('hidden',false);if(!demo)remember();render();farmEditor();break;
     case 'saveFarm':saveProfile();break;
     case 'shareProfile':saveProfile(true);break;
     case 'sharePortfolio':{
@@ -893,7 +896,7 @@ document.addEventListener('click',e=>{
       HashFarmCard.open(lang,{w:P.w,th:P.th,shares,count:P.btc.length,discount:headerFarm().values[2],demo,partial:P.items.some(m=>!m.ai&&!(m.h>0&&m.w>0))});
       break;
     }
-    case 'privacy':hidden=!hidden;if(!demo)remember();document.body.classList.toggle('hidden',hidden);render();break;
+    case 'privacy':hidden=!hidden;window.dispatchEvent(new Event('hf:privacy'));if(!demo)remember();document.body.classList.toggle('hidden',hidden);render();break;
     case 'info':sources();break;
     case 'import':uploader();break;
     case 'pick':$('files').click();break;
@@ -1002,3 +1005,23 @@ Promise.allSettled([loadRates('BTC'),loadRates('GMT')]).then(()=>{loading=false;
     if(['BTC','GMT','EUR'].includes(saved)&&rates[saved].size)unit=saved;
   }catch{}
   refresh()});
+
+// Keep historical rates for actual transactions. Only forecasts use the simulated market.
+window.hfHubHeader={
+  feed,private:()=>hidden,
+  privacy(on){
+    if(hidden===on)return;
+    hidden=on;document.body.classList.toggle('hidden',on);if(!demo)remember();render();
+  },
+  saved(){sessionProfile=null;paintProfile();if(route()==='income')updateForecast()},
+  sync(next,values,fx){
+    this.values=values;this.fx=fx;
+    const value=next==='EUR'?fx:values[next==='BTC'?0:1];
+    if(next==='USD'||value||latest[next]?.v){
+      const changed=unit!==next||next!=='USD'&&value&&factor!==(next==='EUR'?value:1/value);
+      unit=next;if(changed)render();
+    }
+    if(route()==='income')updateForecast();
+  }
+};
+import('/scripts/site-header.js?v=2');

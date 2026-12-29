@@ -767,7 +767,7 @@ function getInputValues() {
         // Get prices
         const btcPrice = parseFloat(document.getElementById('bitcoin-price-dropdown').value) || 67000;
         const gmtPrice = parseFloat(document.getElementById('gmt-token-price').value) || 0.4269;
-        const satPerTH = parseInt(document.getElementById('sat-TH').value) || 42;
+        const satPerTH = parseFloat(document.getElementById('sat-TH').value) || 49;
 
         // Validate inputs
         if (farmTotalTH <= 0 || minerTH <= 0 || btcPrice <= 0 || gmtPrice <= 0 || satPerTH <= 0) {
