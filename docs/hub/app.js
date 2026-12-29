@@ -1,3 +1,4 @@
+import {settlements} from './wars.js?v=1';
 import {cycles,demoWeeks,openCycle} from './cycle.js?v=1';
 import {forecast,protectionLog,copy} from './tomorrow.js?v=1';
 import {accounts} from './accounts.js?v=1';
@@ -209,13 +210,14 @@ function saveProfile(shareOnly=false){
 }
 function quoteInfo(i){
   const r=feed?.rates[i];
+  if(!r&&i===2)return {value:'49',stamp:tr('Base'),flag:'*'};
   if(!r)return {value:feed?.running?'…':'–',stamp:feed?.running?L.loading:L.missing,flag:''};
   const old=Date.now()-r.at>900000;
   const flag=r.daily?tr('Daily price'):old?tr('Last price'):'';
   const date=new Date(r.at);
   const time=r.daily?date.toLocaleDateString(locale,{timeZone:'UTC'}):date.toLocaleString(locale);
   const stamp=[flag||(i===2?tr('Network estimate'):tr('Prices')),r.source,time].join(' · ');
-  return {value:(i<2?'$':'')+qty(r.value,4),stamp,flag};
+  return {value:i<2&&unit!=='USD'?qty(r.value*factor,unit==='BTC'?10:5)+' '+unit:(i<2?'$':'')+qty(r.value,4),stamp,flag};
 }
 function paintQuotes(){
   const buttons=$('hubQuotes').children;
@@ -243,13 +245,14 @@ function quoteDialog(i){
 }
 
 function render(){
-  paintProfile();paintQuotes();
+  paintProfile();
   const page=route();
   factor=unit==='USD'?1:unit==='EUR'?latest.EUR.v:1/latest[unit].v;
+  paintQuotes();
   const currencies={USD:'USD'};
   for(const k of ['EUR','BTC','GMT'])if(latest[k].v)currencies[k]=k;
   $('sections').innerHTML=Object.entries(tabs).map(([k,v])=>`<a href="#${k}" ${page===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('');
-  $('actions').innerHTML=btn('privacy',icon(hidden?'off':'eye',20),'plain',hidden?L.show:L.hide)+(page==='wallet'?'':
+  $('actions').innerHTML=btn('privacy',icon(hidden?'off':'eye',20),'plain',hidden?L.show:L.hide)+(
     `<label class="curr"><select aria-label="${tr('Display currency')}" id="currency">${options(currencies,unit)}</select>${icon('down',15)}</label>`);
   $('screen').innerHTML=`<div class="title"><h1>${page==='home'?tr('My Farm'):tabs[page]}</h1>
     ${btn('import',demo?'Demo':Object.keys(data).length+' CSV','badge')}<div class="spacer"></div>${importBtn()}</div>`+
@@ -462,30 +465,53 @@ let allWeeks=false;
 function cycleButton(){
   return hidden?'':btn('myCycle',icon('upload')+' My Cycle · '+HashFarmCard.label(lang),'primary');
 }
+let selectedWeek='';
 function warsPanel(){
-  const rows=warsHistory(data.wars);
-  const paid=rows.filter(r=>valid(r.sat));
-  const skipped=data.wars.length-rows.length;
-  const visible=allWeeks?rows:rows.slice(0,8);
-  return `<article style="grid-column:1/-1">
-    <div class="between"><h2>Miner Wars</h2>${btn('source-wars',L.raw+' '+icon('right',16),'link')}</div>
-    ${!hidden&&cycles(data.wars).length?cycleButton():''}
-    ${rows.length?`<div class="summary">
-      ${metric(L.weeks,rows.length)}
-      ${metric(L.total,paid.length?fmt(sum(paid,r=>r.sat)/1e8,8)+' BTC':'–')}
-      ${metric(L.weeks+' · 0 sat',paid.filter(r=>r.sat===0).length)}
+  const {list,skipped,unmatched}=settlements(data.wars,data.tx,rates);
+  const w=list.find(row=>row.end===selectedWeek)||list[0];
+  const de=lang==='de',text=(a,b)=>de?a:b;
+  const raw=btn('source-wars',L.raw+' '+icon('right',16),'link');
+  if(!w)return `<article>${raw}${empty(L.empty)} · ${L.skipped} ${skipped}</article>`;
+  const has=!!data.tx?.length;
+  const total=sum(list,r=>r.reward);
+  const detail=(label,key)=>pair(label+' · '+(w.counts[key]||0),sign(w[key])+qty(w[key],6)+' GMT',color(w[key]));
+  const net=unit==='USD'?w.usd:unit==='EUR'?w.usd*w.eur:w.usd/(unit==='BTC'?w.usdBTC:w.usdGMT);
+  const history=allWeeks?list:list.slice(0,8);
+  const top=Math.max(...history.map(r=>r.reward),1e-12);
+  return `<div class="grid">
+  <article class="rp-log">
+    <div class="between"><h2>Miner Wars</h2><select id="warsWeek" aria-label="${L.weeks}">${options(Object.fromEntries(list.map(r=>[r.end,short(r.start)+' – '+short(r.end)])),w.end)}</select></div>
+    <div class="summary">
+      ${metric('BTC · '+text('Wochenabrechnung','Weekly reward'),qty(w.reward*1e8,4)+' sat')}
+      ${metric(L.protection,w.protected?text('Ja · ≥ 1 Block','Yes · ≥ 1 block'):text('Kein Marker','No flag'))}
     </div>
-    <small>${L.warsNote}</small>
-    ${visible.map(r=>pair(esc(short(r.end))+(r.protected?'<small class="amber">'+L.protection+'</small>':''),valid(r.sat)?qty(r.sat,4)+' sat':'–')).join('')}
-    ${rows.length>8?btn('weeks',allWeeks?L.less:L.all+' · '+rows.length+' '+L.weeks,'link'):''}
-    ${paid.length<rows.length?'<p>'+L.ignored+'</p>':''}`:
-    '<p>'+L.empty+'</p>'}
-    ${skipped?'<p class="amber">'+L.skipped+' · '+skipped+'</p>':''}
-    </article>`;
+    ${pair(text('Abrechnung','Settlement'),short(w.date))}
+    ${!has?empty(L.importCSV+' · '+L.tx):`
+      ${pair('BTC · Wallet',qty(w.btc*1e8,4)+' sat')}
+      ${detail('Personal Rewards','personal')}
+      ${detail('Clan Owner','owner')}
+      ${detail('Spells / Boosts','spells')}
+      ${detail(text('Wartung','Maintenance'),'maintenance')}
+      ${pair('GMT · '+L.total,sign(w.gmt)+qty(w.gmt,6)+' GMT',color(w.gmt))}
+      ${w.ready?pair(text('Saldo zum Abrechnungskurs','Balance at settlement rates'),cash(net,unit),color(net)):
+        '<p class="amber">'+(w.partial?text('Zeitraum unvollständig. Spielwoche und Auszahlungstag importieren.','Import the whole week and payout day.'):text('Buchungen prüfen · Saldo offen','Check transactions · balance pending'))+'</p>'}
+      <small>${text('Zuordnung nach UTC-Datum. Fehlende Buchungen und spätere Korrekturen können den Saldo ändern.','Matched by UTC date. Missing entries and later adjustments may change the balance.')}</small>
+      ${btn('source-tx',L.tx+' '+icon('right',16),'link')}`}
+    <div class="between">${raw}${cycleButton()}</div>
+    <small>My Cycle · ${L.warsNote}</small>
+  </article>
+  <article>
+    <h2>${incomeLabels().history} · BTC</h2>
+    ${pair(L.weeks,list.length)}${pair(L.total,fmt(total,8)+' BTC')}
+    ${pair(L.weeks+' · 0 sat',list.filter(r=>!r.reward).length)}
+    <div class="private">${history.map(r=>`<button class="pair" style="width:100%;border:0;border-radius:4px;position:relative;background:linear-gradient(to right,${r.end===w.end?'#70dfbf':'#ae90fb'} ${r.reward/top*100}%,transparent 0) bottom left/100% 3px no-repeat" data-do="pickWeek-${r.end}" aria-pressed="${r===w}"><span>${short(r.end)}${r.protected?' · RP':''}</span><b>${qty(r.reward*1e8,4)} sat</b></button>`).join('')}</div>
+    ${list.length>8?btn('weeks',allWeeks?L.less:L.all+' · '+list.length+' '+L.weeks,'link'):''}
+    ${skipped||unmatched?'<p>'+L.skipped+' · Miner Wars '+skipped+' · '+L.tx+' '+unmatched+'</p>':''}
+  </article></div>`;
 }
 let incomeMode='',miningView='',historyDay='',log=new Map(),forecastFilter='all',edits={},method='gmt';
 function resetIncome(){
-  incomeMode=miningView=historyDay='';
+  selectedWeek=incomeMode=miningView=historyDay='';
   forecastFilter='all';edits={};method='gmt';
 }
 function incomeLabels(){
@@ -536,7 +562,7 @@ function miningHistory(t){
 }
 function scenarioValues(){
   const q=feed?.rates;
-  const base={btc:q?.[0]?.value,gmt:q?.[1]?.value,sat:q?.[2]?.value,
+  const base={btc:q?.[0]?.value,gmt:q?.[1]?.value,sat:q?.[2]?.value??49,
     power:defaults.power,fee:defaults.fee,discount:method==='btc'?0:headerFarm().values[2]};
   return Object.fromEntries(Object.keys(base).map(k=>[k,edits[k]??String(base[k]??'').replace('.',decimal)]));
 }
@@ -651,7 +677,7 @@ function report(){
   a.download='HashFarm-'+(demo?'Demo-':'')+day(Date.now())+'.csv';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
-const defaults={btc:90000,sat:47,power:0.05,fee:0.0089,discount:6,sale:0,commission:5};
+const defaults={btc:90000,sat:49,power:0.05,fee:0.0089,discount:6,sale:0,commission:5};
 let sim={...defaults},selection='';
 const field=k=>`<label>${fields[k]}<input id="p-${k}" inputmode="decimal" value="${esc(String(sim[k]).replace(/[.,]/,decimal))}"></label>`;
 function lab(){
@@ -887,6 +913,7 @@ document.addEventListener('click',e=>{
     case 'myCycle':
       if(!hidden)openCycle({weeks:demo?demoWeeks:cycles(data.wars),lang,locale,L,tr,demo});
       break;
+    case 'pickWeek':selectedWeek=action.slice(9);render();$('warsWeek')?.scrollIntoView({block:'center'});break;
     case 'weeks':allWeeks=!allWeeks;render();if(!allWeeks)window.scrollTo(0,0);break;
     case 'group':filter=arg;search='';go('miners');break;
     case 'resetFilter':filter='all';search='';render();break;
@@ -935,13 +962,14 @@ document.addEventListener('change',e=>{
   if(/^walletUnit\d+$/.test(id)){
     bank.units['id:'+data.wallet[Number(id.slice(10))]['Wallet ID']]=value;remember();render();$(id)?.focus({preventScroll:true});return;
   }
+  if(id==='warsWeek'){selectedWeek=value;render();return}
   if(id==='rpDay'){historyDay=value;render();return}
   if(id==='rpFilter'){forecastFilter=value;$('rpRows').innerHTML=tomorrowRows(incomeLabels());return}
   if(id==='rpMethod'){
     if((value==='btc')!==(method==='btc'))delete edits.discount;
     method=value;forecastFilter='all';render();return;
   }
-  if(id==='currency'){unit=value;render()}
+  if(id==='currency'){unit=value;try{localStorage.setItem('hfCurrency',unit)}catch{}render()}
   if(id==='source'){source=value;query='';limit=40;render()}
   if(id==='sort'){sort=value;listMiners()}
   if(id==='filter'){filter=value;listMiners()}
@@ -968,4 +996,9 @@ if(location.hash==='#import'){
   uploader();
 }
 loadMatrix().catch(()=>{}).finally(()=>{matrixPending=false; refresh()});
-Promise.allSettled([loadRates('BTC'),loadRates('GMT')]).then(()=>{loading=false;refresh()});
+Promise.allSettled([loadRates('BTC'),loadRates('GMT')]).then(()=>{loading=false;
+  try{
+    const saved=localStorage.getItem('hfCurrency');
+    if(['BTC','GMT','EUR'].includes(saved)&&rates[saved].size)unit=saved;
+  }catch{}
+  refresh()});

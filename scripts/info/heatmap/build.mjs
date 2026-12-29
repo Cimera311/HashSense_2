@@ -16,7 +16,7 @@ export function heatmaps({shell,info,metadata,docs,languages,origin,meta,transla
  const ctx={}
  vm.runInNewContext(fs.readFileSync(docs+'/scripts/hashfarm-calculations.js','utf8'),ctx)
  const sample=[12,15,17,20,25,28].map(w=>{
-  const r=ctx.HashFarmCalculations.calculateMining({hashrateTH:100,btcUsd:50000,satPerTH:50,efficiencyWPerTH:w,gmtUsd:1,maintenanceDiscountPct:20})
+  const r=ctx.HashFarmCalculations.calculateMining({hashrateTH:100,btcUsd:50000,satPerTH:49,efficiencyWPerTH:w,gmtUsd:1,maintenanceDiscountPct:20})
   return [w,100*r.net.usd/r.gross.usd,1e8*r.maintenance.usd/r.dailyRewardSats]
  })
  const urls=Object.fromEntries(languages.map(l=>[l,origin+'/'+l.toLowerCase()+'/gomining-heatmap/']))
@@ -24,7 +24,7 @@ export function heatmaps({shell,info,metadata,docs,languages,origin,meta,transla
   const words=texts[lang],t=k=>translate(lang,k)
   const links=languages.map(l=>'<a data-locale="'+l+'" lang="'+l+'" hreflang="'+l+'" href="'+urls[l]+'">'+meta[l].name+'</a>').join(' ')
   const example='<table dir="ltr" class="hmExample"><thead><tr><th>W/TH</th><th>'+words[1]+'</th><th>Break-even BTC</th></tr></thead><tbody>'+sample.map(([w,p,b])=>'<tr><th scope="row">'+w+'</th><td>'+p.toLocaleString(lang,{maximumFractionDigits:2})+'%</td><td>$'+b.toLocaleString(lang,{maximumFractionDigits:0})+'</td></tr>').join('')+'</tbody></table>'
-  const about='<section id="about-calculator"><h2>'+words[12]+'</h2><p>'+words[13]+'</p><p>'+words[1]+' = ('+t('Gross rewards')+' − '+t('Maintenance')+') ÷ '+t('Gross rewards')+' × 100</p><p>'+t('Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.')+'</p><details><summary>'+t('Simulation')+' · 17 W/TH · 20%</summary><p dir="ltr">BTC $50,000 · 50 sat/TH · 100 TH<br>'+t('Gross rewards')+' $2.50 − '+t('Maintenance')+' $2.344 = '+t('Net profit')+' $0.156 · +6.24%</p>'+example+'</details></section><details id="locale-links"><summary>'+t('Language')+'</summary>'+links+'</details>'
+  const about='<section id="about-calculator"><h2>'+words[12]+'</h2><p>'+words[13]+'</p><p>'+words[1]+' = ('+t('Gross rewards')+' − '+t('Maintenance')+') ÷ '+t('Gross rewards')+' × 100</p><p>'+t('Estimates use $0.05/kWh and $0.0089 per TH per day for service. The discount applies to both. Months use 30 days.')+'</p><details><summary>'+t('Simulation')+' · 17 W/TH · 20%</summary><p dir="ltr">BTC $50,000 · 49 sat/TH · 100 TH<br>'+t('Gross rewards')+' $2.45 − '+t('Maintenance')+' $2.344 = '+t('Net profit')+' $0.106 · +4.33%</p>'+example+'</details></section><details id="locale-links"><summary>'+t('Language')+'</summary>'+links+'</details>'
   let html=shell.replace(/<!-- BEGIN body -->[\s\S]*?<!-- END body -->/,()=>read('view.html').replace(/@(\d+)@/g,(_,n)=>words[n]))
    .replace('<!-- LOCALIZED_CONTENT -->',about)
    .replace('<html lang="en">','<html lang="'+lang+'" dir="'+meta[lang].dir+'" data-locale="'+lang+'">')

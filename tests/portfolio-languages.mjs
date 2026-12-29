@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {settlements} from '../docs/hub/wars.js';
 import * as D from '../docs/hub/data.js';
 import {forecast,protectionLog,copy} from '../docs/hub/tomorrow.js';
 import {accounts} from '../docs/hub/accounts.js';
@@ -20,7 +21,7 @@ const el=id=>{
  if(!elements.has(id))elements.set(id,{style:{},setAttribute(){},querySelector:el,showModal(){},close(){},clientWidth:360,clientHeight:180});
  return elements.get(id);
 };
-const context=vm.createContext({...D,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,navigator:{languages:['de']},URL,URLSearchParams,history:{replaceState(){}},
+const context=vm.createContext({...D,HashFarmCard:{label:()=>"Share"},settlements,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,navigator:{languages:['de']},URL,URLSearchParams,history:{replaceState(){}},
  location:{search:'?lang=de',hash:'#home',href:'https://hashfarm.me/portfolio-hub.html'},
  document:{body:{classList:{toggle(){}}},getElementById:el,documentElement:{},querySelector:el,querySelectorAll:()=>[],addEventListener(){}}});
 const run=cmd=>vm.runInContext(cmd,context);
@@ -120,7 +121,7 @@ for(const slug of ['gomining-calculator','gomining-maintenance-discount-calculat
  assert.ok(back);
  assert.equal(localStorage.hfDemo3,'[600,15,0]');
 }
-const returning=vm.createContext({...D,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history});
+const returning=vm.createContext({...D,HashFarmCard:{label:()=>"Share"},settlements,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history});
 const rerun=cmd=>vm.runInContext(cmd,returning);
 rerun(source+'\nrefresh()');
 assert.ok(rerun('!demo&&P.th===40&&P.w===18&&P.tf===2&&data.wars.length===1&&hidden&&photosEnabled'));
@@ -154,7 +155,7 @@ window.HashFarmPrices={create:()=>prices};
 el('hubQuotes').children=['btc','gmt','sat'].map(el);
 values.set('hfHubFarm','[1010,17.1]');
 let prefs='[250,15,12]';
-const strip=vm.createContext({...D,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history,
+const strip=vm.createContext({...D,HashFarmCard:{label:()=>"Share"},settlements,accounts,forecast,protectionLog,copy,window,messages,sessionStorage,document:context.document,location:context.location,navigator:context.navigator,URL,URLSearchParams,history:context.history,
  localStorage:{getItem:k=>k==='hfDemo3'?prefs:null,setItem:(k,v)=>{assert.equal(k,'hfDemo3');prefs=v}}});
 const evaluate=cmd=>vm.runInContext(cmd,strip);
 evaluate(source);

@@ -15,7 +15,7 @@ const answers=Object.fromEntries(fs.readFileSync(new URL('./answers.txt',import.
 const ctx={}
 vm.runInNewContext(fs.readFileSync(new URL('../../docs/scripts/hashfarm-calculations.js',import.meta.url),'utf8'),ctx)
 const {calculateMining,calculateEffectiveSatPerTH,calculateMaintenanceDiscount}=ctx.HashFarmCalculations
-const inputs={hashrateTH:100,btcUsd:60000,gmtUsd:0.30,satPerTH:50,days:1}
+const inputs={hashrateTH:100,btcUsd:60000,gmtUsd:0.30,satPerTH:49,days:1}
 const rows=[12,15,20,25,28].map(efficiencyWPerTH=>{
  const base={...inputs,efficiencyWPerTH}
  const full=calculateMining(base)
@@ -32,7 +32,7 @@ const sat=calculateEffectiveSatPerTH(inputs.satPerTH,10)
 assert.equal(full.service.usd.toFixed(2),'0.89')
 assert.equal(full.electricity.usd.toFixed(2),'1.80')
 assert.equal(tier.days,360)
-assert.equal(discounted.net.usd.toFixed(3),'0.848')
+assert.equal(discounted.net.usd.toFixed(3),'0.788')
 
 export function methods(discount,{meta,translate}){
  const strings={}
@@ -56,16 +56,16 @@ export function methods(discount,{meta,translate}){
   const costs=line('Electricity','100 TH × 15 W/TH × 24 h ÷ 1 000 × '+amount(.05)+' USD/kWh = '+amount(full.electricity.usd)+' USD')+
    line('Service','100 TH × '+amount(.0089,4)+' USD/TH = '+amount(full.service.usd)+' USD')+
    line('Maintenance','('+amount(full.electricity.usd)+' + '+amount(full.service.usd)+') × (1 − 20%) = '+amount(discounted.maintenance.usd,3)+' USD')
-  const reward=line('Gross rewards','100 TH × 50 sat/TH = '+amount(full.dailyRewardSats,0)+' sat = '+amount(full.dailyRewardSats/1e8,5)+' BTC = '+amount(full.gross.usd)+' USD')+
+  const reward=line('Gross rewards','100 TH × 49 sat/TH = '+amount(full.dailyRewardSats,0)+' sat = '+amount(full.dailyRewardSats/1e8,6)+' BTC = '+amount(full.gross.usd)+' USD')+
    line('Net profit',amount(full.gross.usd)+' USD − '+amount(discounted.maintenance.usd,3)+' USD = '+amount(discounted.net.usd,3)+' USD')
   const detail=discount?
    '<p>'+key('Base')+' = VIP + '+key('Daily Service')+' + Solo Mining. '+phrase('rule',words[4])+'</p><p>'+key('Base')+' 0% · '+math('1 GMT = '+amount(inputs.gmtUsd)+' USD')+'</p><p>'+key('Required')+' (20%)<br>'+math(tier.days+' × '+amount(full.maintenance.usd)+' USD ÷ '+amount(inputs.gmtUsd)+' USD/GMT = '+amount(tier.required.gmt,0)+' GMT')+'</p>':
-   '<p>'+phrase('rule',words[3])+'</p><p>'+key('Difficulty change')+' '+math('+10% → 50 ÷ (1 + 10%) ≈ '+amount(sat)+' sat/TH')+'</p>'
+   '<p>'+phrase('rule',words[3])+'</p><p>'+key('Difficulty change')+' '+math('+10% → 49 ÷ (1 + 10%) ≈ '+amount(sat)+' sat/TH')+'</p>'
   return `<details id="hf-method" class="hf-method">
 <summary><span>${phrase('question',words[discount?1:0])}</span></summary>
 <p>${phrase('note',words[2])}</p>
 <p><strong>${phrase('answer',lead)}</strong></p>
-${discount?'':'<p>'+math('1 BTC = '+amount(inputs.btcUsd,0)+' USD · 50 sat/TH')+' / '+key('Day')+'</p>'}
+${discount?'':'<p>'+math('1 BTC = '+amount(inputs.btcUsd,0)+' USD · 49 sat/TH')+' / '+key('Day')+'</p>'}
 <table><caption>100 TH · USD / ${key('Day')}${discount?'':' · '+key('Discount')+' 20%'}</caption>
 <thead><tr>${headers.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody>${body}</tbody></table>
 <h3>${phrase('method',words[6])} · ${phrase('case',words[5])}</h3>

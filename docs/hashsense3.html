@@ -153,7 +153,7 @@ document.querySelector('#drawer [aria-current]').onclick=e=>{
  e.preventDefault();document.getElementById('drawer').close();document.querySelector('.heading').scrollIntoView()
 }
 
-const q=id=>document.getElementById(id),defaults=[46821,.3222,50,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,31,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
+const q=id=>document.getElementById(id),defaults=[46821,.3222,49,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,31,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
 // Follow the market until the user edits a price. Reset always takes the newest quote.
 const examples=defaults.slice(0,3),manual=[false,false,false]
 let syncEditor=null
@@ -227,6 +227,7 @@ function difficulty(){show(2);q('prices').scrollIntoView({block:'start'})}
 let currency='USD',payment='BTC'
 function formatValue(x,mode=currency){
 const amounts=calculations.convertUsd(x,v[0],v[1])
+if(mode==='EUR')return window.hfDisplay.euro(amounts.usd)
 if(mode==='USD')return money(amounts.usd)
 if(mode==='BTC')return fixed(amounts.btc,8)+' BTC'
 if(mode==='SATS')return num(amounts.sats,0)+' sats'
@@ -286,7 +287,7 @@ function paintPrices(){
 }
 function paintHeader(){
 const sat=satBase(),diff=v[6]
-Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(manual[i]||defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
+Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(manual[i]||defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?window.hfDisplay?.quote(v[i])||('$'+num(v[i],4)):num(v[i],4));el.setAttribute('aria-expanded',i===openIndex)})
 q('prices').lastElementChild.innerHTML='<small>SAT/TH'+(manual[2]?' *':'')+'</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
 paintPrices()
 if(q('trend')){
@@ -382,4 +383,5 @@ profile();calc();show(openIndex)
 }
 profile();calc()
 marketFeed?.start()
-</script></body></html>
+</script><script defer src="/scripts/site-header.js?v=1"></script>
+</body></html>

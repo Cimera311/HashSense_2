@@ -82,3 +82,6 @@ sitemap(docs,config.origin,[
  ...standalone.map(name=>config.origin+'/'+name),...languages.map(l=>config.origin+'/'+promoPath(l)),...calculators,...portfolios(docs,config.origin,meta,info),
  ...exportsSite(docs,config.origin,info),...info.pages
 ]);
+
+import {installHeaders} from './site-header.mjs'
+installHeaders(docs)

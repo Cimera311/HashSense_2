@@ -357,7 +357,7 @@ document.querySelector('#drawer [aria-current]').onclick=e=>{
  e.preventDefault();document.getElementById('drawer').close();document.querySelector('.heading').scrollIntoView()
 }
 
-const q=id=>document.getElementById(id),defaults=[46821,.3222,50,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,31,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
+const q=id=>document.getElementById(id),defaults=[46821,.3222,49,1000,15,20,0],v=defaults.slice(),names=['BTC','GMT','SAT/TH','Hashrate','Efficiency','Discount','Difficulty change'],spec=[[10000,200000,1000,'USD'],[.01,2,.01,'USD'],[1,100,1,'sat'],[1,2500,1,'TH'],[12,35,.1,'W/TH'],[0,31,1,'%'],[-30,30,1,'%']],num=(n,d=2)=>n.toLocaleString(locale,{maximumFractionDigits:d}),money=n=>n.toLocaleString(locale,{style:'currency',currency:'USD'});
 // Follow the market until the user edits a price. Reset always takes the newest quote.
 const examples=defaults.slice(0,3),manual=[false,false,false]
 let syncEditor=null
@@ -458,7 +458,7 @@ function paintDiscount(){
  q('balance').textContent=num(r.balance,8)+' GMT'
  q('token').textContent=percent(r.tokenPct)
  q('parts').textContent=t('Base')+' '+percent(r.basePct)+' + GMT '+percent(r.tokenPct)
- q('perDay').textContent=money(r.daily.usd)+' · '+num(r.daily.gmt)+' GMT / '+t('Day')
+ q('perDay').textContent=(window.hfDisplay?.convert||money)(r.daily.usd)+' · '+num(r.daily.gmt)+' GMT / '+t('Day')
  q('warning').textContent=r.walletShort&&r.balance>0?t('Insufficient wallet balance for daily maintenance.'):''
  const tier=r.tiers[value('target')-1]
  q('goal').textContent=percent(tier.pct)+' · '+new Intl.NumberFormat(locale,{style:'unit',unit:'day',unitDisplay:'long'}).format(tier.days)
@@ -466,7 +466,7 @@ function paintDiscount(){
  for(const b of q('tiers').children)b.setAttribute('aria-pressed',Number(b.value)===tier.pct)
  const line=(key,a,up=false)=>{
    const tokens=up?Math.ceil(a.gmt*100)/100:a.gmt
-   return '<div class=row><label>'+t(key)+'</label><div><b dir=ltr>'+num(tokens,up?2:4)+' GMT</b><small>'+money(a.usd)+'</small></div></div>'
+   return '<div class=row><label>'+t(key)+'</label><div><b dir=ltr>'+num(tokens,up?2:4)+' GMT</b><small>'+(window.hfDisplay?.convert||money)(a.usd)+'</small></div></div>'
  }
  q('card').innerHTML=line('Required',tier.required,true)+line('Missing',tier.missing,true)+
    '<h3>'+t('Savings vs. base')+'</h3>'+line('Day',tier.savings)+line('Month',tier.monthly)
@@ -538,7 +538,7 @@ function paintPrices(){
 }
 function paintHeader(){
 const sat=satBase(),diff=v[6]
-Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(manual[i]||defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?'$':'')+num(v[i],4);el.setAttribute('aria-expanded',i===openIndex)})
+Array.from(q('prices').children).forEach((el,i)=>{el.innerHTML='<small>'+names[i]+(manual[i]||defaults[i]!==v[i]?' *':'')+'</small>'+(i<2?window.hfDisplay?.quote(v[i])||('$'+num(v[i],4)):num(v[i],4));el.setAttribute('aria-expanded',i===openIndex)})
 q('prices').lastElementChild.innerHTML='<small>SAT/TH'+(manual[2]?' *':'')+'</small>'+num(effectiveSat())+'<span id="sim">'+(t('Difficulty')+' '+pct())+'</span>'
 paintPrices()
 if(q('trend')){
@@ -600,4 +600,5 @@ profile();calc();show(openIndex)
 }
 profile();calc()
 marketFeed?.start()
-</script></body></html>
+</script><script defer src="/scripts/site-header.js?v=1"></script>
+</body></html>
