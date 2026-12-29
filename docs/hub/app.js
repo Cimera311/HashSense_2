@@ -1,3 +1,4 @@
+import {cycles,demoWeeks,openCycle} from './cycle.js?v=1';
 import {forecast,protectionLog,copy} from './tomorrow.js?v=1';
 import {accounts} from './accounts.js?v=1';
 import {schemas,valid,number,sum,day,success,rates,date,loadMatrix,loadRates,ingest,portfolio,income,model,example,convert,upgrade,iso,warsHistory,warsIncluded} from './data.js?v=photos1';
@@ -458,6 +459,9 @@ function draw(){
   };
 }
 let allWeeks=false;
+function cycleButton(){
+  return hidden?'':btn('myCycle',icon('upload')+' My Cycle · '+HashFarmCard.label(lang),'primary');
+}
 function warsPanel(){
   const rows=warsHistory(data.wars);
   const paid=rows.filter(r=>valid(r.sat));
@@ -465,6 +469,7 @@ function warsPanel(){
   const visible=allWeeks?rows:rows.slice(0,8);
   return `<article style="grid-column:1/-1">
     <div class="between"><h2>Miner Wars</h2>${btn('source-wars',L.raw+' '+icon('right',16),'link')}</div>
+    ${!hidden&&cycles(data.wars).length?cycleButton():''}
     ${rows.length?`<div class="summary">
       ${metric(L.weeks,rows.length)}
       ${metric(L.total,paid.length?fmt(sum(paid,r=>r.sat)/1e8,8)+' BTC':'–')}
@@ -495,7 +500,7 @@ function earnings(){
   const t=incomeLabels();
   const mode=incomeMode||(data.wars?.length&&!I.series.length&&!log.size&&!P.btc.length?'wars':'mining');
   const top=incomeSwitch('incomeMode',{mining:t.mining,wars:'Miner Wars'},mode);
-  if(mode==='wars')return top+(data.wars?.length?warsPanel():`<article>${empty(L.importCSV+' · Miner Wars')}</article>`);
+  if(mode==='wars')return top+(data.wars?.length?warsPanel():`<article>${demo?cycleButton():''}${empty(L.importCSV+' · Miner Wars')}</article>`);
   const view=miningView||(!P.btc.length&&(I.series.length||log.size)?'history':'tomorrow');
   return top+incomeSwitch('miningView',{history:t.history,tomorrow:t.tomorrow},view)+
     (view==='history'?miningHistory(t):tomorrowView(t));
@@ -879,6 +884,9 @@ document.addEventListener('click',e=>{
     case 'miningView':miningView=arg;chart='income';render();break;
     case 'rpReset':edits={};method='gmt';forecastFilter='all';render();break;
     case 'miningIncome':incomeMode='mining';miningView=arg;chart='income';go('income');break;
+    case 'myCycle':
+      if(!hidden)openCycle({weeks:demo?demoWeeks:cycles(data.wars),lang,locale,L,tr,demo});
+      break;
     case 'weeks':allWeeks=!allWeeks;render();if(!allWeeks)window.scrollTo(0,0);break;
     case 'group':filter=arg;search='';go('miners');break;
     case 'resetFilter':filter='all';search='';render();break;

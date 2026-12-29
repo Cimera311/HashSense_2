@@ -1,3 +1,4 @@
+import "../../tests/my-cycle.mjs"
 import "./test-events.mjs"
 import fs from 'node:fs'
 import path from 'node:path'
