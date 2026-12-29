@@ -64,7 +64,7 @@ const names={
  income:['Mining-Erträge','Mining income','Vergleiche deine täglichen BTC-Erträge oder schau dir einzelne Miner an.','Compare daily BTC rewards or inspect individual miners.'],
  wars:['Miner Wars','Miner Wars','Verfolge deine wöchentlichen BTC-Erträge und die Wartung pro Zyklus.','Review weekly BTC rewards and maintenance by cycle.'],
  balances:['Wallet-Guthaben','Wallet balances','Sichere den aktuellen Stand deiner Wallets inklusive gesperrter Beträge.','Save a snapshot of your wallets, including locked balances.'],
- transactions:['Transaktionen','Transactions','Prüfe Einzahlungen, Auszahlungen und einzelne Buchungen. Am Computer kannst du den Zeitraum eingrenzen.','Review deposits, withdrawals and individual entries. On desktop you can set a date range.'],
+ transactions:['Transaktionen','Transactions','Prüfe Einzahlungen, Auszahlungen und einzelne Buchungen. Wähle am iPhone oder Computer einen Zeitraum in UTC.','Review deposits, withdrawals and individual entries. Choose a UTC date range on iPhone or desktop.'],
  cards:['Karten','Cards','Prüfe Kartenzahlungen, Aufladungen und Guthaben. Ohne Kartendaten können Dateien entfallen.','Review card payments, top-ups and balances. Empty reports may be skipped.'],
  referrals:['Referral-Erträge','Referral rewards','Prüfe Provisionen nach Nutzer, Typ und Währung.','Review commissions by user, type and currency.'],
  referralUsers:['Geworbene Nutzer','Referred users','Sieh nach, wann sich geworbene Nutzer registriert haben und welches VIP-Level sie haben.','Review signup dates and VIP levels for your referrals.'],
@@ -147,7 +147,7 @@ function renderTree(focus=false){
 }
 function setup(){
  const apple='https://support.apple.com/'+t('de-de','en-us')+'/guide/shortcuts/';
- return '<p><b>HashFarm Hub · Get Them All V0.7.4</b></p><p>'+t('Schon eingerichtet? Ersetze nur den Code in „JavaScript auf Webseite ausführen“. Schließe erst das alte Menü in Safari. Tippe auf „Laden“ neben „Sales“ für Verkäufe oder neben „Current Miners“ für Minerbilder.','Already set up? Replace just the code in Run JavaScript on Webpage. Close the previous Safari menu first. Tap Load next to Sales for sales history or Current Miners for miner images.')+'</p>'+
+ return '<p><b>HashFarm Hub · Get Them All V0.7.5</b></p><p>'+t('Schon eingerichtet? Ersetze nur den Code in „JavaScript auf Webseite ausführen“. Schließe erst das alte Menü in Safari. Neu unter „Transaktionen“ ist die aufklappbare Auswahl „Zeitraum“.','Already set up? Replace just the code in Run JavaScript on Webpage. Close the previous Safari menu first. Open the new Date range option under Transactions.')+'</p>'+
  '<div class="options">'+copyBtn('setup',t('iPhone-Code kopieren','Copy iPhone code'))+viewBtn('setup')+'</div>'+
  steps([
   t('<b>Skripte erlauben</b><p>Suche in den iPhone-Einstellungen nach „Kurzbefehle“. Öffne „Erweitert“ und aktiviere „Ausführen von Skripten erlauben“. Prüfe fremden Code immer vor dem Ausführen.</p>','<b>Allow scripts</b><p>Search iPhone Settings for Shortcuts. Under Advanced, enable Allow Running Scripts. Always review code before running it.</p>'),
@@ -168,7 +168,8 @@ function ios(k){
   go+t(' in Safari öffnen und anmelden.',' — open in Safari and sign in.'),
   t('Auf <b>Teilen</b> tippen und <b>HashFarm Export</b> wählen.','Tap <b>Share</b> and choose <b>HashFarm Export</b>.'),
   k==='miners'?t('Tippe auf <b>Laden</b> neben <b>Current Miners</b> für den Bestand mit Bildlinks. Für alle vier Dateien wähle <b>Portfolio</b> und <b>Auswahl laden</b>.','Tap <b>Load</b> next to <b>Current Miners</b> for the inventory with image links. For all four files choose <b>Portfolio</b> then <b>Load selection</b>.'):
-  k==='all'?t('Tippe auf <b>Alle wählen</b> und <b>Auswahl laden</b>. Die vier Portfolio-Dateien werden einzeln geladen.','Tap <b>Select all</b> then <b>Load selection</b>. Each of the four portfolio files loads independently.'):
+  k==='transactions'?t('Öffne unter <b>Transaktionen</b> den <b>Zeitraum</b>. Wähle eine Vorgabe oder stelle unter <b>Benutzerdefiniert</b> beide Daten ein. Tippe auf <b>Laden</b>. Start- und Endtag zählen in UTC mit.','Open <b>Date range</b> under <b>Transactions</b>. Choose a preset or set both dates under <b>Custom</b>. Tap <b>Load</b>. Both dates are included in UTC.'):
+  k==='all'?t('Tippe auf <b>Alle wählen</b>. Unter <b>Transaktionen → Zeitraum</b> kannst du nur die Buchungen eingrenzen. Tippe auf <b>Auswahl laden</b>.','Tap <b>Select all</b>. Use <b>Transactions → Date range</b> to limit wallet transactions only. Tap <b>Load selection</b>.'):
   t('Neben „'+title(k)+'“ direkt auf <b>Laden</b> tippen. Safari offen lassen.','Tap <b>Load</b> next to “'+title(k)+'”. Keep Safari open.'),
   t('Auf die gewünschten Dateien tippen und den Download bestätigen. Du findest sie in der App <b>Dateien</b> im Safari-Downloadordner.','Tap each file you want and confirm the download. Look in Safari’s downloads folder in <b>Files</b>.')]);
 }
@@ -264,7 +265,7 @@ async function source(key){
  };
  if(key!=='setup')return text(path);
  const mobile=await text('iphone.txt');
- if(!mobile.includes('GET THEM ALL · V0.7.4')||!mobile.includes('HF_LANGUAGE')||!mobile.includes('Small Image URL'))throw Error('version');
+ if(!mobile.includes('GET THEM ALL · V0.7.5')||!mobile.includes('HF_LANGUAGE')||!mobile.includes('Small Image URL'))throw Error('version');
  return mobile.replace('HF_LANGUAGE',lang);
 }
 function loadSources(){

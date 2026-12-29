@@ -195,6 +195,87 @@ for(mode of ['fail','short','duplicate']){
  if(mode==='fail')assert.match(status(3),/404/);
 }
 mode='ok';
+// The shortcut must send the bounds to the wallet endpoint, even for page one.
+const tx=id=>rows[9].querySelector('#tx'+id);
+const choose=value=>{tx('Preset').value=value;tx('Preset').onchange()};
+const edit=(key,value)=>{tx(key).value=value;tx(key).onchange()};
+const loadTx=()=>rows[9].querySelector('button').click();
+const fetchOther=world.fetch, txCalls=[];
+let txRows=[];
+world.fetch=async (url,init)=>{
+ if(!url.endsWith('/wallet/transaction-history'))return fetchOther(url,init);
+ const body=JSON.parse(init.body);
+ txCalls.push(body);
+ const array=txRows.filter(r=>Date.parse(r.createdAt)<body.pagination.cursor).slice(0,1);
+ return Response.json({data:{count:txRows.length,array}});
+};
+el('none').click();
+assert.equal(tx('Preset').value,'all');
+assert.equal(inputs[9].checked,false);
+const RealDate=Date;
+world.Date=class extends RealDate{
+ constructor(...args){super(...(args.length?args:['2025-01-02T00:12:34Z']))}
+ static now(){return RealDate.parse('2025-01-02T00:12:34Z')}
+};
+for(const [key,from,to] of [
+ ['7','2024-12-27','2025-01-02'],['30','2024-12-04','2025-01-02'],
+ ['year','2025-01-01','2025-01-02'],['prevYear','2024-01-01','2024-12-31'],
+ ['month','2025-01-01','2025-01-02'],['prevMonth','2024-12-01','2024-12-31']
+]){
+ choose(key);
+ assert.equal(tx('From').value,from);
+ assert.equal(tx('To').value,to);
+}
+assert.equal(inputs[9].checked,true);
+choose('custom');
+edit('From','2024-02-29');edit('To','2024-02-28');
+await loadTx();
+assert.equal(txCalls.length,0);
+assert.match(el('msg').textContent,/prüfen/);
+edit('To','');
+inputs[3].checked=true;
+const before=calls.length;
+await el('all').click();
+assert.equal(calls.length,before);
+assert.equal(txCalls.length,0);
+edit('To','2024-02-29');
+const bounds={from:'2024-02-29T00:00:00.000Z',to:'2024-02-29T23:59:59.999Z'};
+txRows=[{id:1,createdAt:bounds.to},{id:2,createdAt:bounds.from}];
+tx('Dates').open=false;
+await loadTx();
+assert.equal(txCalls.length,2);
+assert.deepEqual(txCalls.map(c=>c.filter.range),[bounds,bounds]);
+assert.equal(txCalls[0].pagination.cursor,Date.parse('2024-03-01T00:00:00Z'));
+assert.equal(txCalls[1].pagination.cursor,Date.parse(bounds.to));
+const txFile=files(9)[0];
+assert.equal(txFile.download,'gomining_export_2024-02-29_to_2024-02-29.csv');
+const txCsv=await blobs.get(txFile.href).text();
+assert.equal(txCsv.trim().split('\n').length,3);
+assert.match(txCsv,/"2024-02-29";"23:59:59"/);
+assert.match(txCsv,/"2024-02-29";"00:00:00"/);
+choose('prevYear');
+assert.equal(files(9).length,0);
+assert.equal(blobs.has(txFile.href),false);
+assert.equal(files(4)[0],existing);
+await el('all').click();
+assert.equal(files(3).length,1);
+assert.equal(files(9).length,1);
+assert.equal(txCalls.at(-1).filter.range.from,'2024-01-01T00:00:00.000Z');
+assert.equal(txCalls.at(-1).filter.range.to,'2024-12-31T23:59:59.999Z');
+choose('7');
+await loadTx();
+assert.equal(files(9).length,0);
+assert.match(status(9),/außerhalb/);
+txRows=[];
+await loadTx();
+assert.equal(files(9).length,0);
+assert.match(status(9),/keine Datei/);
+choose('all');
+await loadTx();
+assert.equal(txCalls.at(-1).filter.range,null);
+world.fetch=fetchOther;
+world.Date=RealDate;
+console.log('iPhone transactions · presets, validation, UTC boundaries, pagination, mixed selection and reset OK');
 el('close').click();
 assert.equal(blobs.size,0);
 calls.length=0;

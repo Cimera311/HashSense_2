@@ -34,10 +34,21 @@
     button,section button,section label{min-height:44px}
     section label{display:inline-flex;align-items:center;gap:7px}
     input{width:20px;height:20px;flex:none}
+    #txDates{clear:both;margin:0;color:#a6e9d4;font-size:14px;color-scheme:dark}
+    #txDates summary{padding:12px 0;min-height:44px;cursor:pointer;font-weight:600}
+    #txDates summary span{color:#c4d5e8;font-weight:400}
+    #txDates summary span.period{display:block;margin:4px 0 0 15px;font-variant-numeric:tabular-nums}
+    #txDates select,#txDates input{width:100%;min-width:0;height:44px;padding:0 8px;background:#1c293c;border:1px solid #415269;border-radius:9px;color:white;font:16px -apple-system,sans-serif}
+    #txDates input::-webkit-date-and-time-value{text-align:left}
+    #txDates label{display:block;max-width:none;min-width:0;padding:0;color:#c4d5e8}
+    #txDates input{margin-top:5px}
+    #txFields:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr));gap:8px;margin:10px 0 4px}
+    #txDates small{margin-top:6px;font-size:13px}
+    #txError{color:#ffafa2}
     #msg{overflow-wrap:anywhere}
     </style>
     <strong style="font-size:21px">🌱 HashFarm Hub</strong>
-    <small>GET THEM ALL · V0.7.4</small>
+    <small>GET THEM ALL · V0.7.5</small>
 
     <nav><button id="pick" class="alt">${t("Alle wählen","Select all")}</button><button id="port" class="alt">Portfolio</button><button id="none" class="alt">${t("Keine","None")}</button></nav>
     <div class="bar"><button id="all">${t("Auswahl laden","Load selection")}</button>
@@ -173,7 +184,7 @@
     }catch(e){if(e.name!=='AbortError')el('#msg').textContent=t("Bitte Dateien einzeln antippen.","Please tap each file to save.")}
   }
   const factories={};
-  async function extra(i,show){
+  async function extra(i,show,range){
     const key=modules[i][1], pending=[], chunks=new Map();
     let issue='',n=0,live=false;
     const local=new Proxy({},{
@@ -198,7 +209,7 @@
     };
     const runner=factories[key](local,local,send,quiet,doc,objectUrls);
     live=true;
-    try{await runner()}catch(e){if(!issue)throw e}
+    try{await runner(range)}catch(e){if(!issue)throw e}
     await gate();
     if(issue)fail(issue);
     for(const f of pending)attach(i,f.name,f.blob);
@@ -206,188 +217,55 @@
   }
 factories.transactions = function(globalThis, window, fetch, console, document, URL) {
 
-globalThis.goMiningToken = null;
-
-globalThis.exportConfig = {
-  fromDate: null,        
-  toDate: null,          
-  testMode: false,       
-  batchSize: 100,        
-  delayMs: 50            
-};
-
-window.setDateRange = function(from, to = null) {
-  if (from === 'heute' || from === 'today') {
-    const today = new Date().toISOString().split('T')[0];
-    exportConfig.fromDate = today;
-    exportConfig.toDate = today;
-    void 0;
-  } else if (from === 'monat' || from === 'month') {
-    const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    exportConfig.fromDate = firstDay.toISOString().split('T')[0];
-    exportConfig.toDate = lastDay.toISOString().split('T')[0];
-    void 0;
-  } else if (from === 'jahr' || from === 'year') {
-    const year = new Date().getFullYear();
-    exportConfig.fromDate = `${year}-01-01`;
-    exportConfig.toDate = `${year}-12-31`;
-    void 0;
-  } else if (typeof from === 'number') {
-
-    exportConfig.fromDate = `${from}-01-01`;
-    exportConfig.toDate = `${from}-12-31`;
-    void 0;
-  } else {
-    exportConfig.fromDate = from;
-    exportConfig.toDate = to || new Date().toISOString().split('T')[0];
-    void 0;
-  }
-  return exportConfig;
-};
-
-function findToken(){return globalThis.goMiningToken}
-
-async function exportTransactions() {
-  void 0;
-  void 0;
-  void 0;
-
-  const token = (globalThis.goMiningToken || findToken() || '').replace('Bearer ', '').trim();
-  if (!token) {
-    console.error('❌ No token found!');
-    void 0;
-    void 0;
-    void 0;
-    return;
-  }
-  void 0;
-
-  if (exportConfig.fromDate || exportConfig.toDate) {
-    void 0;
-  } else {
-    void 0;
-  }
-
-  if (exportConfig.testMode) {
-    void 0;
-  } else {
-    void 0;
-  }
-
+return async function exportTransactions(range) {
+  const from = range ? range.from+'T00:00:00.000Z' : null;
+  const to = range ? range.to+'T23:59:59.999Z' : null;
   const apiUrl = 'https://api.gomining.com/api/wallet/transaction-history';
-  let allTransactions = [];
-  let cursor = Date.now();
-  let batchNum = 0;
-  let totalCount = 0;
-  const startTime = Date.now();
-
+  const allTransactions = [];
+  const firstMs = Date.parse(from), lastMs = Date.parse(to);
+  // The cursor moves backwards. Keep the same UTC bounds on every page.
+  let cursor = range ? Math.min(Date.now(), lastMs+1) : Date.now();
   while (true) {
-    batchNum++;
-
-    if (exportConfig.testMode && batchNum > 1) {
-      void 0;
+    const requestBody = {
+      filter: {
+        fromType: null,
+        walletType: ["VIRTUAL_BNB", "VIRTUAL_BTC", "VIRTUAL_ETH", "VIRTUAL_GMT",
+                     "VIRTUAL_SOL", "VIRTUAL_TON", "VIRTUAL_USDC", "VIRTUAL_USDT"],
+        range: range ? {from, to} : null
+      },
+      pagination: {cursor, limit: 100}
+    };
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {'Accept': 'application/json, text/plain, */*', 'x-device-type': 'desktop'},
+      body: JSON.stringify(requestBody)
+    });
+    const {data} = await response.json();
+    const transactions = data?.array;
+    if (!Array.isArray(transactions)) fail(t('Antwortformat prüfen','Check response format'));
+    if (!transactions.length) {
+      if (Number(data.count)>allTransactions.length) fail(t('Unvollständige Buchungen','Incomplete transaction history'));
       break;
     }
-
-    void 0;
-
-    try {
-
-      const requestBody = {
-        filter: {
-          fromType: null,
-          walletType: ["VIRTUAL_BNB", "VIRTUAL_BTC", "VIRTUAL_ETH", "VIRTUAL_GMT", 
-                       "VIRTUAL_SOL", "VIRTUAL_TON", "VIRTUAL_USDC", "VIRTUAL_USDT"],
-          range: null
-        },
-        pagination: {
-          cursor: cursor,
-          limit: exportConfig.batchSize
-        }
-      };
-
-      if (exportConfig.fromDate || exportConfig.toDate) {
-        const from = exportConfig.fromDate ? new Date(exportConfig.fromDate + 'T00:00:00Z') : new Date('2000-01-01');
-        const to = exportConfig.toDate ? new Date(exportConfig.toDate + 'T23:59:59Z') : new Date();
-
-        requestBody.filter.range = {
-          from: from.toISOString(),
-          to: to.toISOString()
-        };
-      }
-
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json, text/plain, */*',
-          'Origin': 'https://app.gomining.com',
-          'Referer': 'https://app.gomining.com/',
-          'x-device-type': 'desktop'
-        },
-        body: JSON.stringify(requestBody)
-      });
-
-      if (!response.ok) {
-        console.error(`\n❌ API Error: ${response.status}`);
-        if (response.status === 401) {
-          console.error('🔒 Token invalid or expired!');
-          void 0;
-          void 0;
-        }
-        break;
-      }
-
-      const result = await response.json();
-      const transactions = result.data?.array || [];
-      totalCount = result.data?.count || 0;
-
-      if (!transactions.length) {
-        void 0;
-        break;
-      }
-
-      allTransactions.push(...transactions);
-
-      const progress = totalCount > 0 ? ((allTransactions.length / totalCount) * 100).toFixed(1) : '?';
-      const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-      void 0;
-
-      if (exportConfig.testMode) break;
-
-      const lastTx = transactions[transactions.length - 1];
-      const nextCursor = new Date(lastTx.createdAt).getTime();
-
-      if (nextCursor === cursor || allTransactions.length >= totalCount) {
-        void 0;
-        break;
-      }
-
-      cursor = nextCursor;
-      await new Promise(r => setTimeout(r, exportConfig.delayMs));
-
-    } catch (error) {
-      console.error('\n❌ Error:', error.message);
-      break;
-    }
+    if (range && transactions.some(tx => {
+      const ms = Date.parse(tx.createdAt);
+      return !Number.isFinite(ms) || ms < firstMs || ms > lastMs;
+    })) fail(t('GoMining liefert Buchungen außerhalb des Zeitraums.','GoMining returned entries outside the selected dates.'));
+    allTransactions.push(...transactions);
+    if (data.count != null && allTransactions.length >= Number(data.count)) break;
+    const next = new Date(transactions[transactions.length-1].createdAt).getTime();
+    if (!Number.isFinite(next) || next >= cursor) fail(t('Seitennavigation prüfen','Check pagination'));
+    cursor = next;
+    await new Promise(r => setTimeout(r, 50));
   }
-
-  if (!allTransactions.length) {
-    void 0;
-    return;
-  }
-
-  void 0;
+  if (!allTransactions.length) return;
 
   let csv = "Date;Time;Type;FromType;Amount;Currency;Status;ID;WalletType\n";
 
   allTransactions.forEach(tx => {
     const dateObj = new Date(tx.createdAt);
     const date = dateObj.toISOString().split('T')[0];
-    const time = dateObj.toTimeString().split(' ')[0];
+    const time = dateObj.toISOString().slice(11,19);
     const type = tx.type || '';
     const fromType = tx.fromType || '';
     const valueNumeric = tx.valueNumeric || '0';
@@ -416,17 +294,8 @@ async function exportTransactions() {
     csv += `"${date}";"${time}";"${type}";"${fromType}";"${amount}";"${currency}";"${status}";"${id}";"${walletType}"\n`;
   });
 
-  let filename = 'gomining_export';
-  if (exportConfig.fromDate && exportConfig.toDate) {
-    filename += `_${exportConfig.fromDate}_to_${exportConfig.toDate}`;
-  } else if (exportConfig.fromDate) {
-    filename += `_from_${exportConfig.fromDate}`;
-  } else if (exportConfig.toDate) {
-    filename += `_to_${exportConfig.toDate}`;
-  } else {
-    filename += `_${new Date().toISOString().split('T')[0]}`;
-  }
-  filename += '.csv';
+  const period = range ? range.from+'_to_'+range.to : new Date().toISOString().slice(0,10);
+  const filename = 'gomining_export_'+period+'.csv';
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -437,98 +306,7 @@ async function exportTransactions() {
   link.click();
   document.body.removeChild(link);
 
-  const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
-
-  void 0;
-  void 0;
-  void 0;
-  void 0;
-  void 0;
-  void 0;
-  void 0;
-}
-
-window.exportAll = function() {
-  exportConfig.fromDate = null;
-  exportConfig.toDate = null;
-  exportConfig.testMode = false;
-  void 0;
-  exportTransactions();
 };
-
-window.exportYear = function(year = new Date().getFullYear()) {
-  setDateRange(year);
-  exportConfig.testMode = false;
-  exportTransactions();
-};
-
-window.exportMonth = function(year = new Date().getFullYear(), month = new Date().getMonth() + 1) {
-  const lastDay = new Date(year, month, 0).getDate();
-  const monthStr = month.toString().padStart(2, '0');
-  setDateRange(`${year}-${monthStr}-01`, `${year}-${monthStr}-${lastDay}`);
-  exportConfig.testMode = false;
-  exportTransactions();
-};
-
-window.exportCustom = function(from, to) {
-  setDateRange(from, to);
-  exportConfig.testMode = false;
-  exportTransactions();
-};
-
-window.exportFromTo = function(dateFrom, dateTo) {
-  setDateRange(dateFrom, dateTo);
-  exportConfig.testMode = false;
-  exportTransactions();
-};
-
-window.testExport = function() {
-  exportConfig.testMode = true;
-  void 0;
-  exportTransactions();
-};
-
-void 0;
-void 0;
-void 0;
-
-void 0;
-void 0;
-void 0;
-void 0;
-void 0;
-void 0;
-void 0;
-
-void 0;
-void 0;
-void 0;
-void 0;
-void 0;
-void 0;
-
-void 0;
-void 0;
-void 0;
-void 0;
-
-void 0;
-
-const autoToken = findToken();
-if (autoToken) {
-  globalThis.goMiningToken = autoToken;
-  void 0;
-  void 0;
-  void 0;
-} else {
-  void 0;
-  void 0;
-  void 0;
-}
-
-const exportConfig = globalThis.exportConfig;
-const setDateRange = window.setDateRange;
-return async () => { await exportTransactions(); };
 };
 
 factories.income = function(globalThis, window, fetch, console, document, URL) {
@@ -2255,12 +2033,86 @@ return async () => { await globalThis.exportCards(); };
     }
     fail(t("Seitenlimit erreicht","Page limit reached"));
   }
+  const txIndex=modules.findIndex(m=>m[1]==='transactions');
+  const txDetails=`
+    <details id="txDates">
+      <summary>${t('Zeitraum','Date range')} <span id="txSummary"></span></summary>
+      <select id="txPreset" aria-label="${t('Zeitraum wählen','Choose date range')}">
+        <option value="all">${t('Alle Buchungen','All transactions')}</option>
+        <option value="7">${t('Letzte 7 Tage','Last 7 days')}</option>
+        <option value="30">${t('Letzte 30 Tage','Last 30 days')}</option>
+        <option value="month">${t('Dieser Monat','This month')}</option>
+        <option value="prevMonth">${t('Letzter Monat','Last month')}</option>
+        <option value="year">${t('Dieses Jahr','This year')}</option>
+        <option value="prevYear">${t('Letztes Jahr','Last year')}</option>
+        <option value="custom">${t('Benutzerdefiniert','Custom')}</option>
+      </select>
+      <span id="txFields" hidden>
+        <label>${t('Von','From')}<input type="date" id="txFrom"></label>
+        <label>${t('Bis','To')}<input type="date" id="txTo"></label>
+      </span>
+      <small>${t('Nur Transaktionen · beide Tage zählen mit (UTC).','Transactions only · both dates included (UTC).')}</small>
+      <small id="txError" role="alert"></small>
+    </details>`;
+  function setupDates(row){
+    const find=id=>row.querySelector('#tx'+id);
+    const details=find('Dates'), preset=find('Preset'), start=find('From'), end=find('To');
+    const all=t('Alle Buchungen','All transactions');
+    const summary=find('Summary'), error=find('Error');
+    const display=d=>en?d:d.split('-').reverse().join('.');
+    const valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&iso(d).slice(0,10)===d;
+    function selected(){
+      if(preset.value==='all')return null;
+      const from=start.value,to=end.value;
+      if(!valid(from)||!valid(to)||from>to)return false;
+      return {from,to};
+    }
+    function refresh(){
+      const range=selected();
+      find('Fields').hidden=range===null;
+      error.textContent=range===false?t('Bitte Start- und Enddatum prüfen.','Check the start and end dates.'):'';
+      summary.className=range?'period':'';
+      summary.textContent=range===null?all:range===false?t('Datum prüfen','Check dates'):
+        display(range.from)+' – '+display(range.to)+' UTC';
+      // A file for the previous range must never be shared with the new selection.
+      if(attachments.has(txIndex)){
+        clear(txIndex);
+        panels[txIndex].show('');
+        el('#msg').textContent=t('Zeitraum geändert. Transaktionen neu laden.','Dates changed. Reload transactions.');
+      }
+      panels[txIndex].check.checked=true;
+    }
+    preset.value='all';
+    summary.textContent=all;
+    preset.onchange=()=>{
+      const now=new Date(), y=now.getUTCFullYear(), m=now.getUTCMonth(), d=now.getUTCDate();
+      const day=(month,date)=>new Date(Date.UTC(y,month,date)).toISOString().slice(0,10);
+      const today=day(m,d);
+      const bounds={
+        all:['',''],7:[day(m,d-6),today],30:[day(m,d-29),today],
+        month:[day(m,1),today],prevMonth:[day(m-1,1),day(m,0)],
+        year:[day(0,1),today],prevYear:[day(-12,1),day(0,0)],
+        custom:[start.value||day(m,1),end.value||today]
+      };
+      [start.value,end.value]=bounds[preset.value];
+      refresh();
+    };
+    start.oninput=end.oninput=start.onchange=end.onchange=()=>{preset.value='custom';refresh()};
+    return ()=>{
+      const range=selected();
+      if(range===false){details.open=true;el('#msg').textContent=error.textContent}
+      return range;
+    };
+  }
+  let readDates;
   async function run(indices){
     if(busy)return;
     const msg=el('#msg');
     if(!indices.length){msg.textContent=t("Bitte mindestens eine Auswahl treffen.","Choose at least one category.");return}
+    const range=indices.includes(txIndex)?readDates():null;
+    if(range===false)return;
     busy=true;stopped=false;resume();el('#pause').disabled=el('#stop').disabled=false;
-    const controls=shadow.querySelectorAll('button:not(#close):not(#pause):not(#stop),input,textarea');
+    const controls=shadow.querySelectorAll('button:not(#close):not(#pause):not(#stop),input,select,textarea');
     controls.forEach(b=>b.disabled=true);
     let errors=0;
     meter.max=indices.length;
@@ -2277,7 +2129,7 @@ return async () => { await globalThis.exportCards(); };
       show(t('Lädt …','Loading …'));
       try{
         await gate();
-        if(i>=4){await extra(i,show);continue}
+        if(i>=4){await extra(i,show,i===txIndex?range:null);continue}
         const list=await fetchList(i,show);
         await gate();
         if(!box.isConnected)return;
@@ -2304,10 +2156,11 @@ return async () => { await globalThis.exportCards(); };
   }
   modules.forEach(([name],i)=>{
     const row=document.createElement('section');
-    row.innerHTML='<button class="alt">'+t('Laden','Load')+'</button><label><input type="checkbox" checked> '+name+'</label><output></output><div></div>';
+    row.innerHTML='<button class="alt">'+t('Laden','Load')+'</button><label><input type="checkbox" checked> '+name+'</label>'+(i===txIndex?txDetails:'')+'<output></output><div></div>';
     el('#rows').appendChild(row);
     row.querySelector('input').checked=i<4;
     panels.push({check:row.querySelector('input'),host:row.querySelector('div'),show:t=>row.querySelector('output').textContent=t});
+    if(i===txIndex)readDates=setupDates(row);
     row.querySelector('button').onclick=()=>{panels[i].check.checked=true;return run([i])};
   });
   el('#all').onclick=()=>run(modules.map((_,i)=>i).filter(i=>panels[i].check.checked));
