@@ -859,7 +859,7 @@ document.addEventListener('click',e=>{
     case 'sharePortfolio':{
       if(hidden||!(P.th>0))break;
       const shares=groups.map((_,i)=>100*sum(P.btc.filter(m=>group(m.w)===i),m=>m.h)/P.th);
-      HashFarmCard.open(lang,{w:P.w,th:P.th,shares,demo,partial:P.items.some(m=>!m.ai&&!(m.h>0&&m.w>0))});
+      HashFarmCard.open(lang,{w:P.w,th:P.th,shares,count:P.btc.length,discount:headerFarm().values[2],demo,partial:P.items.some(m=>!m.ai&&!(m.h>0&&m.w>0))});
       break;
     }
     case 'privacy':hidden=!hidden;if(!demo)remember();document.body.classList.toggle('hidden',hidden);render();break;
