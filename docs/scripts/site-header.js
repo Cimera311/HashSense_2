@@ -22,7 +22,7 @@
    script.src=src;document.head.append(script);
  });
  const link=document.createElement('link');
- link.rel='stylesheet';link.href='/scripts/site-header.css?v=2';
+ link.rel='stylesheet';link.href='/scripts/site-header.css?v=3';
  const css=new Promise(ok=>{link.onload=()=>ok(true);link.onerror=()=>ok(false)});
  root.append(link);host.hidden=true;document.body.prepend(host);
  if(!window.HashFarmI18n)await load('/scripts/hashfarm-i18n.js?v=prices2');
@@ -173,7 +173,7 @@
    const status=$('status');
    status.classList.toggle('warn',missing||simulated||Date.now()-at>900000);
    status.textContent=(missing?(feed?.running?t('Prices')+' …':t('Demo prices')):simulated?t('Simulation'):at&&Date.now()-at>900000?t('Last price'):t('Prices'))+(at?' · '+new Date(at).toLocaleTimeString(langCode,{hour:'2-digit',minute:'2-digit'}):'');
-   profileLine();
+   profileLine();syncMarket?.();
  }
  function reset(){
    market={prices:[null,null,null],network:heat,diff:0};
@@ -181,10 +181,175 @@
    commit();open(-1);feed?.refresh();
  }
  function commit(){put('hfMarket2',market,true);paint()}
+ // Only formatting happens in the editor's currency. The shared market stays in USD.
+ let syncMarket=null;
+ function openMarket(index){
+   const sat=index===2, symbol=['BTC','GMT','SAT/TH'][index];
+   const quote=()=>feed?.rates[index];
+   const displayUnit=()=>unit===symbol||unit==='EUR'&&!valid(eur)||
+     (unit==='BTC'||unit==='GMT')&&!valid(active[unit==='BTC'?0:1])?'USD':unit;
+   const scale=()=>({USD:1,EUR:eur,BTC:1/active[0],GMT:1/active[1]})[displayUnit()];
+   const cross=()=>['BTC','GMT'].includes(displayUnit());
+   const digits=()=>sat?2:cross()?(index===0?2:10):index===0?2:5;
+   const step=()=>cross()?(index===0?1000:.0000001):index===0?500:.005;
+   const price=()=>active[index]*scale();
+   const baseValue=()=>market.prices[2]??(market.network?quote()?.raw:null)??49;
+   const rounded=(n,k)=>Number(n.toFixed(k));
+   const format=(n,k)=>n.toLocaleString(langCode,{maximumFractionDigits:k,useGrouping:false});
+   const signed=n=>(n>0?'+':'')+fmt(n,2)+'%';
+   const label=sat?'SAT/TH · '+t('Base'):symbol;
+   function node(tag,parent,cls,text){
+     const el=document.createElement(tag);el.className=cls;
+     if(text!==undefined)el.textContent=text;
+     parent.append(el);return el;
+   }
+   function action(parent,text,fn,cls=''){
+     const el=node('button',parent,cls,text);
+     el.type='button';el.onclick=fn;return el;
+   }
+   const panel=node('div',form,'market-editor');
+   panel.dataset.asset=symbol;
+   function change(kind,n){
+     if(!Number.isFinite(n))return;
+     if(kind==='diff')market.diff=Math.max(-30,Math.min(30,Math.round(n)));
+     else {
+       const raw=sat?n:n/scale();
+       market.prices[index]=Math.min(1e9,Math.max(.00001,raw));
+       if(sat){market.network=false;market.rounded=false}
+     }
+     commit();
+   }
+   function stepper(title,kind,current,increment,precision){
+     const diff=kind==='diff';
+     const wrap=node('div',panel,sat?'compact-control':'price-control');
+     const heading=node('div',wrap,'market-title');
+     const caption=node('span',heading,'',title);
+     const hint=node('small',heading,'');
+     const field=node('div',wrap,'stepper');field.dir='ltr';
+     const move=sign=>{
+       const n=current();
+       change(kind,rounded((Number.isFinite(n)?n:0)+sign*increment(),precision()));
+     };
+     action(field,'−',()=>move(-1)).setAttribute('aria-label',t('Decrease')+' '+title);
+     const input=node('input',field,'');
+     input.type='text';input.inputMode=diff?'text':'decimal';input.autocomplete='off';
+     input.setAttribute('aria-label',title);
+     const suffix=node('span',field,'suffix',diff?'%':'');
+     action(field,'+',()=>move(1)).setAttribute('aria-label',t('Increase')+' '+title);
+     // Keep the full estimate until the user actually edits the field.
+     let original;
+     input.onfocus=()=>input.select();
+     function apply(){
+       if(input.value===original){input.setCustomValidity('');return}
+       const text=input.value.trim().replace(/[−﹣]/g,'-').replace(/[,٫]/g,'.')
+         .replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+       const n=Number(text);
+       const ok=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)&&Number.isFinite(n)&&
+         (diff?Number.isInteger(n)&&Math.abs(n)<=30:valid(sat?n:n/scale())&&(sat?n:n/scale())>=.00001);
+       input.setCustomValidity(ok?'':diff?'−30 … +30':'> 0');
+       if(ok){original=input.value;change(kind,rounded(n,precision()))}
+     }
+     input.oninput=()=>input.setCustomValidity('');
+     input.onchange=apply;
+     input.onblur=()=>{apply();if(input.validity.valid)sync()};
+     function sync(){
+       if(!sat){
+         const code=displayUnit();
+         caption.textContent=title+' · '+code;
+         hint.textContent='±'+fmt(increment(),precision())+' '+code;
+         suffix.textContent=code==='USD'?'$':code==='EUR'?'€':code;
+       }
+       if(root.activeElement!==input){
+         const n=current();
+         input.value=original=Number.isFinite(n)?format(n,precision()):'';
+         input.setCustomValidity('');
+       }
+     }
+     return {sync,apply,input};
+   }
+   const primary=stepper(label,'base',sat?baseValue:price,sat?()=>1:step,digits);
+   const difficulty=sat?stepper(t('Difficulty'),'diff',()=>market.diff,()=>1,()=>0):null;
+   const rail=node('div',panel,'rail');rail.dir='ltr';
+   const slider=node('input',rail,'market-slider');slider.type='range';
+   slider.setAttribute('aria-label',sat?t('Difficulty'):label);
+   slider.oninput=()=>change(sat?'diff':'base',slider.valueAsNumber);
+   const ticks=node('div',rail,'ticks');
+   const shortcuts=node('div',panel,'shortcuts');shortcuts.dir='ltr';
+   const levels=sat?[-10,-5,0,5,10]:[-20,-10,0,10,20];
+   function restore(){
+     market.prices[index]=null;
+     if(sat){market.network=true;market.rounded=false;market.diff=0}
+     commit();
+   }
+   const presets=levels.map(n=>action(shortcuts,!sat&&!n?'Live':signed(n),()=>{
+     if(sat)change('diff',n);
+     else if(!n)restore();
+     else if(quote())change('base',quote().value*(1+n/100)*scale());
+   }));
+   const summary=node('div',panel,'market-result');
+   const ref=node('span',summary,'');
+   const value=node('strong',summary,'');value.dir='ltr';
+   const source=node('div',panel,'market-source');
+   const note=node('small',source,'');
+   const refresh=action(source,'',async()=>{await feed?.refresh();syncMarket?.()},'refresh-quote');
+   refresh.innerHTML=svg('M21 12a9 9 0 1 1-3-6.7L21 8M21 2v6h-6');
+   refresh.title=t('Refresh');refresh.setAttribute('aria-label',t('Refresh'));
+   const live=action(source,sat?name('Netzwerk',t('Network estimate')):name('Live-Kurs','Live'),restore,'restore-quote');
+   const buttons=node('div',panel,'actions');
+   action(buttons,t('Reset market'),reset);
+   node('button',buttons,'primary',t('Done')).type='submit';
+   form.onsubmit=e=>{
+     e.preventDefault();primary.apply();difficulty?.apply();
+     if(form.reportValidity())open(-1);
+   };
+   let bounds;
+   syncMarket=()=>{
+     primary.sync();difficulty?.sync();
+     const rate=quote(),reference=rate?.value;
+     const n=sat?market.diff:price();
+     let [lo,hi,delta]=sat?[-30,30,1]:index===0?[10000,100000,step()]:[.05,.55,step()];
+     if(!sat&&cross()){
+       lo=delta;hi=Math.max(2*delta,Math.ceil((reference||active[index]||1)*scale()*2/delta)*delta);
+     }
+     if(!sat&&Number.isFinite(n)){
+       if(bounds?.unit===displayUnit()){lo=bounds.lo;hi=bounds.hi}
+       if(n<lo)lo=Math.min(n,delta);
+       if(n>hi)hi=Math.ceil(n/delta)*delta;
+       bounds={unit:displayUnit(),lo,hi};
+     }
+     slider.min=lo;slider.max=hi;slider.step=delta;
+     slider.value=Number.isFinite(n)?n:lo;
+     const end=(slider.valueAsNumber-lo)/(hi-lo)*100,start=sat?50:0;
+     slider.style.setProperty('--from',Math.min(start,end)+'%');
+     slider.style.setProperty('--to',Math.max(start,end)+'%');
+     const tick=x=>sat?signed(x):fmt(x,digits());
+     ticks.replaceChildren();
+     for(const x of [lo,(lo+hi)/2,hi])node('span',ticks,'',tick(x));
+     const pct=reference?(active[index]/reference-1)*100:null;
+     presets.forEach((b,j)=>{
+       b.disabled=!sat&&!reference;
+       b.setAttribute('aria-pressed',sat?market.diff===levels[j]:
+         levels[j]===0?market.prices[index]==null&&!!reference:pct!==null&&Math.abs(pct-levels[j])<.001);
+     });
+     if(!sat){
+       presets[2].textContent=rate?.daily?t('Last price'):'Live';
+       live.textContent=rate?.daily?t('Last price'):name('Live-Kurs','Live');
+     }
+     ref.textContent=sat?name('Geschätzter Ertrag','Estimated reward'):
+       (rate?.daily?t('Last price'):'Live')+' · '+(reference?(displayUnit()===unit?money(reference,index===1):'$'+fmt(reference,digits())):'–');
+     value.textContent=sat?fmt(active[2],2)+' sat/TH/'+t('Day'):pct===null?'–':signed(pct);
+     note.textContent=rate?rate.source+' · '+new Date(rate.at).toLocaleTimeString(langCode,{hour:'2-digit',minute:'2-digit'}):t('Prices')+' –';
+     refresh.disabled=!feed||feed.running;
+     live.disabled=!rate;
+   };
+   syncMarket();
+ }
  function open(index){
+   syncMarket=null;form.onsubmit=null;
    edit=index;form.replaceChildren();form.hidden=index<0;
    for(let i=0;i<4;i++)$('q'+i).setAttribute('aria-expanded',index===i);
    if(index<0)return;
+   if(index<3){openMarket(index);return}
    const row=document.createElement('div'),buttons=document.createElement('div'),note=document.createElement('p');
    row.className='row';buttons.className='actions';form.append(row,note,buttons);
    function field(label,n,min=.00001,max=1e9,step='any'){
@@ -210,24 +375,6 @@
        try{sessionStorage.removeItem('hfHubFarm')}catch{}
        if(native){saved=f;draft.splice(0,3,...f);profile()}
        hub?.saved();profileLine();open(-1);
-     };
-   }else{
-     const rate=feed?.rates[index];
-     const input=field(['BTC · USD','GMT · USD','SAT/TH · '+t('Base')][index],index===2?(market.prices[2]??(market.network?rate?.raw:null)??49):active[index]);
-     const diff=index===2?field(t('Difficulty change')+' %',market.diff,-30,30,1):null;
-     const original=input.value;
-     note.textContent=(index===2?t('Network estimate')+' · '+(rate?.value??'–')+' sat/TH · ':'')+(rate?rate.source+' · '+new Date(rate.at).toLocaleString(langCode):t('Prices')+' –');
-     if(diff)button(t('Network estimate'),()=>{if(!diff.reportValidity())return;market.rounded=false;market.network=true;market.prices[2]=null;market.diff=+diff.value;commit();open(-1)});
-     button(t('Refresh'),async()=>{await feed?.refresh();if(edit===index)open(index)});
-     button(t('Reset market'),reset);button(t('Done'));
-     form.onsubmit=e=>{
-       e.preventDefault();
-       if(input.value!==original){
-         market.prices[index]=+input.value;
-         if(diff){market.network=false;market.rounded=false;}
-       }
-       if(diff)market.diff=+diff.value;
-       commit();open(-1);
      };
    }
  }
