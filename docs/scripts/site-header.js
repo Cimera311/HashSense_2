@@ -89,8 +89,10 @@
    const x=get('hfMarket2',true)||{};
    return {prices:[0,1,2].map(i=>valid(x.prices?.[i])?x.prices[i]:null),network:x.network===true,diff:Number.isInteger(x.diff)&&Math.abs(x.diff)<=30?x.diff:0};
  }
+ const heat=native&&!!by('diffView');
  market=state();
- if(native&&manual[0]&&manual[2])market={prices:[v[0],null,v[2]],diff:v[6],network:false};
+ if(heat&&market.prices[2]==null)market.network=true;
+ if(native&&manual[0]&&manual[2])market={prices:[v[0],null,v[2]],diff:v[6],network:false,rounded:typeof roundedNetwork!=='undefined'&&roundedNetwork};
  function farm(){
    const f=get('hfDemo3'),csv=get('hfHubFarm',true);
    const a=Array.isArray(f)&&f.length===3&&f.slice(0,2).every(valid)&&Number.isFinite(f[2])?f:[500,18,20];
@@ -152,7 +154,7 @@
        v[i]=i===2?baseSat:active[i]??defaults[i];
      }
      v[6]=market.diff;
-     if(typeof roundedNetwork!=='undefined')roundedNetwork=false;
+     if(typeof roundedNetwork!=='undefined')roundedNetwork=!!market.rounded;
      if(mining)mining.children[1].disabled=!eur;
      render();active[2]=effectiveSat();
    }
@@ -174,8 +176,8 @@
    profileLine();
  }
  function reset(){
-   market={prices:[null,null,null],network:false,diff:0};
-   if(native&&by('diffView'))history.replaceState(null,'',path);
+   market={prices:[null,null,null],network:heat,diff:0};
+   if(native&&by('diffView'))history.replaceState(null,'',path.replace(/what-if\/$/,''));
    commit();open(-1);feed?.refresh();
  }
  function commit(){put('hfMarket2',market,true);paint()}
@@ -215,14 +217,14 @@
      const diff=index===2?field(t('Difficulty change')+' %',market.diff,-30,30,1):null;
      const original=input.value;
      note.textContent=(index===2?t('Network estimate')+' · '+(rate?.value??'–')+' sat/TH · ':'')+(rate?rate.source+' · '+new Date(rate.at).toLocaleString(langCode):t('Prices')+' –');
-     if(diff)button(t('Network estimate'),()=>{if(!diff.reportValidity())return;market.network=true;market.prices[2]=null;market.diff=+diff.value;commit();open(-1)});
+     if(diff)button(t('Network estimate'),()=>{if(!diff.reportValidity())return;market.rounded=false;market.network=true;market.prices[2]=null;market.diff=+diff.value;commit();open(-1)});
      button(t('Refresh'),async()=>{await feed?.refresh();if(edit===index)open(index)});
      button(t('Reset market'),reset);button(t('Done'));
      form.onsubmit=e=>{
        e.preventDefault();
        if(input.value!==original){
          market.prices[index]=+input.value;
-         if(diff)market.network=false;
+         if(diff){market.network=false;market.rounded=false;}
        }
        if(diff)market.diff=+diff.value;
        commit();open(-1);
@@ -275,7 +277,7 @@
  if(location.hash==='#farm')open(3);
  window.addEventListener('pageshow',e=>{
    if(!e.persisted)return;
-   open(-1);market=state();privacy(get('hfPrivate',true)===true);setUnit(readUnit());open(-1);
+   open(-1);if(!heat)market=state();privacy(get('hfPrivate',true)===true);setUnit(readUnit());open(-1);
  });
  window.addEventListener('storage',e=>{
    if(e.key==='hfDemo3'){if(native){saved=readFarm();profile()}profileLine()}

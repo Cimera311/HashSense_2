@@ -10,7 +10,7 @@ const pages=fs.readdirSync(docs,{recursive:true}).filter(p=>p.endsWith('.html'))
 let count=0
 for(const file of pages){
  const html=fs.readFileSync(path.join(docs,file),'utf8')
- const generated=file.endsWith('/gomining-heatmap/index.html')||/\/gomining-(?:maintenance-discount-)?calculator\/index\.html$/.test(file)
+ const generated=file.endsWith('/gomining-heatmap/what-if/index.html')||file.endsWith('/gomining-heatmap/index.html')||/\/gomining-(?:maintenance-discount-)?calculator\/index\.html$/.test(file)
  if(generated||file.endsWith("gomining-promocode.html")||file.endsWith("support.html")){
   assert.equal(html.split("/scripts/referral-events.js?").length,2,file)
   assert.equal(html.split("/src/scripts/cookie-consent.js?").length,2,file)

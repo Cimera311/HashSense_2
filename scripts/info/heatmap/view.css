@@ -44,3 +44,18 @@ body:has(dialog[open]){overflow:hidden}
 .hmExample td,.hmExample th{padding:7px;border-bottom:1px solid #44445a}
 #exportBox .layout>*{min-width:0}
 #exportBox .actions button{padding-inline:6px}
+#reportLanguages{margin-bottom:14px}
+#reportLanguages button{flex:1}
+#reportLayout{align-items:start;grid-template-columns:1.28fr 1fr}
+#reportLayout .actions{display:grid;grid-template-columns:1fr 1fr}
+#reportLayout .actions>*:not(button),#reportLayout #copyLink{grid-column:1/-1}
+#draftPost{order:-1}
+#draftPost .row>*{flex:1;text-align:center;min-height:44px;display:grid;place-items:center}
+#hm #openX{border-radius:10px;background:#eeeafc;color:#15151c;text-decoration:none;font-weight:700}
+#hm #openX[aria-disabled=true]{opacity:.5;pointer-events:none}
+#missingFeed{padding:10px 0}
+#missingFeed button{background:#c9afff;color:#15151e}
+#caption{overflow-wrap:anywhere}
+#exportBox #tweet{height:clamp(200px,35dvh,315px);resize:vertical;display:block}
+#exportBox button:disabled{opacity:.55}
+@media(max-width:650px){#reportLayout{grid-template-columns:100%}#exportBox{overscroll-behavior:contain;overflow:auto}#exportBox #tweet{height:200px}#exportBox .row:first-child{margin:0}}

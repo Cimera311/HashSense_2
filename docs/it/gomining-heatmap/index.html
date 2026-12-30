@@ -31,7 +31,14 @@
 <meta property="og:url" content="https://hashfarm.me/it/gomining-heatmap/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HashFarm">
-<meta property="og:image" content="https://hashfarm.me/assets/mining/hashfarm.webp">
+<meta property="og:image" content="https://hashfarm.me/assets/heatmap/HashFarm-Weather.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How profitable is Bitcoin mining today?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hashfarm.me/assets/heatmap/HashFarm-Weather.jpg">
+<meta name="twitter:title" content="GoMining Weather Report | HashFarm">
+<meta name="twitter:description" content="How profitable is Bitcoin mining today?">
 <script id="calc-schema" type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"GoMining · Mappa termica del mining in tempo reale","url":"https://hashfarm.me/it/gomining-heatmap/","description":"Confronta le ricompense GoMining al netto di elettricità e servizio per efficienza, sconto e prezzo BTC. Tocca una cella per il prezzo di pareggio.","inLanguage":"it","isPartOf":{"@type":"WebSite","name":"HashFarm","url":"https://hashfarm.me/"},"operatingSystem":"Web","applicationCategory":"UtilitiesApplication"}</script>
 <script defer src="/scripts/referral-events.js?v=1"></script><script defer src="/src/scripts/cookie-consent.js?v=hf1"></script>
 <style>
@@ -127,9 +134,24 @@ body:has(dialog[open]){overflow:hidden}
 .hmExample td,.hmExample th{padding:7px;border-bottom:1px solid #44445a}
 #exportBox .layout>*{min-width:0}
 #exportBox .actions button{padding-inline:6px}
+#reportLanguages{margin-bottom:14px}
+#reportLanguages button{flex:1}
+#reportLayout{align-items:start;grid-template-columns:1.28fr 1fr}
+#reportLayout .actions{display:grid;grid-template-columns:1fr 1fr}
+#reportLayout .actions>*:not(button),#reportLayout #copyLink{grid-column:1/-1}
+#draftPost{order:-1}
+#draftPost .row>*{flex:1;text-align:center;min-height:44px;display:grid;place-items:center}
+#hm #openX{border-radius:10px;background:#eeeafc;color:#15151c;text-decoration:none;font-weight:700}
+#hm #openX[aria-disabled=true]{opacity:.5;pointer-events:none}
+#missingFeed{padding:10px 0}
+#missingFeed button{background:#c9afff;color:#15151e}
+#caption{overflow-wrap:anywhere}
+#exportBox #tweet{height:clamp(200px,35dvh,315px);resize:vertical;display:block}
+#exportBox button:disabled{opacity:.55}
+@media(max-width:650px){#reportLayout{grid-template-columns:100%}#exportBox{overscroll-behavior:contain;overflow:auto}#exportBox #tweet{height:200px}#exportBox .row:first-child{margin:0}}
 body:has(#status.current) #heatLink::after{content:"LIVE";color:#78ebc4;font-size:11px;letter-spacing:1px;margin-inline-start:auto}</style>
 <link rel="stylesheet" href="/scripts/info.css">
-</head><body>
+<script defer src="/scripts/heatmap-report.js?v=1"></script></head><body>
 <header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><select id="lang" aria-label="Language" data-language-switch><option value="en">English</option></select></nav>
 <div class=markets id=prices></div><div id=market></div><small id=status role="status"></small>
 <details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">La mia farm</span><small id=profile></small></summary><div id=edit></div><div class="row" style="flex-wrap:wrap"><button class=action id=save><span data-i="Save my Farm">Salva farm</span></button><button type="button" class="action" id="shareProfile"></button></div></details></section></header>
@@ -144,14 +166,16 @@ body:has(#status.current) #heatLink::after{content:"LIVE";color:#78ebc4;font-siz
 <dialog id="exportBox" aria-labelledby="shareTitle">
 <div class="row"><strong id="shareTitle">Condividi</strong><button id="closeBox" aria-label="Close">×</button></div>
 <div class="opts" id="types"><button id="marketArt">Market</button><button id="farmArt"><span data-i="My Farm">La mia farm</span></button></div>
-<div class="layout"><div><canvas id="art" dir="ltr" width="1600" height="1600" aria-label="GoMining Heatmap"></canvas><small id="caption"></small></div>
+<div id="reportLanguages" class="opts" dir="ltr"><button id="reportEN">English</button><button id="reportDE">Deutsch</button></div>
+<div id="missingFeed" hidden role="status"><p></p><button id="retryFeed"><span data-i="Refresh">Aggiorna</span></button></div>
+<div id="reportLayout" class="layout"><div><canvas id="art" dir="ltr" width="1600" height="1600" aria-label="GoMining Heatmap"></canvas><small id="caption"></small></div>
 <div class="actions">
 <button class="lav" id="download">Salva PNG</button>
 <button id="sendImage">Condividi immagine</button>
-<button id="makePost">𝕏 Crea post per X</button>
-<div id="draftPost" hidden><textarea rows="7" dir="ltr" aria-label="Crea post per X" id="tweet" maxlength="280"></textarea><div class="row"><button id="copyText">Copia testo</button><a id="openX" target="_blank" rel="noopener noreferrer">Apri X ↗</a></div><small>Allega il PNG su X.</small></div>
+
+<div id="draftPost" hidden><textarea rows="11" dir="ltr" aria-label="Crea post per X" id="tweet"></textarea><div class="row"><button id="copyText">Copia testo</button><a id="openX" target="_blank" rel="noopener noreferrer">𝕏 Apri X ↗</a></div><small>Allega il PNG su X.</small></div>
 <button id="copyLink">Copia link dello scenario</button><input id="urlOut" readonly hidden aria-label="Copia link dello scenario">
-<small>Il link fissa i valori. La mia farm include la cella selezionata.</small><div role="status" id="feedback"></div></div></div></dialog>
+<small id="farmHint">Il link fissa i valori. La mia farm include la cella selezionata.</small><div role="status" id="feedback"></div></div></div></dialog>
 </div>
 
 <section id="about-calculator"><h2>Quanto resta dopo la manutenzione?</h2><p>Confronta le ricompense GoMining al netto di elettricità e servizio per efficienza, sconto e prezzo BTC. Tocca una cella per il prezzo di pareggio.</p><p>Quota netta = (Ricompense lorde − Manutenzione) ÷ Ricompense lorde × 100</p><p>Elettricità a 0,05 USD/kWh e servizio a 0,0089 USD per TH al giorno. Sconto su entrambi. Mesi di 30 giorni.</p><details><summary>Simulazione · 17 W/TH · 20%</summary><p dir="ltr">BTC $50,000 · 49 sat/TH · 100 TH<br>Ricompense lorde $2.45 − Manutenzione $2.344 = Profitto netto $0.106 · +4.33%</p><table dir="ltr" class="hmExample"><thead><tr><th>W/TH</th><th>Quota netta</th><th>Break-even BTC</th></tr></thead><tbody><tr><th scope="row">12</th><td>23,92%</td><td>$38.041</td></tr><tr><th scope="row">15</th><td>12,16%</td><td>$43.918</td></tr><tr><th scope="row">17</th><td>4,33%</td><td>$47.837</td></tr><tr><th scope="row">20</th><td>-7,43%</td><td>$53.714</td></tr><tr><th scope="row">25</th><td>-27,02%</td><td>$63.510</td></tr><tr><th scope="row">28</th><td>-38,78%</td><td>$69.388</td></tr></tbody></table></details></section><details id="locale-links"><summary>Lingua</summary><a data-locale="en" lang="en" hreflang="en" href="https://hashfarm.me/en/gomining-heatmap/">English</a> <a data-locale="de" lang="de" hreflang="de" href="https://hashfarm.me/de/gomining-heatmap/">Deutsch</a> <a data-locale="es" lang="es" hreflang="es" href="https://hashfarm.me/es/gomining-heatmap/">Español</a> <a data-locale="it" lang="it" hreflang="it" href="https://hashfarm.me/it/gomining-heatmap/">Italiano</a> <a data-locale="fr" lang="fr" hreflang="fr" href="https://hashfarm.me/fr/gomining-heatmap/">Français</a> <a data-locale="pt-BR" lang="pt-BR" hreflang="pt-BR" href="https://hashfarm.me/pt-br/gomining-heatmap/">Português (Brasil)</a> <a data-locale="ru" lang="ru" hreflang="ru" href="https://hashfarm.me/ru/gomining-heatmap/">Русский</a> <a data-locale="tr" lang="tr" hreflang="tr" href="https://hashfarm.me/tr/gomining-heatmap/">Türkçe</a> <a data-locale="pl" lang="pl" hreflang="pl" href="https://hashfarm.me/pl/gomining-heatmap/">Polski</a> <a data-locale="nl" lang="nl" hreflang="nl" href="https://hashfarm.me/nl/gomining-heatmap/">Nederlands</a> <a data-locale="uk" lang="uk" hreflang="uk" href="https://hashfarm.me/uk/gomining-heatmap/">Українська</a> <a data-locale="ro" lang="ro" hreflang="ro" href="https://hashfarm.me/ro/gomining-heatmap/">Română</a> <a data-locale="cs" lang="cs" hreflang="cs" href="https://hashfarm.me/cs/gomining-heatmap/">Čeština</a> <a data-locale="id" lang="id" hreflang="id" href="https://hashfarm.me/id/gomining-heatmap/">Bahasa Indonesia</a> <a data-locale="vi" lang="vi" hreflang="vi" href="https://hashfarm.me/vi/gomining-heatmap/">Tiếng Việt</a> <a data-locale="ja" lang="ja" hreflang="ja" href="https://hashfarm.me/ja/gomining-heatmap/">日本語</a> <a data-locale="ko" lang="ko" hreflang="ko" href="https://hashfarm.me/ko/gomining-heatmap/">한국어</a> <a data-locale="zh" lang="zh" hreflang="zh" href="https://hashfarm.me/zh/gomining-heatmap/">简体中文</a> <a data-locale="hi" lang="hi" hreflang="hi" href="https://hashfarm.me/hi/gomining-heatmap/">हिन्दी</a> <a data-locale="ar" lang="ar" hreflang="ar" href="https://hashfarm.me/ar/gomining-heatmap/">العربية</a></details></main>
@@ -376,18 +400,18 @@ if(param('btc',.00001,1e9,0)&&param('sat',.00001,1e9,0)){
  v[0]=+params.get('btc');v[2]=+params.get('sat')
  manual[0]=manual[2]=true
  roundedNetwork=params.get('network')==='1'&&v[2]>=1
- v[6]=Math.round(param('difficulty',-30,30,0))
+ v[6]=Math.round(param(params.has('dif')?'dif':'difficulty',-30,30,0))
 }
-v[5]=param('discount',0,31,20)
+v[5]=param(params.has('disc')?'disc':'discount',0,31,20)
 const mergeRow=(a,x)=>x===null?a:[...new Set([...a,x])].sort((a,b)=>a-b)
 const rowList=(fine,x)=>mergeRow(fine?Array.from({length:33},(_,i)=>12+i/2):baseRows,x)
 const calc=(w,p,s,d)=>calculations.calculateMining({hashrateTH:100,efficiencyWPerTH:w,btcUsd:p,gmtUsd:1,satPerTH:s,maintenanceDiscountPct:d})
 const press=(id,on)=>q(id).setAttribute('aria-pressed',String(on))
 function scenario(personal){
- const hash=new URLSearchParams({btc:v[0],sat:satBase(),difficulty:v[6],view:share?'net':'price',fine:+fine})
+ const hash=new URLSearchParams({btc:v[0],sat:satBase(),dif:v[6],disc:v[5],view:share?'net':'price',fine:+fine})
  if(roundedNetwork||!manual[2]&&marketFeed?.rates[2])hash.set('network',1)
- if(!share){hash.set('mode',mode);hash.set('discount',v[5])}
- if(personal){hash.set('w',watt);hash.set('rate',rate);hash.set('col',col)}
+ if(!share)hash.set('mode',mode)
+ if(personal){hash.set('w',watt);hash.set('rate',rate);if(!share)hash.set('col',col)}
  return '#'+hash
 }
 q('lang').onchange=()=>{
@@ -447,19 +471,27 @@ q('take').onclick=()=>{
 control('hmDiscount',5)
 
 ;(()=>{
-const $=q
-const canvas=$('art'),ctx=canvas.getContext('2d'),miner=new Image()
+const $=q,canvas=$('art'),ctx=canvas.getContext('2d'),miner=new Image()
 miner.src='/assets/mining/first-miner.webp'
 const en=(v,n=2)=>v.toLocaleString('en-US',{maximumFractionDigits:n})
 const signedEn=(v,n)=>Math.abs(v)<1e-8?'0':(v>0?'+':'−')+en(Math.abs(v),n)
-let data,personal=false,file,version=0
+let data,personal=false,file,version=0,de=false
+try{de=localStorage.hfReportLanguage==='de'}catch{}
+const uiDE=lang==='de'
 function capture(){
- const btc=v[0],sat=v[2],diff=v[6],feed=marketFeed
- const now=new Date(),fresh=[0,2].every(i=>!manual[i]&&feed.rates[i]&&!feed.rates[i].daily&&now-feed.rates[i].at<900000)
- return {btc,sat,diff,s:effectiveSat(),farmHash:scenario(true),marketHash:scenario(false),now,
- label:fresh&&!diff?'LIVE ESTIMATE':'SIMULATION',watt,col,rate,share,mode,fine,discount:v[5]}
+ const btc=v[0],sat=satBase(),diff=v[6],s=effectiveSat(),rates=marketFeed?.rates||[],now=new Date()
+ const valid=i=>rates[i]?.value>0&&!rates[i].daily&&Math.abs(now-rates[i].at)<900000
+ const btcChanged=manual[0]&&(!valid(0)||btc!==rates[0].value)
+ const satChanged=manual[2]&&(!valid(2)||sat!==(roundedNetwork?rates[2].raw:rates[2].value))
+ const sim=!!(diff||btcChanged||satChanged)
+ const missing=!(s>0&&btc>0)||(!manual[0]&&!valid(0))||(!manual[2]&&!valid(2))
+ return {btc,sat,diff,s,sim,missing,btcChanged,satChanged,now,hash:scenario(true),
+ label:sim||missing?'SIMULATION':'MARKET SNAPSHOT',watt,col,rate,share,mode,fine,discount:v[5]}
 }
-function link(){return location.origin+location.pathname+(personal?data.farmHash:data.marketHash)}
+function link(x=false){
+ const path='/'+(personal?lang.toLowerCase():de?'de':'en')+'/gomining-heatmap/'+(!personal&&data.sim?'what-if/':'')
+ return location.origin+path+(x?'?src=x':'')+data.hash
+}
 function draw(){
  const {btc,s,diff,now,label,watt,col,rate,share,mode,fine,discount}=data
  const rows=rowList(fine,personal?watt:null)
@@ -525,37 +557,82 @@ function draw(){
  text(94,y+119,'Net after electricity and service fees   ·   $0.05/kWh   ·   $0.0089/TH/day',31,muted,1440,'left',400)
  return ['GoMining '+(personal?'· '+title:'heatmap')+' · '+label.toLowerCase(),'BTC $'+en(btc,5)+' · '+en(s,4)+' sat/TH/day'+(diff?' · Difficulty '+signedEn(diff,0)+'%':''),insight,'HashFarm.me  #GoMining #BitcoinMining'].join('\n\n')
 }
-function render(isFarm){
- personal=isFarm;const token=++version
- $('marketArt').setAttribute('aria-pressed',!personal);$('farmArt').setAttribute('aria-pressed',personal)
- $('draftPost').hidden=$('urlOut').hidden=true
+function draft(){
+ const text=$('tweet').value
+ $('openX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text.replace(link(),link(true)))
+}
+async function renderReport(farm){
+ const token=++version
+ personal=farm
+ $('marketArt').textContent=data.sim?(de?'Was wäre, wenn…?':'What If…?'):de?'Wetterbericht':'Weather Report'
+ for(const [id,on] of [['marketArt',!farm],['farmArt',farm],['reportEN',!de],['reportDE',de]])press(id,on)
+ $('reportLanguages').hidden=farm
+ $('farmHint').hidden=!farm
+ $('draftPost').hidden=false
+ $('urlOut').hidden=true
  $('feedback').textContent=''
  $('download').disabled=$('sendImage').disabled=true
  file=null
- $('tweet').value=draw()
- $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · EN'
+ const blocked=!farm&&data.missing
+ $('reportLayout').hidden=blocked
+ $('missingFeed').hidden=!blocked
+ if(blocked){
+  $('missingFeed').querySelector('p').textContent=uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
+  return
+ }
+ $('copyText').disabled=true
+ $('openX').removeAttribute('href')
+ $('tweet').value=''
+ const art=document.createElement('canvas')
+ let text,title
+ if(farm){
+  await miner.decode().catch(()=>{})
+  if(token!==version)return
+  canvas.width=1600
+  title='My-Farm';text=draw()+'\n'+link()
+ }else{
+  const snapshot={...data,url:link()}
+  const report=HeatmapReport.model(snapshot,calc,de)
+  title=data.sim?'What-If':'Weather'
+  text=report.post
+  await HeatmapReport.draw(art,snapshot,report,de)
+  if(token!==version)return
+  canvas.width=art.width;canvas.height=art.height;ctx.drawImage(art,0,0)
+ }
+ $('copyText').disabled=false
+ $('tweet').value=text;draft()
+ $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · '+(farm||!de?'EN':'DE')
  canvas.toBlob(blob=>{
   if(token!==version)return
   if(!blob){$('feedback').textContent=words[16];return}
-  file=new File([blob],'HashFarm-'+(personal?'My-Farm':'Market')+'-'+data.now.toISOString().slice(0,16).replace(':','')+'.png',{type:'image/png'})
+  file=new File([blob],'HashFarm-'+title+'-'+(farm||!de?'EN':'DE')+'-'+data.now.toISOString().slice(0,10)+'.png',{type:'image/png'})
   $('download').disabled=$('sendImage').disabled=false
  },'image/png')
 }
-$('openShare').onclick=async()=>{
-
+$('openShare').onclick=()=>{
  data=capture()
- await miner.decode().catch(()=>{})
- render(false);$('exportBox').showModal();$('exportBox').scrollTop=0
+ $('exportBox').showModal();$('exportBox').scrollTop=0;renderReport(false)
 }
-$('marketArt').onclick=()=>render(false)
-$('farmArt').onclick=()=>render(true)
+$('retryFeed').onclick=async()=>{
+ const token=++version
+ $('retryFeed').disabled=true
+ try{await marketFeed?.refresh();if(token===version){data=capture();renderReport(false)}}
+ finally{$('retryFeed').disabled=false}
+}
+for(const key of ['EN','DE'])$('report'+key).onclick=()=>{
+ de=key==='DE'
+ try{localStorage.hfReportLanguage=key.toLowerCase()}catch{}
+ renderReport(false)
+}
+$('marketArt').onclick=()=>renderReport(false)
+$('farmArt').onclick=()=>renderReport(true)
 $('closeBox').onclick=()=>$('exportBox').close()
 $('download').onclick=()=>{
  const a=document.createElement('a'),url=URL.createObjectURL(file)
  a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
 $('sendImage').onclick=async()=>{
- const payload={files:[file]}
+ const payload={files:[file],text:$('tweet').value}
  try{
   if(!navigator.share||!navigator.canShare?.(payload)){
    $('feedback').textContent=words[16]
@@ -564,18 +641,15 @@ $('sendImage').onclick=async()=>{
   await navigator.share(payload)
  }catch(e){if(e.name!=='AbortError')$('feedback').textContent=words[16]}
 }
-async function copy(el,msg){
- try{await navigator.clipboard.writeText(el.value);$('feedback').textContent=msg}
+async function copy(el){
+ try{await navigator.clipboard.writeText(el.value);$('feedback').textContent=words[10]}
  catch{el.hidden=false;el.focus();el.select();$('feedback').textContent=words[8]}
 }
-$('copyLink').onclick=()=>{$('urlOut').value=link();copy($('urlOut'),words[10])}
-$('copyText').onclick=()=>copy($('tweet'),words[10])
-$('tweet').oninput=()=>{$('openX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent($('tweet').value)}
-$('makePost').onclick=()=>{
- $('draftPost').hidden=false;$('tweet').oninput();$('draftPost').scrollIntoView({block:'nearest'})
-}
+$('copyLink').onclick=()=>{$('urlOut').value=link();copy($('urlOut'))}
+$('copyText').onclick=()=>copy($('tweet'))
+$('tweet').oninput=draft
 })()
 
 profile();render();marketFeed?.start()
-</script><script defer src="/scripts/site-header.js?v=1"></script>
+</script><script defer src="/scripts/site-header.js?v=hm2"></script>
 </body></html>
