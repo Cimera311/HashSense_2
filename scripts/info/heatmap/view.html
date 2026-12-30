@@ -8,12 +8,14 @@
 <dialog id="exportBox" aria-labelledby="shareTitle">
 <div class="row"><strong id="shareTitle">@3@</strong><button id="closeBox" aria-label="Close">×</button></div>
 <div class="opts" id="types"><button id="marketArt">Market</button><button id="farmArt"><span data-i>My Farm</span></button></div>
-<div class="layout"><div><canvas id="art" dir="ltr" width="1600" height="1600" aria-label="GoMining Heatmap"></canvas><small id="caption"></small></div>
+<div id="reportLanguages" class="opts" dir="ltr"><button id="reportEN">English</button><button id="reportDE">Deutsch</button></div>
+<div id="missingFeed" hidden role="status"><p></p><button id="retryFeed"><span data-i>Refresh</span></button></div>
+<div id="reportLayout" class="layout"><div><canvas id="art" dir="ltr" width="1600" height="1600" aria-label="GoMining Heatmap"></canvas><small id="caption"></small></div>
 <div class="actions">
 <button class="lav" id="download">@4@</button>
 <button id="sendImage">@5@</button>
-<button id="makePost">𝕏 @7@</button>
-<div id="draftPost" hidden><textarea rows="7" dir="ltr" aria-label="@7@" id="tweet" maxlength="280"></textarea><div class="row"><button id="copyText">@8@</button><a id="openX" target="_blank" rel="noopener noreferrer">@9@ ↗</a></div><small>@11@</small></div>
+
+<div id="draftPost" hidden><textarea rows="11" dir="ltr" aria-label="@7@" id="tweet"></textarea><div class="row"><button id="copyText">@8@</button><a id="openX" target="_blank" rel="noopener noreferrer">𝕏 @9@ ↗</a></div><small>@11@</small></div>
 <button id="copyLink">@6@</button><input id="urlOut" readonly hidden aria-label="@6@">
-<small>@14@</small><div role="status" id="feedback"></div></div></div></dialog>
+<small id="farmHint">@14@</small><div role="status" id="feedback"></div></div></div></dialog>
 </div>

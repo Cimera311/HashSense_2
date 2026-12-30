@@ -9,18 +9,18 @@ if(param('btc',.00001,1e9,0)&&param('sat',.00001,1e9,0)){
  v[0]=+params.get('btc');v[2]=+params.get('sat')
  manual[0]=manual[2]=true
  roundedNetwork=params.get('network')==='1'&&v[2]>=1
- v[6]=Math.round(param('difficulty',-30,30,0))
+ v[6]=Math.round(param(params.has('dif')?'dif':'difficulty',-30,30,0))
 }
-v[5]=param('discount',0,31,20)
+v[5]=param(params.has('disc')?'disc':'discount',0,31,20)
 const mergeRow=(a,x)=>x===null?a:[...new Set([...a,x])].sort((a,b)=>a-b)
 const rowList=(fine,x)=>mergeRow(fine?Array.from({length:33},(_,i)=>12+i/2):baseRows,x)
 const calc=(w,p,s,d)=>calculations.calculateMining({hashrateTH:100,efficiencyWPerTH:w,btcUsd:p,gmtUsd:1,satPerTH:s,maintenanceDiscountPct:d})
 const press=(id,on)=>q(id).setAttribute('aria-pressed',String(on))
 function scenario(personal){
- const hash=new URLSearchParams({btc:v[0],sat:satBase(),difficulty:v[6],view:share?'net':'price',fine:+fine})
+ const hash=new URLSearchParams({btc:v[0],sat:satBase(),dif:v[6],disc:v[5],view:share?'net':'price',fine:+fine})
  if(roundedNetwork||!manual[2]&&marketFeed?.rates[2])hash.set('network',1)
- if(!share){hash.set('mode',mode);hash.set('discount',v[5])}
- if(personal){hash.set('w',watt);hash.set('rate',rate);hash.set('col',col)}
+ if(!share)hash.set('mode',mode)
+ if(personal){hash.set('w',watt);hash.set('rate',rate);if(!share)hash.set('col',col)}
  return '#'+hash
 }
 q('lang').onchange=()=>{

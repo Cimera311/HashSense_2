@@ -48,7 +48,24 @@ export function heatmaps({shell,info,metadata,docs,languages,origin,meta,transla
    .replace(/<span data-i>([^<]*)<\/span>/g,(_,key)=>'<span data-i="'+key+'">'+t(key)+'</span>')
   html=info.decorate(addHeatLink(html,lang,true),lang)
   const dir=docs+'/'+lang.toLowerCase()+'/gomining-heatmap/'
-  fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',html)
+  html=html.replace('/scripts/site-header.js?v=1','/scripts/site-header.js?v=hm2')
+   .replace('</head>','<script defer src="/scripts/heatmap-report.js?v=1"></script></head>')
+  function card(sim){
+   const de=lang==='de'
+   const image=origin+'/assets/heatmap/HashFarm-'+(sim?'What-If':'Weather')+(de?'-DE':'')+'.jpg'
+   const title='GoMining '+(sim?(de?'Was wäre, wenn…?':'What If…?'):(de?'Wetterbericht':'Weather Report'))+' | HashFarm'
+   const description=sim?(de?'Simuliere deinen Mining-Ertrag.':'Explore Bitcoin mining scenarios.'):(de?'Wie rentabel ist Bitcoin-Mining heute?':'How profitable is Bitcoin mining today?')
+   const tags={'og:image':image,'og:image:width':1200,'og:image:height':630,'og:image:alt':description,'twitter:card':'summary_large_image','twitter:image':image,'twitter:title':title,'twitter:description':description}
+   let out=html.replace(/<meta property="og:image"[^>]+>/,Object.entries(tags).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+v+'">').join('\n'))
+   if(sim||de||lang==='en')out=out.replace(/<meta property="og:title".*?>/,'<meta property="og:title" content="'+title+'">').replace(/<meta property="og:description".*?>/,'<meta property="og:description" content="'+description+'">')
+   if(sim)out=out.replace('content="index,follow"','content="noindex,follow"').replace(/<meta property="og:url".*?>/,'<meta property="og:url" content="'+urls[lang]+'what-if/">')
+   return out
+  }
+  fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',card(false))
+  if(lang==='en'||lang==='de'){
+   fs.mkdirSync(dir+'what-if/',{recursive:true})
+   fs.writeFileSync(dir+'what-if/index.html',card(true))
+  }
  }
  return Object.values(urls)
 }

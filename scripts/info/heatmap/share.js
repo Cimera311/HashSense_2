@@ -1,17 +1,25 @@
 (()=>{
-const $=q
-const canvas=$('art'),ctx=canvas.getContext('2d'),miner=new Image()
+const $=q,canvas=$('art'),ctx=canvas.getContext('2d'),miner=new Image()
 miner.src='/assets/mining/first-miner.webp'
 const en=(v,n=2)=>v.toLocaleString('en-US',{maximumFractionDigits:n})
 const signedEn=(v,n)=>Math.abs(v)<1e-8?'0':(v>0?'+':'−')+en(Math.abs(v),n)
-let data,personal=false,file,version=0
+let data,personal=false,file,version=0,de=false
+try{de=localStorage.hfReportLanguage==='de'}catch{}
+const uiDE=lang==='de'
 function capture(){
- const btc=v[0],sat=v[2],diff=v[6],feed=marketFeed
- const now=new Date(),fresh=[0,2].every(i=>!manual[i]&&feed.rates[i]&&!feed.rates[i].daily&&now-feed.rates[i].at<900000)
- return {btc,sat,diff,s:effectiveSat(),farmHash:scenario(true),marketHash:scenario(false),now,
- label:fresh&&!diff?'LIVE ESTIMATE':'SIMULATION',watt,col,rate,share,mode,fine,discount:v[5]}
+ const btc=v[0],sat=satBase(),diff=v[6],s=effectiveSat(),rates=marketFeed?.rates||[],now=new Date()
+ const valid=i=>rates[i]?.value>0&&!rates[i].daily&&Math.abs(now-rates[i].at)<900000
+ const btcChanged=manual[0]&&(!valid(0)||btc!==rates[0].value)
+ const satChanged=manual[2]&&(!valid(2)||sat!==(roundedNetwork?rates[2].raw:rates[2].value))
+ const sim=!!(diff||btcChanged||satChanged)
+ const missing=!(s>0&&btc>0)||(!manual[0]&&!valid(0))||(!manual[2]&&!valid(2))
+ return {btc,sat,diff,s,sim,missing,btcChanged,satChanged,now,hash:scenario(true),
+ label:sim||missing?'SIMULATION':'MARKET SNAPSHOT',watt,col,rate,share,mode,fine,discount:v[5]}
 }
-function link(){return location.origin+location.pathname+(personal?data.farmHash:data.marketHash)}
+function link(x=false){
+ const path='/'+(personal?lang.toLowerCase():de?'de':'en')+'/gomining-heatmap/'+(!personal&&data.sim?'what-if/':'')
+ return location.origin+path+(x?'?src=x':'')+data.hash
+}
 function draw(){
  const {btc,s,diff,now,label,watt,col,rate,share,mode,fine,discount}=data
  const rows=rowList(fine,personal?watt:null)
@@ -77,37 +85,82 @@ function draw(){
  text(94,y+119,'Net after electricity and service fees   ·   $0.05/kWh   ·   $0.0089/TH/day',31,muted,1440,'left',400)
  return ['GoMining '+(personal?'· '+title:'heatmap')+' · '+label.toLowerCase(),'BTC $'+en(btc,5)+' · '+en(s,4)+' sat/TH/day'+(diff?' · Difficulty '+signedEn(diff,0)+'%':''),insight,'HashFarm.me  #GoMining #BitcoinMining'].join('\n\n')
 }
-function render(isFarm){
- personal=isFarm;const token=++version
- $('marketArt').setAttribute('aria-pressed',!personal);$('farmArt').setAttribute('aria-pressed',personal)
- $('draftPost').hidden=$('urlOut').hidden=true
+function draft(){
+ const text=$('tweet').value
+ $('openX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text.replace(link(),link(true)))
+}
+async function renderReport(farm){
+ const token=++version
+ personal=farm
+ $('marketArt').textContent=data.sim?(de?'Was wäre, wenn…?':'What If…?'):de?'Wetterbericht':'Weather Report'
+ for(const [id,on] of [['marketArt',!farm],['farmArt',farm],['reportEN',!de],['reportDE',de]])press(id,on)
+ $('reportLanguages').hidden=farm
+ $('farmHint').hidden=!farm
+ $('draftPost').hidden=false
+ $('urlOut').hidden=true
  $('feedback').textContent=''
  $('download').disabled=$('sendImage').disabled=true
  file=null
- $('tweet').value=draw()
- $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · EN'
+ const blocked=!farm&&data.missing
+ $('reportLayout').hidden=blocked
+ $('missingFeed').hidden=!blocked
+ if(blocked){
+  $('missingFeed').querySelector('p').textContent=uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
+  return
+ }
+ $('copyText').disabled=true
+ $('openX').removeAttribute('href')
+ $('tweet').value=''
+ const art=document.createElement('canvas')
+ let text,title
+ if(farm){
+  await miner.decode().catch(()=>{})
+  if(token!==version)return
+  canvas.width=1600
+  title='My-Farm';text=draw()+'\n'+link()
+ }else{
+  const snapshot={...data,url:link()}
+  const report=HeatmapReport.model(snapshot,calc,de)
+  title=data.sim?'What-If':'Weather'
+  text=report.post
+  await HeatmapReport.draw(art,snapshot,report,de)
+  if(token!==version)return
+  canvas.width=art.width;canvas.height=art.height;ctx.drawImage(art,0,0)
+ }
+ $('copyText').disabled=false
+ $('tweet').value=text;draft()
+ $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · '+(farm||!de?'EN':'DE')
  canvas.toBlob(blob=>{
   if(token!==version)return
   if(!blob){$('feedback').textContent=words[16];return}
-  file=new File([blob],'HashFarm-'+(personal?'My-Farm':'Market')+'-'+data.now.toISOString().slice(0,16).replace(':','')+'.png',{type:'image/png'})
+  file=new File([blob],'HashFarm-'+title+'-'+(farm||!de?'EN':'DE')+'-'+data.now.toISOString().slice(0,10)+'.png',{type:'image/png'})
   $('download').disabled=$('sendImage').disabled=false
  },'image/png')
 }
-$('openShare').onclick=async()=>{
-
+$('openShare').onclick=()=>{
  data=capture()
- await miner.decode().catch(()=>{})
- render(false);$('exportBox').showModal();$('exportBox').scrollTop=0
+ $('exportBox').showModal();$('exportBox').scrollTop=0;renderReport(false)
 }
-$('marketArt').onclick=()=>render(false)
-$('farmArt').onclick=()=>render(true)
+$('retryFeed').onclick=async()=>{
+ const token=++version
+ $('retryFeed').disabled=true
+ try{await marketFeed?.refresh();if(token===version){data=capture();renderReport(false)}}
+ finally{$('retryFeed').disabled=false}
+}
+for(const key of ['EN','DE'])$('report'+key).onclick=()=>{
+ de=key==='DE'
+ try{localStorage.hfReportLanguage=key.toLowerCase()}catch{}
+ renderReport(false)
+}
+$('marketArt').onclick=()=>renderReport(false)
+$('farmArt').onclick=()=>renderReport(true)
 $('closeBox').onclick=()=>$('exportBox').close()
 $('download').onclick=()=>{
  const a=document.createElement('a'),url=URL.createObjectURL(file)
  a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
 $('sendImage').onclick=async()=>{
- const payload={files:[file]}
+ const payload={files:[file],text:$('tweet').value}
  try{
   if(!navigator.share||!navigator.canShare?.(payload)){
    $('feedback').textContent=words[16]
@@ -116,14 +169,11 @@ $('sendImage').onclick=async()=>{
   await navigator.share(payload)
  }catch(e){if(e.name!=='AbortError')$('feedback').textContent=words[16]}
 }
-async function copy(el,msg){
- try{await navigator.clipboard.writeText(el.value);$('feedback').textContent=msg}
+async function copy(el){
+ try{await navigator.clipboard.writeText(el.value);$('feedback').textContent=words[10]}
  catch{el.hidden=false;el.focus();el.select();$('feedback').textContent=words[8]}
 }
-$('copyLink').onclick=()=>{$('urlOut').value=link();copy($('urlOut'),words[10])}
-$('copyText').onclick=()=>copy($('tweet'),words[10])
-$('tweet').oninput=()=>{$('openX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent($('tweet').value)}
-$('makePost').onclick=()=>{
- $('draftPost').hidden=false;$('tweet').oninput();$('draftPost').scrollIntoView({block:'nearest'})
-}
+$('copyLink').onclick=()=>{$('urlOut').value=link();copy($('urlOut'))}
+$('copyText').onclick=()=>copy($('tweet'))
+$('tweet').oninput=draft
 })()
