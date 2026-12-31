@@ -129,7 +129,7 @@
             console.log(`   📅 Range: ${customFrom} to ${customTo}`);
         } else {
             endDate = new Date();
-            endDate.setHours(23, 59, 59, 999);
+            // Freeze the upper bound so new transactions do not shift page offsets.
             startDate = new Date();
             if (period === '3M') {
                 startDate.setMonth(startDate.getMonth() - 3);
@@ -151,8 +151,7 @@
 
         while (hasMore) {
             if (globalThis.stopReferralExport) {
-                console.log('\n🛑 Export stopped by user!');
-                break;
+                throw new Error('Referral-Export gestoppt. Keine Teildaten freigegeben.');
             }
             
             try {
@@ -189,8 +188,13 @@
 
                 if (response.ok) {
                     const data = await response.json();
-                    const items = data.data?.array || data.data?.items || data.data || [];
-                    const count = data.data?.count || items.length;
+                    const items = data.data?.array ?? data.data?.items;
+                    const count = data.data?.count;
+                    if (!Array.isArray(items) || !Number.isSafeInteger(count) || count < 0 ||
+                        (totalCount !== null && count !== totalCount) || skip + items.length > count ||
+                        (!items.length && skip < count)) {
+                        throw new Error('Unvollständige oder geänderte Referral-Seite');
+                    }
 
                     // Capture GMT total (API returns it on every page – same value)
                     if (rewardsGmtTotal === null && data.data?.rewardsGmtTotalWithFilters != null) {
@@ -209,20 +213,17 @@
                         hasMore = false;
                     } else {
                         allReferrals.push(...items);
-                        skip += limit;
+                        skip += items.length;
                         if (skip >= totalCount) hasMore = false;
                     }
                 } else {
-                    console.error(`   ❌ Failed: ${response.status}`);
-                    try { console.error(`   Error:`, await response.json()); } catch (e) {}
-                    hasMore = false;
+                    throw new Error(`HTTP ${response.status}`);
                 }
 
                 await new Promise(r => setTimeout(r, 200));
                 
             } catch (e) {
-                console.error(`   ❌ Error: ${e.message}`);
-                hasMore = false;
+                throw new Error(`Referral-Export unvollständig (${skip}/${totalCount ?? '?'}). ${e.message}`);
             }
         }
 
