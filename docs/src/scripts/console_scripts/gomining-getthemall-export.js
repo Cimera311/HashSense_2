@@ -77,6 +77,26 @@
     await gate();
   }
 
+  async function referralPause(response, attempt, body) {
+    await gate();
+    const { skip, limit } = JSON.parse(body).pagination;
+    const reason = `HTTP 403 · Referrals · Batch ${Math.floor(skip / limit) + 1} · ${skip} geladen`;
+    const hint = response.headers.get('Retry-After');
+    const seconds = /^\d+$/.test(hint) ? Number(hint) : Math.ceil((Date.parse(hint) - Date.now()) / 1000);
+    const delay = Math.max(60 * attempt, seconds || 0);
+    const automatic = attempt <= 2 && delay <= 3600;
+    state.paused = true;
+    state.pauseReason = reason;
+    nativeConsole.warn(reason + (automatic
+      ? `. Dieselbe Seite wird in ${delay} Sekunden erneut angefordert. Tab offen lassen.`
+      : '. Zugriff prüfen und später mit gmExport.resume() dieselbe Seite erneut laden. Nicht neu laden. Abbruch mit gmExport.stop().'));
+    const timer = automatic ? setTimeout(() => {
+      if (state.pauseReason === reason) root.gmExport.resume();
+    }, delay * 1000) : null;
+    try { await gate(); }
+    finally { if (timer !== null) clearTimeout(timer); }
+  }
+
   function safeMessage(value) {
     return String(value).replace(/Bearer\s+\S+/gi, 'Bearer [entfernt]')
       .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[Token entfernt]');
@@ -143,6 +163,7 @@
         }
         let lastRejected = null;
         let transientRetries = 0;
+        let forbiddenAttempts = 0;
         while (true) {
           await gate();
           const token = readToken();
@@ -160,6 +181,11 @@
             throw new Error(`Netzwerkfehler bei ${url.pathname}.`);
           } finally { aborter = null; }
           record.requests++;
+          if (response.status === 403 && record.module === 'referrals' &&
+              url.pathname === '/api/ref-program/get-my') {
+            await referralPause(response, ++forbiddenAttempts, init.body);
+            continue;
+          }
           if (response.status === 401) {
             lastRejected = token;
             const fresh = readToken();
@@ -2412,7 +2438,7 @@ factories.referrals = function(globalThis, window, fetch, console, document, URL
             console.log(`   📅 Range: ${customFrom} to ${customTo}`);
         } else {
             endDate = new Date();
-            endDate.setHours(23, 59, 59, 999);
+            // Freeze the upper bound so new transactions do not shift page offsets.
             startDate = new Date();
             if (period === '3M') {
                 startDate.setMonth(startDate.getMonth() - 3);
@@ -2434,8 +2460,7 @@ factories.referrals = function(globalThis, window, fetch, console, document, URL
 
         while (hasMore) {
             if (globalThis.stopReferralExport) {
-                console.log('\n🛑 Export stopped by user!');
-                break;
+                throw new Error('Referral-Export gestoppt. Keine Teildaten freigegeben.');
             }
             
             try {
@@ -2472,8 +2497,13 @@ factories.referrals = function(globalThis, window, fetch, console, document, URL
 
                 if (response.ok) {
                     const data = await response.json();
-                    const items = data.data?.array || data.data?.items || data.data || [];
-                    const count = data.data?.count || items.length;
+                    const items = data.data?.array ?? data.data?.items;
+                    const count = data.data?.count;
+                    if (!Array.isArray(items) || !Number.isSafeInteger(count) || count < 0 ||
+                        (totalCount !== null && count !== totalCount) || skip + items.length > count ||
+                        (!items.length && skip < count)) {
+                        throw new Error('Unvollständige oder geänderte Referral-Seite');
+                    }
 
                     // Capture GMT total (API returns it on every page – same value)
                     if (rewardsGmtTotal === null && data.data?.rewardsGmtTotalWithFilters != null) {
@@ -2492,20 +2522,17 @@ factories.referrals = function(globalThis, window, fetch, console, document, URL
                         hasMore = false;
                     } else {
                         allReferrals.push(...items);
-                        skip += limit;
+                        skip += items.length;
                         if (skip >= totalCount) hasMore = false;
                     }
                 } else {
-                    console.error(`   ❌ Failed: ${response.status}`);
-                    try { console.error(`   Error:`, await response.json()); } catch (e) {}
-                    hasMore = false;
+                    throw new Error(`HTTP ${response.status}`);
                 }
 
                 await new Promise(r => setTimeout(r, 200));
                 
             } catch (e) {
-                console.error(`   ❌ Error: ${e.message}`);
-                hasMore = false;
+                throw new Error(`Referral-Export unvollständig (${skip}/${totalCount ?? '?'}). ${e.message}`);
             }
         }
 
