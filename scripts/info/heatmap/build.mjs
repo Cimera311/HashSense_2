@@ -49,20 +49,20 @@ export function heatmaps({shell,info,metadata,docs,languages,origin,meta,transla
   html=info.decorate(addHeatLink(html,lang,true),lang)
   const dir=docs+'/'+lang.toLowerCase()+'/gomining-heatmap/'
   html=html.replace('/scripts/site-header.js?v=1','/scripts/site-header.js?v=hm3')
-   .replace('</head>','<script defer src="/scripts/heatmap-report.js?v=2"></script></head>')
+   .replace('</head>','<script defer src="/scripts/heatmap-report.js?v=3"></script></head>')
   function card(sim){
-   const de=lang==='de'
-   const image=origin+'/assets/heatmap/HashFarm-'+(sim?'What-If':'Weather')+(de?'-DE':'')+'.jpg'
-   const title='GoMining '+(sim?(de?'Was wäre, wenn…?':'What If…?'):(de?'Wetterbericht':'Weather Report'))+' | HashFarm'
-   const description=sim?(de?'Simuliere deinen Mining-Ertrag.':'Explore Bitcoin mining scenarios.'):(de?'Wie rentabel ist Bitcoin-Mining heute?':'How profitable is Bitcoin mining today?')
+   const de=lang==='de',fr=lang==='fr'
+   const image=origin+'/assets/heatmap/HashFarm-'+(sim?'What-If':'Weather')+(fr?'-FR':de?'-DE':'')+'.jpg'
+   const title=fr?(sim?'GoMining · Et si… ?':'Météo du minage GoMining')+' | HashFarm':'GoMining '+(sim?(de?'Was wäre, wenn…?':'What If…?'):(de?'Wetterbericht':'Weather Report'))+' | HashFarm'
+   const description=fr?(sim?'Simule tes gains de minage.':'Le minage de Bitcoin est-il rentable aujourd’hui ?'):sim?(de?'Simuliere deinen Mining-Ertrag.':'Explore Bitcoin mining scenarios.'):(de?'Wie rentabel ist Bitcoin-Mining heute?':'How profitable is Bitcoin mining today?')
    const tags={'og:image':image,'og:image:width':1200,'og:image:height':630,'og:image:alt':description,'twitter:card':'summary_large_image','twitter:image':image,'twitter:title':title,'twitter:description':description}
    let out=html.replace(/<meta property="og:image"[^>]+>/,Object.entries(tags).map(([k,v])=>'<meta '+(k.startsWith('og:')?'property':'name')+'="'+k+'" content="'+v+'">').join('\n'))
-   if(sim||de||lang==='en')out=out.replace(/<meta property="og:title".*?>/,'<meta property="og:title" content="'+title+'">').replace(/<meta property="og:description".*?>/,'<meta property="og:description" content="'+description+'">')
+   if(sim||fr||de||lang==='en')out=out.replace(/<meta property="og:title".*?>/,'<meta property="og:title" content="'+title+'">').replace(/<meta property="og:description".*?>/,'<meta property="og:description" content="'+description+'">')
    if(sim)out=out.replace('content="index,follow"','content="noindex,follow"').replace(/<meta property="og:url".*?>/,'<meta property="og:url" content="'+urls[lang]+'what-if/">')
    return out
   }
   fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',card(false))
-  if(lang==='en'||lang==='de'){
+  if(['en','de','fr'].includes(lang)){
    fs.mkdirSync(dir+'what-if/',{recursive:true})
    fs.writeFileSync(dir+'what-if/index.html',card(true))
   }
