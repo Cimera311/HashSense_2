@@ -31,7 +31,10 @@ window.HeatmapReport=(()=>{
   const average=(miners[0].net+miners[1].net)/2
   const limit=12+3*miners[0].net/(miners[0].net-miners[1].net)
   const be=(limit<12-1e-9?'< 12':limit>20+1e-9?'> 20':fmt(limit,2))+' W/TH'
-  const price=tr('$'+fmt(d.btc,0,2),fmt(d.btc,0,2)+' $')
+  // Currency is presentation only. Scenario URLs and mining math stay in USD.
+  if(de&&(!Number.isFinite(d.eurRate)||d.eurRate<=0))throw new RangeError('Missing EUR rate')
+  const euro=de?Math.round(d.btc*d.eurRate*100)/100:0
+  const price=de?fmt(euro,Number.isInteger(euro)?0:2)+' €':'$'+fmt(d.btc,0,2)
   const sats=fmt(d.s,0,4),difficulty=signed(d.diff,0)+'%'
   const changes=[]
   if(d.btcChanged)changes.push('BTC '+price)
@@ -50,7 +53,7 @@ window.HeatmapReport=(()=>{
   const lines=miners.map(m=>[(d.sim?'':m.icon+' ')+m.w+' W/TH → '+m.value,m.net<0?'🛡️ Reward Protection':'',tr('10% net needs ','10% netto ab ')+m.need].filter(Boolean).join('\n'))
   const headline=d.sim?title:badge+' @GoMining '+tr('Weather Report','Wetterbericht')
   const action=d.sim?tr('Create your scenario','Erstelle dein Szenario'):tr('Check your miners','Prüfe deine Miner')
-  const parts=[headline,'🟠 $BTC '+fmt(d.btc,0,2)+' · '+sats+' sats/TH\n🏷️ 5% '+tr('discount','Rabatt'),...lines,'⚡ Break-even → '+be,'🔗 '+action+' 👇']
+  const parts=[headline,'🟠 $BTC '+price+' · '+sats+' sats/TH\n🏷️ 5% '+tr('discount','Rabatt'),...lines,'⚡ Break-even → '+be,'🔗 '+action+' 👇']
   // Leave room for a link. Always preserve the two miners and protection notices.
   function fits(text){
    return Array.from(text.replace(/\uFE0F/g,'')).reduce((n,ch)=>n+(ch.codePointAt(0)>0x10ff?2:1),0)<=256

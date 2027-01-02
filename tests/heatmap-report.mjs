@@ -7,8 +7,27 @@ vm.createContext(ctx)
 for(const name of ['hashfarm-calculations','heatmap-report'])vm.runInContext(read('scripts/'+name+'.js'),ctx)
 const {weather,model}=ctx.window.HeatmapReport
 const calc=(w,p,s,d)=>ctx.HashFarmCalculations.calculateMining({hashrateTH:100,efficiencyWPerTH:w,btcUsd:p,gmtUsd:1,satPerTH:s,maintenanceDiscountPct:d})
-const report=(btc,de=false,sim=false)=>model({btc,s:49,diff:0,sim,btcChanged:sim,url:'https://hashfarm.me/#example'},calc,de)
+const report=(btc,de=false,sim=false)=>model({btc,eurRate:0.9,s:49,diff:0,sim,btcChanged:sim,url:'https://hashfarm.me/#example'},calc,de)
 const r=report(47927)
+const german=report(47927,true)
+assert.equal(german.price,'43.134,30 €')
+assert.equal(r.price,'$47,927')
+assert.equal(german.miners[0].net,r.miners[0].net)
+assert.equal(german.pct(15,5),r.pct(15,5))
+assert.equal(report(50000,true,true).title,'Was, wenn Bitcoin bei 45.000 € steht?')
+for(const eurRate of [null,undefined,NaN,0,-1])assert.throws(()=>model({btc:47927,s:49,eurRate},calc,true),/Missing EUR rate/)
+// Exercise the PNG text drawing path without browser fonts or remote assets.
+ctx.Image=class { async decode(){throw Error('offline')} }
+ctx.Path2D=class {}
+for(const [de,m] of [[true,german],[false,r]]){
+ assert(m.post.includes('$BTC '+m.price))
+ const labels=[]
+ const canvasContext=new Proxy({
+  fillText:t=>labels.push(t),createLinearGradient:()=>({addColorStop(){}})
+ },{get:(obj,key)=>obj[key]??(()=>{})})
+ await ctx.window.HeatmapReport.draw({getContext:()=>canvasContext},{now:new Date(),diff:0,sim:false},m,de)
+ assert(labels.some(label=>label.startsWith('BTC '+m.price+' ')))
+}
 assert.equal(r.miners[0].value,'+5.75%')
 assert.equal(r.miners[1].value,'−8.82%')
 assert.equal(r.miners[0].need,'9.29%')

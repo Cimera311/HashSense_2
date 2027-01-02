@@ -101,16 +101,26 @@ async function renderReport(farm){
  $('feedback').textContent=''
  $('download').disabled=$('sendImage').disabled=true
  file=null
- const blocked=!farm&&data.missing
- $('reportLayout').hidden=blocked
- $('missingFeed').hidden=!blocked
- if(blocked){
-  $('missingFeed').querySelector('p').textContent=uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
-  return
- }
+ // Freeze the conversion with this snapshot, including when switching EN → DE → EN.
  $('copyText').disabled=true
  $('openX').removeAttribute('href')
  $('tweet').value=''
+ const needEuro=!farm&&de&&!data.missing
+ if(needEuro&&!data.eurRate){
+  $('reportLayout').hidden=true
+  $('missingFeed').hidden=false
+  $('missingFeed').querySelector('p').textContent='Euro-Kurs wird geladen…'
+  const rate=await window.hfDisplay?.euroRate?.()
+  if(token!==version)return
+  if(Number.isFinite(rate)&&rate>0)data.eurRate=rate
+ }
+ const blocked=!farm&&(data.missing||(needEuro&&!data.eurRate))
+ $('reportLayout').hidden=blocked
+ $('missingFeed').hidden=!blocked
+ if(blocked){
+  $('missingFeed').querySelector('p').textContent=needEuro?'Euro-Kurs fehlt. Bitte aktualisieren oder Englisch wählen.':uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
+  return
+ }
  const art=document.createElement('canvas')
  let text,title
  if(farm){
