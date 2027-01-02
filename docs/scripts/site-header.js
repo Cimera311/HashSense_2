@@ -106,7 +106,7 @@
  }
  const mining=native&&by('currency');
  if(native){
-   window.hfDisplay={quote:x=>money(x,x<2),convert:x=>money(x),euro:x=>money(x)};
+   window.hfDisplay={quote:x=>money(x,x<2),convert:x=>money(x),euro:x=>money(x),euroRate};
    if(mining){
      const eurButton=document.createElement('button');eurButton.textContent='EUR';mining.children[0].after(eurButton);
      mining.addEventListener('click',e=>{if(units.includes(e.target.textContent))setUnit(e.target.textContent)});
@@ -430,6 +430,12 @@
    if(e.key==='hfDemo3'){if(native){saved=readFarm();profile()}profileLine()}
    if(e.key==='hfCurrency')setUnit(readUnit());
  });
+ let exchangePending;
+ async function euroRate(){
+   if(!exchangePending)exchangePending=exchange().finally(()=>{exchangePending=null});
+   await exchangePending;
+   return valid(eur)?eur:null;
+ }
  async function exchange(){
    if(valid(eur)&&Date.now()-get('hfFx')?.at<3600000)return;
    try{
@@ -448,5 +454,5 @@
    if(!eur&&unit==='EUR'){unit=$('unit').value='USD';if(mining)currency='USD'}
    paint();
  }
- exchange();
+ euroRate();
 })();

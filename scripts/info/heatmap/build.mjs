@@ -48,8 +48,8 @@ export function heatmaps({shell,info,metadata,docs,languages,origin,meta,transla
    .replace(/<span data-i>([^<]*)<\/span>/g,(_,key)=>'<span data-i="'+key+'">'+t(key)+'</span>')
   html=info.decorate(addHeatLink(html,lang,true),lang)
   const dir=docs+'/'+lang.toLowerCase()+'/gomining-heatmap/'
-  html=html.replace('/scripts/site-header.js?v=1','/scripts/site-header.js?v=hm2')
-   .replace('</head>','<script defer src="/scripts/heatmap-report.js?v=1"></script></head>')
+  html=html.replace('/scripts/site-header.js?v=1','/scripts/site-header.js?v=hm3')
+   .replace('</head>','<script defer src="/scripts/heatmap-report.js?v=2"></script></head>')
   function card(sim){
    const de=lang==='de'
    const image=origin+'/assets/heatmap/HashFarm-'+(sim?'What-If':'Weather')+(de?'-DE':'')+'.jpg'

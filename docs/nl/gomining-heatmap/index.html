@@ -151,7 +151,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:650px){#reportLayout{grid-template-columns:100%}#exportBox{overscroll-behavior:contain;overflow:auto}#exportBox #tweet{height:200px}#exportBox .row:first-child{margin:0}}
 body:has(#status.current) #heatLink::after{content:"LIVE";color:#78ebc4;font-size:11px;letter-spacing:1px;margin-inline-start:auto}</style>
 <link rel="stylesheet" href="/scripts/info.css">
-<script defer src="/scripts/heatmap-report.js?v=1"></script></head><body>
+<script defer src="/scripts/heatmap-report.js?v=2"></script></head><body>
 <header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><select id="lang" aria-label="Language" data-language-switch><option value="en">English</option></select></nav>
 <div class=markets id=prices></div><div id=market></div><small id=status role="status"></small>
 <details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">Mijn farm</span><small id=profile></small></summary><div id=edit></div><div class="row" style="flex-wrap:wrap"><button class=action id=save><span data-i="Save my Farm">Farm opslaan</span></button><button type="button" class="action" id="shareProfile"></button></div></details></section></header>
@@ -573,16 +573,26 @@ async function renderReport(farm){
  $('feedback').textContent=''
  $('download').disabled=$('sendImage').disabled=true
  file=null
- const blocked=!farm&&data.missing
- $('reportLayout').hidden=blocked
- $('missingFeed').hidden=!blocked
- if(blocked){
-  $('missingFeed').querySelector('p').textContent=uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
-  return
- }
+ // Freeze the conversion with this snapshot, including when switching EN → DE → EN.
  $('copyText').disabled=true
  $('openX').removeAttribute('href')
  $('tweet').value=''
+ const needEuro=!farm&&de&&!data.missing
+ if(needEuro&&!data.eurRate){
+  $('reportLayout').hidden=true
+  $('missingFeed').hidden=false
+  $('missingFeed').querySelector('p').textContent='Euro-Kurs wird geladen…'
+  const rate=await window.hfDisplay?.euroRate?.()
+  if(token!==version)return
+  if(Number.isFinite(rate)&&rate>0)data.eurRate=rate
+ }
+ const blocked=!farm&&(data.missing||(needEuro&&!data.eurRate))
+ $('reportLayout').hidden=blocked
+ $('missingFeed').hidden=!blocked
+ if(blocked){
+  $('missingFeed').querySelector('p').textContent=needEuro?'Euro-Kurs fehlt. Bitte aktualisieren oder Englisch wählen.':uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
+  return
+ }
  const art=document.createElement('canvas')
  let text,title
  if(farm){
@@ -651,5 +661,5 @@ $('tweet').oninput=draft
 })()
 
 profile();render();marketFeed?.start()
-</script><script defer src="/scripts/site-header.js?v=hm2"></script>
+</script><script defer src="/scripts/site-header.js?v=hm3"></script>
 </body></html>
