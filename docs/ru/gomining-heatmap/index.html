@@ -151,7 +151,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:650px){#reportLayout{grid-template-columns:100%}#exportBox{overscroll-behavior:contain;overflow:auto}#exportBox #tweet{height:200px}#exportBox .row:first-child{margin:0}}
 body:has(#status.current) #heatLink::after{content:"LIVE";color:#78ebc4;font-size:11px;letter-spacing:1px;margin-inline-start:auto}</style>
 <link rel="stylesheet" href="/scripts/info.css">
-<script defer src="/scripts/heatmap-report.js?v=2"></script></head><body>
+<script defer src="/scripts/heatmap-report.js?v=3"></script></head><body>
 <header><section><nav><button aria-label="Open menu" onclick="q('drawer').showModal()"><svg width="25" height="22" stroke="currentColor" stroke-width="2"><path d="M1 4h22M1 11h22M1 18h15"/></svg></button><strong><b>Hash</b>Farm</strong><select id="lang" aria-label="Language" data-language-switch><option value="en">English</option></select></nav>
 <div class=markets id=prices></div><div id=market></div><small id=status role="status"></small>
 <details id=farm><summary><svg width="20" height="20" fill="none" stroke="#c6a9ff" stroke-width="1.6"><path d="M2 18V7l8-5 8 5v11H2Zm4 0V9h8v9M6 12h8M6 15h8"/></svg><span data-i="My Farm">Моя ферма</span><small id=profile></small></summary><div id=edit></div><div class="row" style="flex-wrap:wrap"><button class=action id=save><span data-i="Save my Farm">Сохранить ферму</span></button><button type="button" class="action" id="shareProfile"></button></div></details></section></header>
@@ -166,7 +166,7 @@ body:has(#status.current) #heatLink::after{content:"LIVE";color:#78ebc4;font-siz
 <dialog id="exportBox" aria-labelledby="shareTitle">
 <div class="row"><strong id="shareTitle">Поделиться</strong><button id="closeBox" aria-label="Close">×</button></div>
 <div class="opts" id="types"><button id="marketArt">Market</button><button id="farmArt"><span data-i="My Farm">Моя ферма</span></button></div>
-<div id="reportLanguages" class="opts" dir="ltr"><button id="reportEN">English</button><button id="reportDE">Deutsch</button></div>
+<div id="reportLanguages" class="opts" dir="ltr"><button id="reportEN" lang="en" aria-label="English" title="English">EN</button><button id="reportDE" lang="de" aria-label="Deutsch" title="Deutsch">DE</button><button id="reportFR" lang="fr" aria-label="Français" title="Français">FR</button></div>
 <div id="missingFeed" hidden role="status"><p></p><button id="retryFeed"><span data-i="Refresh">Обновить</span></button></div>
 <div id="reportLayout" class="layout"><div><canvas id="art" dir="ltr" width="1600" height="1600" aria-label="GoMining Heatmap"></canvas><small id="caption"></small></div>
 <div class="actions">
@@ -475,8 +475,9 @@ const $=q,canvas=$('art'),ctx=canvas.getContext('2d'),miner=new Image()
 miner.src='/assets/mining/first-miner.webp'
 const en=(v,n=2)=>v.toLocaleString('en-US',{maximumFractionDigits:n})
 const signedEn=(v,n)=>Math.abs(v)<1e-8?'0':(v>0?'+':'−')+en(Math.abs(v),n)
-let data,personal=false,file,version=0,de=false
-try{de=localStorage.hfReportLanguage==='de'}catch{}
+let data,personal=false,file,version=0,language="en"
+const languages=['en','de','fr']
+try{const saved=localStorage.hfReportLanguage;if(languages.includes(saved))language=saved}catch{}
 const uiDE=lang==='de'
 function capture(){
  const btc=v[0],sat=satBase(),diff=v[6],s=effectiveSat(),rates=marketFeed?.rates||[],now=new Date()
@@ -489,7 +490,7 @@ function capture(){
  label:sim||missing?'SIMULATION':'MARKET SNAPSHOT',watt,col,rate,share,mode,fine,discount:v[5]}
 }
 function link(x=false){
- const path='/'+(personal?lang.toLowerCase():de?'de':'en')+'/gomining-heatmap/'+(!personal&&data.sim?'what-if/':'')
+ const path='/'+(personal?lang.toLowerCase():language)+'/gomining-heatmap/'+(!personal&&data.sim?'what-if/':'')
  return location.origin+path+(x?'?src=x':'')+data.hash
 }
 function draw(){
@@ -564,8 +565,9 @@ function draft(){
 async function renderReport(farm){
  const token=++version
  personal=farm
- $('marketArt').textContent=data.sim?(de?'Was wäre, wenn…?':'What If…?'):de?'Wetterbericht':'Weather Report'
- for(const [id,on] of [['marketArt',!farm],['farmArt',farm],['reportEN',!de],['reportDE',de]])press(id,on)
+ const de=language==='de',fr=language==='fr'
+ $('marketArt').textContent=fr?(data.sim?'Et si… ?':'Météo du minage'):data.sim?(de?'Was wäre, wenn…?':'What If…?'):de?'Wetterbericht':'Weather Report'
+ for(const [id,on] of [['marketArt',!farm],['farmArt',farm],['reportEN',language==='en'],['reportDE',de],['reportFR',fr]])press(id,on)
  $('reportLanguages').hidden=farm
  $('farmHint').hidden=!farm
  $('draftPost').hidden=false
@@ -577,11 +579,11 @@ async function renderReport(farm){
  $('copyText').disabled=true
  $('openX').removeAttribute('href')
  $('tweet').value=''
- const needEuro=!farm&&de&&!data.missing
+ const needEuro=!farm&&(de||fr)&&!data.missing
  if(needEuro&&!data.eurRate){
   $('reportLayout').hidden=true
   $('missingFeed').hidden=false
-  $('missingFeed').querySelector('p').textContent='Euro-Kurs wird geladen…'
+  $('missingFeed').querySelector('p').textContent=fr?'Chargement du taux de change…':'Euro-Kurs wird geladen…'
   const rate=await window.hfDisplay?.euroRate?.()
   if(token!==version)return
   if(Number.isFinite(rate)&&rate>0)data.eurRate=rate
@@ -590,7 +592,7 @@ async function renderReport(farm){
  $('reportLayout').hidden=blocked
  $('missingFeed').hidden=!blocked
  if(blocked){
-  $('missingFeed').querySelector('p').textContent=needEuro?'Euro-Kurs fehlt. Bitte aktualisieren oder Englisch wählen.':uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
+  $('missingFeed').querySelector('p').textContent=fr?(needEuro?'Taux de change indisponible. Réessaie ou choisis EN.':'Données de marché indisponibles. Réessaie.'):needEuro?'Euro-Kurs fehlt. Bitte aktualisieren oder Englisch wählen.':uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
   return
  }
  const art=document.createElement('canvas')
@@ -602,20 +604,20 @@ async function renderReport(farm){
   title='My-Farm';text=draw()+'\n'+link()
  }else{
   const snapshot={...data,url:link()}
-  const report=HeatmapReport.model(snapshot,calc,de)
+  const report=HeatmapReport.model(snapshot,calc,language)
   title=data.sim?'What-If':'Weather'
   text=report.post
-  await HeatmapReport.draw(art,snapshot,report,de)
+  await HeatmapReport.draw(art,snapshot,report)
   if(token!==version)return
   canvas.width=art.width;canvas.height=art.height;ctx.drawImage(art,0,0)
  }
  $('copyText').disabled=false
  $('tweet').value=text;draft()
- $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · '+(farm||!de?'EN':'DE')
+ $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · '+(farm?'EN':language.toUpperCase())
  canvas.toBlob(blob=>{
   if(token!==version)return
   if(!blob){$('feedback').textContent=words[16];return}
-  file=new File([blob],'HashFarm-'+title+'-'+(farm||!de?'EN':'DE')+'-'+data.now.toISOString().slice(0,10)+'.png',{type:'image/png'})
+  file=new File([blob],'HashFarm-'+title+'-'+(farm?'EN':language.toUpperCase())+'-'+data.now.toISOString().slice(0,10)+'.png',{type:'image/png'})
   $('download').disabled=$('sendImage').disabled=false
  },'image/png')
 }
@@ -629,9 +631,9 @@ $('retryFeed').onclick=async()=>{
  try{await marketFeed?.refresh();if(token===version){data=capture();renderReport(false)}}
  finally{$('retryFeed').disabled=false}
 }
-for(const key of ['EN','DE'])$('report'+key).onclick=()=>{
- de=key==='DE'
- try{localStorage.hfReportLanguage=key.toLowerCase()}catch{}
+for(const key of languages)$('report'+key.toUpperCase()).onclick=()=>{
+ language=key
+ try{localStorage.hfReportLanguage=key}catch{}
  renderReport(false)
 }
 $('marketArt').onclick=()=>renderReport(false)

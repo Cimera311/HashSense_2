@@ -12,9 +12,12 @@ window.HeatmapReport=(()=>{
   try{await image.decode();return image}catch{images.delete(name);return null}
  }
  const weather=p=>p>30?'🌈':p>=25?'☀️':p>=10?'🌤️':p>=0?'🌥️':p<=-15?'⛈️':'🌧️'
- function model(d,calc,de){
-  const tr=(en,ger)=>de?ger:en
-  const fmt=(n,min=0,max=min)=>n.toLocaleString(de?'de-DE':'en-US',{minimumFractionDigits:min,maximumFractionDigits:max})
+ function model(d,calc,language){
+  const fr=language==='fr',de=language==='de'||language===true,useEuro=de||fr
+  const tr=(en,ger,french)=>fr?french:de?ger:en
+  const locale=tr('en-US','de-DE','fr-FR')
+  const fmt=(n,min=0,max=min)=>n.toLocaleString(locale,{minimumFractionDigits:min,maximumFractionDigits:max})
+  const percent=fr?' %':'%'
   const signed=(n,k=2)=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),k)
   const pct=(w,disc)=>{
    const r=calc(w,d.btc,d.s,disc)
@@ -25,35 +28,35 @@ window.HeatmapReport=(()=>{
    const net=pct(w,5),r=calc(w,d.btc,d.s,0)
    // Round up to the smallest hundredth of a percentage point meeting the target.
    const min=Math.max(0,Math.ceil(1e4*(1-.9*r.gross.usd/r.maintenance.usd)-1e-9)/100)
-   const need=fmt(min,min?2:0)+'%'+(min>31?' ⚠️':'')
-   return {w,net,icon:weather(net),value:signed(net)+'%',need}
+   const need=fmt(min,min?2:0)+percent+(min>31?' ⚠️':'')
+   return {w,net,icon:weather(net),value:signed(net)+percent,need}
   })
   const average=(miners[0].net+miners[1].net)/2
   const limit=12+3*miners[0].net/(miners[0].net-miners[1].net)
   const be=(limit<12-1e-9?'< 12':limit>20+1e-9?'> 20':fmt(limit,2))+' W/TH'
   // Currency is presentation only. Scenario URLs and mining math stay in USD.
-  if(de&&(!Number.isFinite(d.eurRate)||d.eurRate<=0))throw new RangeError('Missing EUR rate')
-  const euro=de?Math.round(d.btc*d.eurRate*100)/100:0
-  const price=de?fmt(euro,Number.isInteger(euro)?0:2)+' €':'$'+fmt(d.btc,0,2)
-  const sats=fmt(d.s,0,4),difficulty=signed(d.diff,0)+'%'
+  if(useEuro&&(!Number.isFinite(d.eurRate)||d.eurRate<=0))throw new RangeError('Missing EUR rate')
+  const euro=useEuro?Math.round(d.btc*d.eurRate*100)/100:0
+  const price=useEuro?fmt(euro,Number.isInteger(euro)?0:2)+' €':'$'+fmt(d.btc,0,2)
+  const sats=fmt(d.s,0,4),difficulty=signed(d.diff,0)+percent
   const changes=[]
   if(d.btcChanged)changes.push('BTC '+price)
-  if(d.diff)changes.push('Difficulty '+difficulty)
+  if(d.diff)changes.push((fr?'Difficulté ':'Difficulty ')+difficulty)
   if(d.satChanged)changes.push(sats+' sat/TH')
-  let title=tr('GoMining Weather Report','GoMining Wetterbericht')
+  let title=tr('GoMining Weather Report','GoMining Wetterbericht','Météo du minage GoMining')
   if(d.sim){
-   title=tr('What if…?','Was wäre, wenn…?')
+   title=tr('What if…?','Was wäre, wenn…?','Et si… ?')
    if(changes.length===1){
-    if(d.diff)title=tr('What if difficulty '+(d.diff>0?'rises':'drops')+' by '+Math.abs(d.diff)+'%?', 'Was, wenn die Difficulty um '+Math.abs(d.diff)+' % '+(d.diff>0?'steigt':'sinkt')+'?')
-    else if(d.btcChanged)title=tr('What if Bitcoin hits '+price+'?', 'Was, wenn Bitcoin bei '+price+' steht?')
-    else title=tr('What if rewards hit '+sats+' sat/TH?', 'Was wäre bei '+sats+' sat/TH?')
+    if(d.diff)title=tr('What if difficulty '+(d.diff>0?'rises':'drops')+' by '+Math.abs(d.diff)+'%?', 'Was, wenn die Difficulty um '+Math.abs(d.diff)+' % '+(d.diff>0?'steigt':'sinkt')+'?', 'Et si la difficulté '+(d.diff>0?'augmentait':'baissait')+' de '+Math.abs(d.diff)+' % ?')
+    else if(d.btcChanged)title=tr('What if Bitcoin hits '+price+'?', 'Was, wenn Bitcoin bei '+price+' steht?', 'Et si le bitcoin valait '+price+' ?')
+    else title=tr('What if rewards hit '+sats+' sat/TH?', 'Was wäre bei '+sats+' sat/TH?', 'Et si on gagnait '+sats+' sat/TH ?')
    }else title+=' '+changes.join(' · ')
   }
   const badge=weather(average)
-  const lines=miners.map(m=>[(d.sim?'':m.icon+' ')+m.w+' W/TH → '+m.value,m.net<0?'🛡️ Reward Protection':'',tr('10% net needs ','10% netto ab ')+m.need].filter(Boolean).join('\n'))
-  const headline=d.sim?title:badge+' @GoMining '+tr('Weather Report','Wetterbericht')
-  const action=d.sim?tr('Create your scenario','Erstelle dein Szenario'):tr('Check your miners','Prüfe deine Miner')
-  const parts=[headline,'🟠 $BTC '+price+' · '+sats+' sats/TH\n🏷️ 5% '+tr('discount','Rabatt'),...lines,'⚡ Break-even → '+be,'🔗 '+action+' 👇']
+  const lines=miners.map(m=>[(d.sim?'':m.icon+' ')+m.w+' W/TH → '+m.value,m.net<0?(fr?'🛡️ Protection des gains':'🛡️ Reward Protection'):'',tr('10% net needs ','10% netto ab ','10 % nets dès ')+m.need].filter(Boolean).join('\n'))
+  const headline=d.sim?title:badge+' @GoMining '+tr('Weather Report','Wetterbericht','Météo du minage')
+  const action=d.sim?tr('Create your scenario','Erstelle dein Szenario','Crée ton scénario'):tr('Check your miners','Prüfe deine Miner','Teste tes mineurs')
+  const parts=[headline,'🟠 $BTC '+price+' · '+sats+' sats/TH\n🏷️ 5'+percent+' '+tr('discount','Rabatt','de remise'),...lines,(fr?'⚡ Seuil → ':'⚡ Break-even → ')+be,'🔗 '+action+' 👇']
   // Leave room for a link. Always preserve the two miners and protection notices.
   function fits(text){
    return Array.from(text.replace(/\uFE0F/g,'')).reduce((n,ch)=>n+(ch.codePointAt(0)>0x10ff?2:1),0)<=256
@@ -62,11 +65,15 @@ window.HeatmapReport=(()=>{
   if(!fits(body))body=parts.join('\n')
   if(!fits(body))body=parts.slice(0,-1).join('\n')
   if(!fits(body)){
-   parts[0]=d.sim?'What if…?'+(d.diff?' · Difficulty '+difficulty:''):badge+' @GoMining'
+   parts[0]=d.sim?tr('What if…?','Was wäre, wenn…?','Et si… ?')+(d.diff?(fr?' · Difficulté ':' · Difficulty ')+difficulty:''):badge+' @GoMining'
    body=parts.slice(0,-1).join('\n').replaceAll(' → ',' ').replaceAll('10% net needs ','10% net: ').replaceAll('10% netto ab ','10% netto: ')
   }
+  if(fr&&!fits(body)){
+   const compact=miners.map(m=>m.w+' W/TH '+m.value+(m.net<0?' 🛡️ Protection des gains':'')+'\n10 % nets dès '+m.need)
+   body=[parts[0],parts[1],...compact,'⚡ Seuil '+be].join('\n')
+  }
   const post=body+'\n'+d.url
-  return {tr,fmt,signed,pct,miners,be,price,sats,difficulty,title,post,badge}
+  return {tr,fr,locale,fmt,signed,pct,miners,be,price,sats,difficulty,title,post,badge}
  }
  // Draw icons as paths so the PNG also works without a colour emoji font.
  function icon(c,type,x,y,size){
@@ -101,9 +108,9 @@ window.HeatmapReport=(()=>{
   }
   c.restore()
  }
- async function draw(canvas,d,m,de){
+ async function draw(canvas,d,m){
   const [bg,logo]=await Promise.all([asset('heatmap/'+(d.sim?'bitcoin':'wind')+'.webp'),asset('mining/hashfarm.webp')])
-  const {tr,fmt,signed,pct,miners,be,price,sats,title,badge}=m
+  const {tr,fr,locale,fmt,signed,pct,miners,be,price,sats,title,badge}=m
   const c=canvas.getContext('2d'),accent=d.sim?'#ffba61':'#c6a9ff',dark=d.sim?'#130f0d':'#0e0e1e',white='#fbf9ff',gray='#c9cadd'
   canvas.width=canvas.height=1800
   c.scale(1.5,1.5)
@@ -133,27 +140,27 @@ window.HeatmapReport=(()=>{
    text(42,164,title,63,905)
    icon(c,badge,982,42,145)
   }
-  text(43,d.sim?279:224,'BTC '+price+'   ·   '+sats+' sat/TH/'+tr('day','Tag')+'   ·   5% '+tr('discount','Rabatt')+(d.diff?'   ·   Difficulty '+m.difficulty:''),29,1110)
+  text(43,d.sim?279:224,'BTC '+price+'   ·   '+sats+' sat/TH/'+tr('day','Tag','jour')+'   ·   5'+(fr?' %':'%')+' '+tr('discount','Rabatt','de remise')+(d.diff?(fr?'   ·   Difficulté ':'   ·   Difficulty ')+m.difficulty:''),29,1110)
   const top=d.sim?312:267
   box(40,top,1120,173,d.sim?'#312219':'#1b1a31',22)
   for(const [i,x] of [68,449,831].entries()){
    if(i)box(x-26,top+24,2,125,'#ffffff2e')
    const a=miners[i]
    if(a&&!d.sim)icon(c,a.icon,x,top+9,52)
-   text(x+(a&&!d.sim?65:0),top+45,a?a.w+' W/TH':tr('Break-even','Effizienzgrenze'),29,305)
+   text(x+(a&&!d.sim?65:0),top+45,a?a.w+' W/TH':tr('Break-even','Effizienzgrenze','Seuil de rentabilité'),29,305)
    text(x,top+107,a?a.value:be,a?54:45,302,a?(a.net<0?'#ff9086':'#78f2c5'):accent)
-   text(x,top+149,a?tr('10% net needs ','10% netto ab ')+a.need.replace(' ⚠️','')+tr(' off',' Rabatt')+(a.need.includes('⚠')?' ⚠':''):tr('At 5% discount','Bei 5% Rabatt'),22,326,gray,'left',500)
+   text(x,top+149,a?tr('10% net needs ','10% netto ab ','10 % nets dès ')+a.need.replace(' ⚠️','')+tr(' off',' Rabatt',' de remise')+(a.need.includes('⚠')?' ⚠':''):tr('At 5% discount','Bei 5% Rabatt','Avec 5 % de remise'),22,326,gray,'left',500)
   }
   const y=top+225
-  text(42,y,tr('Net rewards by discount (%)','Nettoertrag nach Rabatt (%)'),28,530)
-  box(654,y-16,16,16,'#109775',4);text(680,y,tr('Net positive','Positiv'),20,128,gray)
-  box(826,y-16,16,16,'#c23c51',4);text(852,y,tr('Shortfall','Defizit'),20,115,gray)
+  text(42,y,tr('Net rewards by discount (%)','Nettoertrag nach Rabatt (%)','Gains nets selon la remise (%)'),28,530)
+  box(654,y-16,16,16,'#109775',4);text(680,y,tr('Net positive','Positiv','Gain net'),20,128,gray)
+  box(826,y-16,16,16,'#c23c51',4);text(852,y,tr('Shortfall','Defizit','Déficit'),20,115,gray)
   c.strokeStyle=white;c.lineWidth=2;c.stroke(new Path2D('M976 '+(y-3)+'h13v-10h13'))
-  text(1014,y,'Break-even',20,139,gray)
+  text(1014,y,fr?'Seuil':'Break-even',20,139,gray)
   const start=y+64,h=(1111-start)/9,left=152,w=144
   text(43,start-13,'W/TH',22,100,gray)
   box(left+w+3,start-45,w-6,41,d.sim?'#794722':'#503575',8)
-  for(let j=0;j<7;j++)text(left+w*(j+.5),start-14,j*5+'%',24,130,j===1?white:gray,'center')
+  for(let j=0;j<7;j++)text(left+w*(j+.5),start-14,j*5+(fr?' %':'%'),24,130,j===1?white:gray,'center')
   const edges=[]
   for(let i=0;i<9;i++){
    const row=start+i*h,hi=i===0||i===3
@@ -178,8 +185,8 @@ window.HeatmapReport=(()=>{
   })
   c.strokeStyle=white;c.lineWidth=2;c.stroke()
   box(42,1136,1116,1,'#ffffff44')
-  text(42,1177,(d.sim?tr('Create your scenario','Erstelle dein Szenario'):tr('Check your miners','Prüfe deine Miner'))+' → HashFarm.me',25,730,accent)
-  text(1158,1177,d.now.toLocaleDateString(de?'de-DE':'en-GB',{day:'numeric',month:'short',year:'numeric'}),23,340,gray,'right')
+  text(42,1177,(d.sim?tr('Create your scenario','Erstelle dein Szenario','Crée ton scénario'):tr('Check your miners','Prüfe deine Miner','Teste tes mineurs'))+' → HashFarm.me',25,730,accent)
+  text(1158,1177,d.now.toLocaleDateString(locale==='en-US'?'en-GB':locale,{day:'numeric',month:'short',year:'numeric'}),23,340,gray,'right')
  }
  return {model,draw,weather}
 })()

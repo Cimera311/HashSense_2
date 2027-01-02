@@ -3,8 +3,9 @@ const $=q,canvas=$('art'),ctx=canvas.getContext('2d'),miner=new Image()
 miner.src='/assets/mining/first-miner.webp'
 const en=(v,n=2)=>v.toLocaleString('en-US',{maximumFractionDigits:n})
 const signedEn=(v,n)=>Math.abs(v)<1e-8?'0':(v>0?'+':'−')+en(Math.abs(v),n)
-let data,personal=false,file,version=0,de=false
-try{de=localStorage.hfReportLanguage==='de'}catch{}
+let data,personal=false,file,version=0,language="en"
+const languages=['en','de','fr']
+try{const saved=localStorage.hfReportLanguage;if(languages.includes(saved))language=saved}catch{}
 const uiDE=lang==='de'
 function capture(){
  const btc=v[0],sat=satBase(),diff=v[6],s=effectiveSat(),rates=marketFeed?.rates||[],now=new Date()
@@ -17,7 +18,7 @@ function capture(){
  label:sim||missing?'SIMULATION':'MARKET SNAPSHOT',watt,col,rate,share,mode,fine,discount:v[5]}
 }
 function link(x=false){
- const path='/'+(personal?lang.toLowerCase():de?'de':'en')+'/gomining-heatmap/'+(!personal&&data.sim?'what-if/':'')
+ const path='/'+(personal?lang.toLowerCase():language)+'/gomining-heatmap/'+(!personal&&data.sim?'what-if/':'')
  return location.origin+path+(x?'?src=x':'')+data.hash
 }
 function draw(){
@@ -92,8 +93,9 @@ function draft(){
 async function renderReport(farm){
  const token=++version
  personal=farm
- $('marketArt').textContent=data.sim?(de?'Was wäre, wenn…?':'What If…?'):de?'Wetterbericht':'Weather Report'
- for(const [id,on] of [['marketArt',!farm],['farmArt',farm],['reportEN',!de],['reportDE',de]])press(id,on)
+ const de=language==='de',fr=language==='fr'
+ $('marketArt').textContent=fr?(data.sim?'Et si… ?':'Météo du minage'):data.sim?(de?'Was wäre, wenn…?':'What If…?'):de?'Wetterbericht':'Weather Report'
+ for(const [id,on] of [['marketArt',!farm],['farmArt',farm],['reportEN',language==='en'],['reportDE',de],['reportFR',fr]])press(id,on)
  $('reportLanguages').hidden=farm
  $('farmHint').hidden=!farm
  $('draftPost').hidden=false
@@ -105,11 +107,11 @@ async function renderReport(farm){
  $('copyText').disabled=true
  $('openX').removeAttribute('href')
  $('tweet').value=''
- const needEuro=!farm&&de&&!data.missing
+ const needEuro=!farm&&(de||fr)&&!data.missing
  if(needEuro&&!data.eurRate){
   $('reportLayout').hidden=true
   $('missingFeed').hidden=false
-  $('missingFeed').querySelector('p').textContent='Euro-Kurs wird geladen…'
+  $('missingFeed').querySelector('p').textContent=fr?'Chargement du taux de change…':'Euro-Kurs wird geladen…'
   const rate=await window.hfDisplay?.euroRate?.()
   if(token!==version)return
   if(Number.isFinite(rate)&&rate>0)data.eurRate=rate
@@ -118,7 +120,7 @@ async function renderReport(farm){
  $('reportLayout').hidden=blocked
  $('missingFeed').hidden=!blocked
  if(blocked){
-  $('missingFeed').querySelector('p').textContent=needEuro?'Euro-Kurs fehlt. Bitte aktualisieren oder Englisch wählen.':uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
+  $('missingFeed').querySelector('p').textContent=fr?(needEuro?'Taux de change indisponible. Réessaie ou choisis EN.':'Données de marché indisponibles. Réessaie.'):needEuro?'Euro-Kurs fehlt. Bitte aktualisieren oder Englisch wählen.':uiDE?'Aktuelle Marktdaten fehlen. Bitte aktualisieren.':'Live market data unavailable. Please refresh and try again.'
   return
  }
  const art=document.createElement('canvas')
@@ -130,20 +132,20 @@ async function renderReport(farm){
   title='My-Farm';text=draw()+'\n'+link()
  }else{
   const snapshot={...data,url:link()}
-  const report=HeatmapReport.model(snapshot,calc,de)
+  const report=HeatmapReport.model(snapshot,calc,language)
   title=data.sim?'What-If':'Weather'
   text=report.post
-  await HeatmapReport.draw(art,snapshot,report,de)
+  await HeatmapReport.draw(art,snapshot,report)
   if(token!==version)return
   canvas.width=art.width;canvas.height=art.height;ctx.drawImage(art,0,0)
  }
  $('copyText').disabled=false
  $('tweet').value=text;draft()
- $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · '+(farm||!de?'EN':'DE')
+ $('caption').textContent=canvas.width+' × '+canvas.height+' px · PNG · '+(farm?'EN':language.toUpperCase())
  canvas.toBlob(blob=>{
   if(token!==version)return
   if(!blob){$('feedback').textContent=words[16];return}
-  file=new File([blob],'HashFarm-'+title+'-'+(farm||!de?'EN':'DE')+'-'+data.now.toISOString().slice(0,10)+'.png',{type:'image/png'})
+  file=new File([blob],'HashFarm-'+title+'-'+(farm?'EN':language.toUpperCase())+'-'+data.now.toISOString().slice(0,10)+'.png',{type:'image/png'})
   $('download').disabled=$('sendImage').disabled=false
  },'image/png')
 }
@@ -157,9 +159,9 @@ $('retryFeed').onclick=async()=>{
  try{await marketFeed?.refresh();if(token===version){data=capture();renderReport(false)}}
  finally{$('retryFeed').disabled=false}
 }
-for(const key of ['EN','DE'])$('report'+key).onclick=()=>{
- de=key==='DE'
- try{localStorage.hfReportLanguage=key.toLowerCase()}catch{}
+for(const key of languages)$('report'+key.toUpperCase()).onclick=()=>{
+ language=key
+ try{localStorage.hfReportLanguage=key}catch{}
  renderReport(false)
 }
 $('marketArt').onclick=()=>renderReport(false)
